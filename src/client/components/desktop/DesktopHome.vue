@@ -95,10 +95,7 @@
         <div v-else-if="tab === 'politics'" class="desktop-wide">
           <Turmoil v-if="game.turmoil !== undefined" :turmoil="game.turmoil" />
         </div>
-        <template v-else-if="tab === 'goals'">
-          <Milestones :milestones="game.milestones" />
-          <Awards :awards="game.awards" />
-        </template>
+        <GoalsPanel v-else-if="tab === 'goals'" :playerView="playerView" @respond="respond" />
         <template v-else-if="tab === 'players'">
           <LogPanel :viewModel="playerView" :step="game.step" @spaceClicked="highlightSpace" />
           <div class="desktop-wide">
@@ -123,9 +120,7 @@
 
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch} from 'vue';
-import Awards from '@/client/components/Awards.vue';
 import GameBoardView from '@/client/components/GameBoardView.vue';
-import Milestones from '@/client/components/Milestones.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
@@ -138,6 +133,7 @@ import {CardSummary} from '@/client/components/desktop/CardSummary';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
+import GoalsPanel from '@/client/components/desktop/GoalsPanel.vue';
 import HandBar from '@/client/components/desktop/HandBar.vue';
 import {HandOrder} from '@/client/components/desktop/HandOrder';
 import {MapSelection} from '@/client/components/desktop/MapSelection';
@@ -211,7 +207,7 @@ const tabs = computed(() => {
   });
 });
 
-/** True while the player may take an action. `ActionsPanel` and `TurnBox` then replace the original prompt. */
+/** True while the player may take an action. The panels and `TurnBox` then replace the original prompt. */
 const isMenuOpen = computed(() => ActionMenu.from(props.playerView.waitingFor) !== undefined);
 
 /**

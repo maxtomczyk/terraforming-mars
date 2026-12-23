@@ -179,6 +179,20 @@ describe('ActionMenu contract', () => {
     expect(entry.input).has.nested.property('cards[0].name', CardName.KAREN);
   });
 
+  it('names milestones and awards as the game model does', () => {
+    player.setTerraformRating(35);
+    player.megaCredits = 8;
+
+    const menu = read(player.getActions());
+
+    const {milestones, awards} = Server.getPlayerModel(player).game;
+    const titles = (kind: 'claimMilestone' | 'fundAward') => menu.get(kind)?.input.options.map((option) => option.title);
+    const claimable = milestones.filter(({scores}) => scores.some((score) => score.color === player.color && score.claimable));
+    expect(claimable).is.not.empty;
+    expect(titles('claimMilestone')).deep.eq(claimable.map((milestone) => milestone.name));
+    expect(titles('fundAward')).deep.eq(awards.map((award) => award.name));
+  });
+
   it('builds a response the server accepts', () => {
     player.takeAction();
     const entry = read(player.getWaitingFor()).get('pass');

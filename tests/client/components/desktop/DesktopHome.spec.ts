@@ -1,9 +1,7 @@
 import {flushPromises, mount, VueWrapper} from '@vue/test-utils';
 import {expect} from 'chai';
 import {afterEach, vi} from 'vitest';
-import Awards from '@/client/components/Awards.vue';
 import Board from '@/client/components/Board.vue';
-import Milestones from '@/client/components/Milestones.vue';
 import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
 import SelectSpace from '@/client/components/SelectSpace.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
@@ -16,6 +14,7 @@ import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
+import GoalsPanel from '@/client/components/desktop/GoalsPanel.vue';
 import HandBar from '@/client/components/desktop/HandBar.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
@@ -355,8 +354,7 @@ describe('DesktopHome', () => {
       expect(content().findComponent(Turmoil).exists()).to.be.true;
 
       await wrapper.find('nav [data-test=goals]').trigger('click');
-      expect(content().findComponent(Milestones).exists()).to.be.true;
-      expect(content().findComponent(Awards).exists()).to.be.true;
+      expect(content().findComponent(GoalsPanel).exists()).to.be.true;
 
       await wrapper.find('nav [data-test=players]').trigger('click');
       expect(content().findComponent(PlayersOverview).exists()).to.be.true;
@@ -416,6 +414,21 @@ describe('DesktopHome', () => {
       body: {requestId: ownTurn.requestId, type: 'or', index, response: {type: 'option'}},
     }]);
     expect(selectedTab(wrapper)).eq('cards');
+  });
+
+  it('funds an award through the prompt', async () => {
+    const {wrapper, requests} = createGame(ownTurn);
+    await wrapper.find('nav [data-test=goals]').trigger('click');
+
+    await wrapper.find('[data-test=Landlord] [data-test=button]').trigger('click');
+    await flushPromises();
+
+    const index = ownTurn.waitingFor.options.findIndex(({title}) => typeof title === 'object' && title.message === 'Fund an award (${0} M€)');
+    expect(requests).deep.eq([{
+      url: 'player/input?id=' + ownTurn.id,
+      body: {requestId: ownTurn.requestId, type: 'or', index, response: {type: 'or', index: 0, response: {type: 'option'}}},
+    }]);
+    expect(selectedTab(wrapper)).eq('goals');
   });
 
   it('replaces the original action menu, and only that', async () => {
