@@ -228,6 +228,15 @@ function moveFocus(event: KeyboardEvent) {
   }
 }
 
+/** Moves the focus to the selected card, or else to the first one. In an empty hand, only the controls can take it. */
+function focus() {
+  const elements = cardElements();
+  const index = orderedCards.value.findIndex((card) => card.name === props.selected);
+  (elements[index] ?? elements[0] ?? toggle.value)?.focus();
+}
+
+defineExpose({focus});
+
 // Runs before the page changes. A focused card that is moved or removed loses the focus.
 watch(orderedCards, async (cards, oldCards) => {
   const oldIndex = cardElements().findIndex((element) => element === document.activeElement);

@@ -1,5 +1,5 @@
 <template>
-  <section ref="map" class="mars-map" :aria-label="$t('Board')">
+  <section ref="map" class="mars-map" tabindex="-1" :aria-label="$t('Board')">
     <div class="mars-map-layer" :style="layerStyle" data-test="layer">
       <MarsGlobe class="mars-map-globe" :greening="Greening.forGame(game)" />
       <MapSpace v-for="{space, x, y} in layout.fields"
@@ -132,7 +132,12 @@ function highlightSpace(spaceId: SpaceId) {
   }, HIGHLIGHT_DURATION);
 }
 
-defineExpose({highlightSpace});
+/** Moves the focus to the map as a whole. From there, Tab leads to the first space the player may choose. */
+function focus() {
+  map.value?.focus();
+}
+
+defineExpose({focus, highlightSpace});
 
 watch(() => props.game.spaces, (spaces, oldSpaces) => {
   const oldTiles = new Map(oldSpaces.map((space) => [space.id, space.tileType]));
@@ -260,7 +265,8 @@ onBeforeUnmount(() => {
   color: var(--on);
 }
 
-/* The map cuts off what is outside. */
+/* The map and the region around it cut off what is outside. */
+.mars-map:focus-visible,
 .mars-map-toggle:focus-visible {
   outline: 3px solid #fff;
   outline-offset: -3px;

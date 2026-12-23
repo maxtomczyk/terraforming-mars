@@ -24,6 +24,7 @@ import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import PlayersPanel from '@/client/components/desktop/PlayersPanel.vue';
 import PoliticsPanel from '@/client/components/desktop/PoliticsPanel.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
+import ShortcutsDialog from '@/client/components/desktop/ShortcutsDialog.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
 import MoonBoard from '@/client/components/moon/MoonBoard.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
@@ -823,6 +824,155 @@ describe('DesktopHome', () => {
     await wrapper.setProps({playerView: view({cardsInHand: [{name: CardName.ALGAE}]})});
     expect(shown().exists()).to.be.false;
     expect(selectedTab(wrapper)).eq('cards');
+  });
+
+  describe('hotkeys', () => {
+    useFakeDialog();
+
+    type Key = {code: string} & Partial<Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'altKey' | 'metaKey'>>;
+
+    /** Presses a key, by default on whatever has the focus. Returns true if the screen used it. */
+    async function press(init: Key, target: Element | null = document.activeElement): Promise<boolean> {
+      const event = new KeyboardEvent('keydown', {bubbles: true, cancelable: true, ...init});
+      target?.dispatchEvent(event);
+      await flushPromises();
+      return event.defaultPrevented;
+    }
+
+    for (const run of [
+      {code: 'KeyS', expected: 'players'},
+      {code: 'KeyF', expected: 'colonies'},
+      {code: 'Digit1', expected: 'now'},
+      {code: 'Digit2', expected: 'cards'},
+      {code: 'Digit3', expected: 'actions'},
+      {code: 'Digit4', expected: 'colonies'},
+      {code: 'Digit5', expected: 'politics'},
+      {code: 'Digit6', expected: 'goals'},
+      {code: 'Digit7', expected: 'players'},
+    ]) {
+      it('opens a tab ' + JSON.stringify(run), async () => {
+        const {wrapper} = createGame(ownTurn);
+        await wrapper.find('[data-test=hide]').trigger('click');
+
+        expect(await press({code: run.code})).to.be.true;
+
+        expect(isPanelVisible(wrapper)).to.be.true;
+        expect(selectedTab(wrapper)).eq(run.expected);
+      });
+    }
+
+    for (const run of [
+      {code: 'Digit4', expected: 'goals'},
+      {code: 'Digit5', expected: 'players'},
+      {code: 'Digit6', expected: undefined},
+      {code: 'Digit0', expected: undefined},
+      {code: 'KeyF', expected: undefined},
+      {code: 'KeyG', expected: undefined},
+    ]) {
+      it('knows only the tabs of the game ' + JSON.stringify(run), async () => {
+        const gameOptions = fakeGameOptionsModel();
+        gameOptions.expansions.colonies = false;
+        const wrapper = createWrapper(view({game: fakeGameModel({gameOptions, turmoil: undefined})}));
+
+        expect(await press({code: run.code})).eq(run.expected !== undefined);
+
+        expect(selectedTab(wrapper)).eq(run.expected ?? 'now');
+      });
+    }
+
+    it('moves the focus to the map, one Tab before the legal spaces', async () => {
+      const {wrapper} = createGame(placement);
+
+      expect(await press({code: 'KeyA'})).to.be.true;
+
+      const map = wrapper.findComponent(MarsMap).element;
+      expect(document.activeElement === map).to.be.true;
+      expect(map.querySelector('button, a, input, select')?.getAttribute('data-test')).eq('target');
+    });
+
+    it('moves the focus to the hand', async () => {
+      const {wrapper} = createGame(ownTurn);
+
+      expect(await press({code: 'KeyD'})).to.be.true;
+
+      expect(document.activeElement === wrapper.find('.desktop-hand-card').element).to.be.true;
+      expect(selectedTab(wrapper)).eq('now');
+    });
+
+    for (const run of [
+      {name: 'Shift', init: {code: 'Digit7', shiftKey: true}},
+      {name: 'Control', init: {code: 'KeyS', ctrlKey: true}},
+      {name: 'Alt', init: {code: 'KeyS', altKey: true}},
+      {name: 'Meta', init: {code: 'KeyS', metaKey: true}},
+      {name: 'Control and ?', init: {code: 'Slash', key: '?', shiftKey: true, ctrlKey: true}},
+    ]) {
+      it('leaves combinations to the browser: ' + run.name, async () => {
+        const {wrapper} = createGame(ownTurn);
+
+        expect(await press(run.init)).to.be.false;
+
+        expect(selectedTab(wrapper)).eq('now');
+        expect(wrapper.find<HTMLDialogElement>('[data-test=shortcuts]').element.open).to.be.false;
+      });
+    }
+
+    for (const name of ['input', 'select', 'textarea']) {
+      it('leaves the keys to a field: ' + name, async () => {
+        const {wrapper} = createGame(ownTurn);
+        const field = document.createElement(name);
+        wrapper.element.append(field);
+
+        expect(await press({code: 'KeyS'}, field)).to.be.false;
+        expect(await press({code: 'Slash', key: '?', shiftKey: true}, field)).to.be.false;
+
+        expect(selectedTab(wrapper)).eq('now');
+      });
+    }
+
+    it('does nothing behind a window', async () => {
+      const {wrapper} = createGame(buying);
+      const dialog = wrapper.find<HTMLDialogElement>('[data-test=buy-cards]').element;
+      expect(dialog.open).to.be.true;
+      expect(await press({code: 'KeyS'})).to.be.false;
+      expect(selectedTab(wrapper)).eq('now');
+
+      pressEscape(dialog);
+      expect(await press({code: 'KeyS'})).to.be.true;
+      expect(selectedTab(wrapper)).eq('players');
+    });
+
+    it('does nothing behind a popup of an existing component', async () => {
+      const {wrapper} = createGame(ownTurn);
+      const popup = document.createElement('div');
+      popup.className = 'popup-outer';
+      wrapper.element.append(popup);
+
+      expect(await press({code: 'KeyS'})).to.be.false;
+    });
+
+    for (const run of [
+      {code: 'Slash', key: '?', shiftKey: true},
+      // The Canadian French keyboard.
+      {code: 'Digit6', key: '?', shiftKey: true},
+    ]) {
+      it('shows the help ' + JSON.stringify(run), async () => {
+        const {wrapper} = createGame(ownTurn);
+
+        expect(await press(run)).to.be.true;
+
+        const help = wrapper.findComponent(ShortcutsDialog);
+        expect(help.find('dialog').element.open).to.be.true;
+        expect(help.props('tabs')).has.length(7);
+        expect(selectedTab(wrapper)).eq('now');
+      });
+    }
+
+    it('stops with the screen', async () => {
+      const {wrapper} = createGame(ownTurn);
+      wrapper.unmount();
+
+      expect(await press({code: 'KeyS'})).to.be.false;
+    });
   });
 
   it('lays the turn box flat next to a folded hand', async () => {

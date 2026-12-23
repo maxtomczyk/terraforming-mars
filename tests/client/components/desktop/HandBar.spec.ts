@@ -253,6 +253,27 @@ describe('HandBar', () => {
     });
   }
 
+  for (const run of [
+    {name: 'the first card', count: 4, selected: undefined, expected: 0},
+    {name: 'the selected card', count: 4, selected: 2, expected: 2},
+    {name: 'the button when the hand is empty', count: 0, selected: undefined, expected: undefined},
+  ]) {
+    it('takes the focus on ' + run.name, async () => {
+      const {wrapper, list} = await createHand(run.count);
+      for (const card of list.children) {
+        card.scrollIntoView = () => {};
+      }
+      await wrapper.setProps({selected: run.selected === undefined ? undefined : PROJECTS[run.selected].name});
+
+      wrapper.vm.focus();
+
+      const expected = run.expected === undefined ?
+        wrapper.find('[data-test=toggle-hand]') :
+        wrapper.findAll('.desktop-hand-card')[run.expected];
+      expect(document.activeElement === expected.element).is.true;
+    });
+  }
+
   it('leaves the focus alone when it is elsewhere', async () => {
     const {wrapper} = await createHand(4);
 

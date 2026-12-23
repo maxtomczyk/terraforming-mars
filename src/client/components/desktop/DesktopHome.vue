@@ -106,7 +106,8 @@
       <NavRail :playerView="playerView" :tabs="tabs" :selected="visibleTab" @select="openTab" />
     </main>
     <footer class="desktop-footer">
-      <HandBar :playerView="playerView"
+      <HandBar ref="handBar"
+        :playerView="playerView"
         :cards="cardsInHand"
         :order="handOrder"
         :selected="selectedCard?.name"
@@ -120,12 +121,14 @@
       :playerView="playerView"
       :prompt="buyPrompt"
       @respond="respond" />
+    <ShortcutsDialog ref="shortcuts" :tabs="tabs" />
   </div>
 </template>
 
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch} from 'vue';
 import GameBoardView from '@/client/components/GameBoardView.vue';
+import {KeyboardNavigation} from '@/client/components/KeyboardNavigation';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
@@ -154,6 +157,7 @@ import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import PlayersPanel from '@/client/components/desktop/PlayersPanel.vue';
 import PoliticsPanel from '@/client/components/desktop/PoliticsPanel.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
+import ShortcutsDialog from '@/client/components/desktop/ShortcutsDialog.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
 import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
@@ -167,6 +171,10 @@ import {SpaceId} from '@/common/Types';
 
 /** Class on `html` that turns on the page-wide rules in `desktop.less`. */
 const PAGE_CLASS = 'desktop-ui';
+/** Selector of the elements that use the keys themselves. */
+const FIELDS = 'input, select, textarea';
+/** Selector of the windows on screen: those of this screen, and the popups of the existing components. */
+const OPEN_WINDOWS = 'dialog[open], .popup-outer';
 
 const props = defineProps<{
   playerView: PlayerViewModel;
@@ -184,6 +192,8 @@ const gameBoard = ref<InstanceType<typeof GameBoardView>>();
 const marsMap = ref<InstanceType<typeof MarsMap>>();
 const prompt = ref<InstanceType<typeof WaitingFor>>();
 const buyCards = ref<InstanceType<typeof BuyCardsDialog>>();
+const handBar = ref<InstanceType<typeof HandBar>>();
+const shortcuts = ref<InstanceType<typeof ShortcutsDialog>>();
 
 const handOrder = new HandOrder(props.playerView.id);
 const log = new GameLogStore(props.playerView.id);
@@ -292,6 +302,39 @@ function toggleCard(name: CardName) {
   }
 }
 
+/** The tab that a key opens. `undefined` for other keys, and when the game doesn't have the tab. */
+function tabForKey(code: string): PanelTab | undefined {
+  switch (code) {
+  case KeyboardNavigation.PLAYERSOVERVIEW: return 'players';
+  case KeyboardNavigation.COLONIES: return tabs.value.find((tab) => tab === 'colonies');
+  default: return tabs.value[Number(/^Digit(\d)$/.exec(code)?.[1]) - 1];
+  }
+}
+
+/** Handles the keys that `ShortcutsDialog` lists. Letters go by their place on the keyboard, as in the old view. */
+function onKeydown(event: KeyboardEvent) {
+  const isInField = event.target instanceof Element && event.target.closest(FIELDS) !== null;
+  if (event.ctrlKey || event.metaKey || event.altKey || isInField || document.querySelector(OPEN_WINDOWS) !== null) {
+    return;
+  }
+  const tabToOpen = tabForKey(event.code);
+  // Comes before the check for Shift, which most keyboards need for this one. On some, it is on a digit.
+  if (event.key === '?') {
+    shortcuts.value?.show();
+  } else if (event.shiftKey) {
+    return;
+  } else if (event.code === KeyboardNavigation.GAMEBOARD) {
+    marsMap.value?.focus();
+  } else if (event.code === KeyboardNavigation.HAND) {
+    handBar.value?.focus();
+  } else if (tabToOpen !== undefined) {
+    openTab(tabToOpen);
+  } else {
+    return;
+  }
+  event.preventDefault();
+}
+
 // The server gives every prompt its own `requestId`, so other updates leave the panel alone.
 watch(() => decisionNeeded.value ? props.playerView.requestId : undefined, (requestId) => {
   if (requestId !== undefined) {
@@ -305,10 +348,12 @@ watch(() => props.playerView, ({game}) => log.update(game.generation), {immediat
 onMounted(() => {
   document.documentElement.classList.add(PAGE_CLASS);
   setDocumentTitle(props.playerView.game.name);
+  window.addEventListener('keydown', onKeydown);
 });
 
 onBeforeUnmount(() => {
   document.documentElement.classList.remove(PAGE_CLASS);
+  window.removeEventListener('keydown', onKeydown);
 });
 </script>
 
