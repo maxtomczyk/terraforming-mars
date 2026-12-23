@@ -11,6 +11,7 @@ import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
+import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
@@ -126,9 +127,11 @@ describe('DesktopHome', () => {
     expect(wrapper.classes()).to.contain('desktop-home--plain');
   });
 
-  it('has the game menu in the header', () => {
-    expect(createWrapper().find('header').findComponent(GameMenu).exists()).to.be.true;
-  });
+  for (const component of [GameMenu, GameInfoBox]) {
+    it('has in the header: ' + component.__name, () => {
+      expect(createWrapper().find('header').findComponent(component).exists()).to.be.true;
+    });
+  }
 
   for (const run of [
     {colonies: false, turmoil: false, expected: ['now', 'cards', 'actions', 'goals', 'players']},

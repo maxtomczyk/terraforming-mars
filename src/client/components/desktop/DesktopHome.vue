@@ -3,6 +3,7 @@
     <header class="desktop-header">
       <div class="desktop-game-info">
         <GameMenu :playerView="playerView" />
+        <GameInfoBox :playerView="playerView" />
       </div>
       <div class="desktop-parameters"></div>
       <div class="desktop-players"></div>
@@ -122,6 +123,7 @@ import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
+import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import NavRail from '@/client/components/desktop/NavRail.vue';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
