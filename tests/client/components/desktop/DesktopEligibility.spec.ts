@@ -53,12 +53,12 @@ describe('DesktopEligibility', () => {
   });
 
   for (const run of [
-    {playerCount: 1, expected: false},
+    {playerCount: 1, expected: true},
     {playerCount: 2, expected: true},
     {playerCount: 3, expected: true},
     {playerCount: 4, expected: true},
     {playerCount: 5, expected: true},
-    {playerCount: 6, expected: false},
+    {playerCount: 6, expected: true},
   ] as const) {
     it('player count ' + JSON.stringify(run), () => {
       expect(DesktopEligibility.isEligible(createView({playerCount: run.playerCount}))).eq(run.expected);

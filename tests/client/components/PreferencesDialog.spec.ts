@@ -55,7 +55,7 @@ describe('PreferencesDialog', () => {
       ...globalConfig,
       props: {preferencesManager},
     });
-    expect(getCheckbox(wrapper, 'desktop_ui').checked).is.false;
+    expect(getCheckbox(wrapper, 'desktop_ui').checked).is.true;
 
     try {
       await getDataTest(wrapper, 'desktop_ui').setValue(true);
@@ -67,7 +67,7 @@ describe('PreferencesDialog', () => {
       });
       expect(getCheckbox(reloaded, 'desktop_ui').checked).is.true;
     } finally {
-      preferencesManager.set('desktop_ui', false);
+      preferencesManager.set('desktop_ui', true);
       PreferencesManager.resetForTest();
     }
   });

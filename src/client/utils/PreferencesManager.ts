@@ -56,7 +56,7 @@ const defaults: Preferences = {
   animated_title: true,
 
   experimental_ui: false,
-  desktop_ui: false,
+  desktop_ui: true,
   debug_view: false,
 
   remember_create_game_settings: false,

@@ -48,10 +48,10 @@ describe('App', () => {
     expect(wrapper.exists()).to.be.true;
   });
 
-  it('shows the old view by default', async () => {
+  it('shows the desktop view by default', async () => {
     const wrapper = await mountGame(createView());
 
-    expect(shownHomes(wrapper)).deep.eq(['player-home-stub']);
+    expect(shownHomes(wrapper)).deep.eq(['desktop-home-stub']);
   });
 
   it('follows the desktop preference during a game', async () => {
