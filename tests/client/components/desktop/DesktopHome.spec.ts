@@ -15,9 +15,9 @@ import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
+import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
-import PlayerResource from '@/client/components/overview/PlayerResource.vue';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
 import Turmoil from '@/client/components/turmoil/Turmoil.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
@@ -292,9 +292,7 @@ describe('DesktopHome', () => {
       const {game, thisPlayer, cardsInHand} = run.fixture;
 
       expect(wrapper.find('.desktop-map').findComponent(GameBoardView).exists()).to.be.true;
-      expect(wrapper.find('.desktop-resources').findAllComponents(PlayerResource)
-        .map((resource: VueWrapper<InstanceType<typeof PlayerResource>>) => resource.props('count')))
-        .deep.eq([thisPlayer.megacredits, thisPlayer.steel, thisPlayer.titanium, thisPlayer.plants, thisPlayer.energy, thisPlayer.heat]);
+      expect(wrapper.find('.desktop-resources').findComponent(ResourceColumn).props('player')).deep.eq(thisPlayer);
       expect(wrapper.find('.desktop-hand').findAllComponents(Card)).to.have.length(cardsInHand.length);
 
       const content = () => wrapper.find('[data-test=content]');

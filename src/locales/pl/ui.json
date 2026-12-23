@@ -557,6 +557,11 @@
   "1 TR": "1 WT",
   "1 standard resource": "1 zasób standardowy",
   "1 standard resource and 1 resource of any kind": "1 zasób standardowy i 1 dowolny zasób",
+  "Resources and production": "Zasoby i produkcja",
+  "Protected resources": "Chronione zasoby",
+  "Half protected resources": "Zasoby chronione w połowie",
+  "Protected production": "Chroniona produkcja",
+  "Worth ${0} M€ each": "Wartość jednostki: ${0} M€",
   "Self-replicating Robots cards": "Karty na Maszynach Samoreplikujących",
   "Claimed Underground Resource Tokens": "Zdobyte żetony zasobów podziemnych"
 }

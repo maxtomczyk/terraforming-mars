@@ -21,7 +21,7 @@
     </header>
     <main class="desktop-main">
       <div class="desktop-resources">
-        <PlayerResources :player="thisPlayer" />
+        <ResourceColumn :player="thisPlayer" />
       </div>
       <div class="desktop-map">
         <!-- Never unmounted: `SelectSpace` looks up the spaces of these boards when its prompt appears. -->
@@ -140,10 +140,10 @@ import NavRail from '@/client/components/desktop/NavRail.vue';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
+import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
-import PlayerResources from '@/client/components/overview/PlayerResources.vue';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
 import Turmoil from '@/client/components/turmoil/Turmoil.vue';
 import UndergroundTokens from '@/client/components/underworld/UndergroundTokens.vue';
@@ -304,40 +304,6 @@ onBeforeUnmount(() => {
   color: var(--on);
   font: inherit;
   cursor: pointer;
-}
-
-.desktop-resources :deep(.resource-items-cont) {
-  flex-direction: column;
-  justify-content: center;
-  gap: .4rem;
-  height: 100%;
-}
-
-.desktop-resources :deep(.resource-item) {
-  align-items: center;
-  justify-content: space-between;
-  margin-left: 0;
-  padding: 6px 8px;
-}
-
-/* The arrow from energy to heat points sideways. */
-.desktop-resources :deep(.resource-item--energy)::after {
-  display: none;
-}
-
-.desktop-resources :deep(.resource-item-stock) {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* The old layout has the amount below the icon, and lays these over the icon. */
-.desktop-resources :deep(.shield-parent) {
-  top: 0;
-}
-
-.desktop-resources :deep(.resource-icon--megacredit-value) {
-  margin: 0 auto;
 }
 
 .desktop-wide {
