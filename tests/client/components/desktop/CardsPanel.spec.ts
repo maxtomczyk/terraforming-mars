@@ -92,9 +92,6 @@ describe('CardsPanel', () => {
 
     await button(wrapper, CardName.HAL9000).trigger('click');
     expect(wrapper.emitted('select')).deep.eq([[CardName.HAL9000]]);
-
-    await wrapper.setProps({selected: CardName.HAL9000});
-    expect(HAND.map((card) => button(wrapper, card.name).attributes('aria-pressed'))).deep.eq(['false', 'true', 'false']);
   });
 
   it('marks the cards that cannot be played', () => {

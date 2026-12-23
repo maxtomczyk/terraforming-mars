@@ -1,7 +1,7 @@
 <template>
   <aside class="desktop-panel" :aria-label="$t('Panel')">
     <div class="desktop-panel-head">
-      <h2>{{ $t(PANEL_TAB_NAMES[tab]) }}</h2>
+      <h2>{{ title ?? $t(PANEL_TAB_NAMES[tab]) }}</h2>
       <button v-if="tab === 'now'"
         type="button"
         class="desktop-panel-button"
@@ -21,7 +21,8 @@
     <div v-show="tab === 'now'" class="desktop-panel-body" data-test="prompt">
       <slot name="prompt"></slot>
     </div>
-    <div v-if="tab !== 'now'" :key="tab" class="desktop-panel-body" data-test="content">
+    <!-- The key makes everything that is new on screen start at the top. -->
+    <div v-if="tab !== 'now'" :key="title ?? tab" class="desktop-panel-body" data-test="content">
       <slot></slot>
     </div>
   </aside>
@@ -32,6 +33,8 @@ import {PANEL_TAB_NAMES, PanelTab} from '@/client/components/desktop/PanelTab';
 
 defineProps<{
   tab: PanelTab;
+  /** The name of what replaces the usual contents of the tab, translated. */
+  title?: string;
 }>();
 
 const emit = defineEmits<{

@@ -9,6 +9,8 @@ import SelectSpace from '@/client/components/SelectSpace.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
+import CardDetailPanel from '@/client/components/desktop/CardDetailPanel.vue';
+import CardsPanel from '@/client/components/desktop/CardsPanel.vue';
 import CompactCard from '@/client/components/desktop/CompactCard.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
@@ -28,6 +30,7 @@ import Turmoil from '@/client/components/turmoil/Turmoil.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {SpaceType} from '@/common/boards/SpaceType';
 import {CardName} from '@/common/cards/CardName';
+import {Payment} from '@/common/inputs/Payment';
 import {GameModel} from '@/common/models/GameModel';
 import {MoonModel} from '@/common/models/MoonModel';
 import {PlayerInputModel} from '@/common/models/PlayerInputModel';
@@ -574,16 +577,42 @@ describe('DesktopHome', () => {
     expect(orders()).deep.eq({hand: [CardName.ANTS, CardName.ALGAE], panel: [CardName.ANTS, CardName.ALGAE]});
   });
 
-  it('scrolls to a card that is opened from the panel', async () => {
+  it('replaces the list with the card that is chosen there', async () => {
     const wrapper = createWrapper(view({cardsInHand: [{name: CardName.ANTS}]}));
     vi.stubGlobal('matchMedia', () => ({matches: false}));
     await wrapper.find('nav [data-test=cards]').trigger('click');
 
     await wrapper.find('[data-test=content] [data-test=Ants] [data-test=button]').trigger('click');
+    expect(wrapper.findComponent(CardDetailPanel).props('card').name).eq(CardName.ANTS);
+    expect(wrapper.findComponent(CardsPanel).exists()).to.be.false;
+    expect(wrapper.find('aside h2').text()).eq('Ants');
+    expect(scrolledTo).contains(wrapper.find('.desktop-hand-card').element);
+
+    await wrapper.find('nav [data-test=cards]').trigger('click');
+    expect(wrapper.findComponent(CardDetailPanel).exists()).to.be.false;
+    expect(wrapper.findComponent(CardsPanel).exists()).to.be.true;
+    expect(wrapper.find('aside h2').text()).eq('Cards');
+  });
+
+  it('plays a card from the hand', async () => {
+    vi.stubGlobal('matchMedia', () => ({matches: false}));
+    const {wrapper, requests} = createGame(ownTurn);
+    const card = wrapper.findAllComponents(CompactCard)
+      .find((card: VueWrapper<InstanceType<typeof CompactCard>>) => card.props('card').name === CardName.COMMUNITY_SERVICES);
+
+    await card?.trigger('click');
+    await wrapper.find('[data-test=payment] [data-test=save]').trigger('click');
     await flushPromises();
 
-    expect(wrapper.find('[data-test=selected-card]').findComponent(Card).props('card').name).eq(CardName.ANTS);
-    expect(scrolledTo).contains(wrapper.find('[data-test=selected-card]').element);
+    const index = ownTurn.waitingFor.options.findIndex((option) => option.title === 'Play project card');
+    expect(requests.map(({body}) => body)).deep.eq([{
+      requestId: ownTurn.requestId,
+      type: 'or',
+      index,
+      response: {type: 'projectCard', card: CardName.COMMUNITY_SERVICES, payment: Payment.of({megacredits: 13})},
+    }]);
+    // The server refused, so the player can try again.
+    expect(wrapper.findComponent(CardDetailPanel).exists()).to.be.true;
   });
 
   it('has preludes and CEOs in the hand', () => {
@@ -597,12 +626,12 @@ describe('DesktopHome', () => {
       .deep.eq([CardName.DONATION, CardName.HAL9000, CardName.ANTS]);
   });
 
-  it('shows the selected card in full until it is clicked again or leaves the hand', async () => {
+  it('shows the details of a card until it is clicked again or leaves the hand', async () => {
     const cardsInHand = [{name: CardName.ANTS}, {name: CardName.ALGAE}];
     const wrapper = createWrapper(view({cardsInHand}));
     const cards = () => wrapper.findAll('.desktop-hand-card');
     const pressed = () => cards().map((card) => card.attributes('aria-pressed'));
-    const shown = () => wrapper.find('[data-test=selected-card]');
+    const shown = () => wrapper.findComponent(CardDetailPanel);
     // jsdom does not implement this.
     vi.stubGlobal('matchMedia', () => ({matches: false}));
     await wrapper.find('[data-test=hide]').trigger('click');
@@ -610,7 +639,7 @@ describe('DesktopHome', () => {
     await cards()[1].trigger('click');
     expect(isPanelVisible(wrapper)).to.be.true;
     expect(selectedTab(wrapper)).eq('cards');
-    expect(shown().findComponent(Card).props('card').name).eq(CardName.ALGAE);
+    expect(shown().props('card').name).eq(CardName.ALGAE);
     expect(pressed()).deep.eq(['false', 'true']);
 
     await cards()[1].trigger('click');
@@ -622,7 +651,10 @@ describe('DesktopHome', () => {
     await wrapper.find('nav [data-test=goals]').trigger('click');
     expect(pressed()).deep.eq(['false', 'false']);
     await cards()[0].trigger('click');
-    expect(shown().findComponent(Card).props('card').name).eq(CardName.ANTS);
+    expect(shown().props('card').name).eq(CardName.ANTS);
+
+    await wrapper.setProps({playerView: view({cardsInHand})});
+    expect(shown().exists()).to.be.true;
 
     await wrapper.setProps({playerView: view({cardsInHand: [{name: CardName.ALGAE}]})});
     expect(shown().exists()).to.be.false;

@@ -143,7 +143,7 @@ const SECTIONS: Readonly<Record<Section, {name: string, lead: string, empty?: st
 };
 
 /**
- * Actions with a control in another section or in the turn box. Every other kind is listed under "Other actions".
+ * Actions with a control in another section or in the turn box. The hand has one for `playCard`, see `hasControl`.
  *
  * Add a kind here only once it has a control elsewhere, because the original menu is hidden.
  */
@@ -391,13 +391,23 @@ const otherRows = computed((): ReadonlyArray<Row> => {
     return [];
   }
   return [
-    ...menu.value.entries.filter((entry) => !DEDICATED_KINDS.has(entry.kind)).map(otherRow),
+    ...menu.value.entries.filter((entry) => !hasControl(entry)).map(otherRow),
     {
       ...formRow('list', $t('All actions (list)'), {input: waitingFor, respond: (response) => emit('respond', response)}),
       effects: [$t('The original menu, in case something is missing here.')],
     },
   ];
 });
+
+/** True when all of `entry` can be done elsewhere. Everything else is listed under "Other actions". */
+function hasControl(entry: ActionEntry): boolean {
+  if (entry.kind === 'playCard') {
+    // Cards on Self-Replicating Robots can be played too, but they are not in the hand.
+    const hand = props.playerView.cardsInHand.map((card) => card.name);
+    return entry.input.cards.every((card) => card.isDisabled || hand.includes(card.name));
+  }
+  return DEDICATED_KINDS.has(entry.kind);
+}
 
 function otherRow(entry: ActionEntry): Row {
   const {input, index} = entry;

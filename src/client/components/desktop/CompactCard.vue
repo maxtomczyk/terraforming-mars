@@ -27,7 +27,7 @@
     </span>
     <span v-if="!folded" class="desktop-card-foot">
       <span :class="{'desktop-card-blocked': playable === false}" data-test="status">{{ status }}</span>
-      <span v-if="typeof victoryPoints === 'number'" class="desktop-card-points" data-test="points">{{ String(victoryPoints).replace('-', '−') }} {{ $t('VP') }}</span>
+      <span v-if="summary.points !== undefined" class="desktop-card-points" data-test="points">{{ summary.points }}</span>
       <span v-else-if="victoryPoints !== undefined" class="desktop-card-points card-container" data-test="points">
         <CardVictoryPoints :victoryPoints="victoryPoints" />
       </span>

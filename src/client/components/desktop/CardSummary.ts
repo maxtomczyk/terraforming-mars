@@ -67,6 +67,12 @@ export class CardSummary {
     return this.kind ?? `${this.cost ?? 0} M€`;
   }
 
+  /** The points the card gives. `undefined` when it gives none, and when they depend on something. */
+  public get points(): string | undefined {
+    const points = this.clientCard?.metadata.victoryPoints;
+    return typeof points === 'number' ? `${String(points).replace('-', '−')} ${$t('VP')}` : undefined;
+  }
+
   /** What happens when the card is played, and often what it requires. `undefined` for cards that don't say. */
   public get description(): string | undefined {
     const {description, renderData} = this.clientCard?.metadata ?? {};

@@ -61,6 +61,17 @@ describe('CardSummary', () => {
     });
   }
 
+  for (const run of [
+    {name: CardName.TECTONIC_STRESS_POWER, expected: '1 VP'},
+    {name: CardName.NUCLEAR_ZONE, expected: '−2 VP'},
+    {name: CardName.ANTS, expected: undefined}, // Depends on its microbes.
+    {name: CardName.ALGAE, expected: undefined},
+  ]) {
+    it('tells the points only when they are fixed ' + JSON.stringify(run), () => {
+      expect(new CardSummary({name: run.name}).points).eq(run.expected);
+    });
+  }
+
   it('tells actions, effects and the rest apart', () => {
     const ants = new CardSummary({name: CardName.ANTS});
     expect(ants.actions).deep.eq(['Action: Remove 1 microbe from any card to add 1 to this card.']);

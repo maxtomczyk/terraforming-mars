@@ -55,7 +55,7 @@
             @click="openTab('now')">{{ $t('Decision needed') }}</button>
         </div>
       </div>
-      <SidePanel v-show="panelOpen" :tab="tab" @hide="panelOpen = false" @close="openTab('now')">
+      <SidePanel v-show="panelOpen" :tab="tab" :title="selectedTitle" @hide="panelOpen = false" @close="openTab('now')">
         <template #prompt>
           <WaitingFor ref="prompt"
             :playerView="playerView"
@@ -73,20 +73,16 @@
             </div>
           </div>
         </template>
-        <template v-if="tab === 'cards'">
-          <!-- Compact cards leave out text. Until there is a panel for the details, this shows all of it. -->
-          <div v-if="selectedCard !== undefined" ref="cardDetail" data-test="selected-card">
-            <DynamicTitle title="Selected card" :color="thisPlayer.color" />
-            <div class="cardbox">
-              <Card :card="selectedCard" />
-            </div>
-          </div>
-          <CardsPanel :playerView="playerView"
-            :cards="cardsInHand"
-            :order="handOrder"
-            :selected="selectedCard?.name"
-            @select="toggleCard" />
-        </template>
+        <CardDetailPanel v-if="selectedCard !== undefined"
+          :key="selectedCard.name"
+          :playerView="playerView"
+          :card="selectedCard"
+          @respond="respond" />
+        <CardsPanel v-else-if="tab === 'cards'"
+          :playerView="playerView"
+          :cards="cardsInHand"
+          :order="handOrder"
+          @select="toggleCard" />
         <ActionsPanel v-else-if="tab === 'actions'" :playerView="playerView" @respond="respond" />
         <div v-else-if="tab === 'colonies'" class="desktop-colonies">
           <div v-for="player in playerView.players" :key="player.color" class="colonies-player-fleets">
@@ -118,7 +114,7 @@
       <HandBar :playerView="playerView"
         :cards="cardsInHand"
         :order="handOrder"
-        :selected="visibleTab === 'cards' ? selectedCard?.name : undefined"
+        :selected="selectedCard?.name"
         @select="toggleCard" />
       <TurnBox :playerView="playerView" :compact="getPreferences().hide_hand" @respond="respond" />
     </footer>
@@ -136,7 +132,9 @@ import Colony from '@/client/components/colonies/Colony.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import ActionsPanel from '@/client/components/desktop/ActionsPanel.vue';
+import CardDetailPanel from '@/client/components/desktop/CardDetailPanel.vue';
 import CardsPanel from '@/client/components/desktop/CardsPanel.vue';
+import {CardSummary} from '@/client/components/desktop/CardSummary';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
@@ -173,14 +171,13 @@ const props = defineProps<{
 
 const tab = ref<PanelTab>('now');
 const panelOpen = ref(true);
-/** The card in the hand that the player chose. It may have left the hand since. */
+/** The card in the hand that the player chose, only while its tab is open. It may have left the hand since. */
 const selectedName = ref<CardName>();
 /** True while the boards show the bonuses under the tiles. */
 const tilesHidden = ref(false);
 const gameBoard = ref<InstanceType<typeof GameBoardView>>();
 const marsMap = ref<InstanceType<typeof MarsMap>>();
 const prompt = ref<InstanceType<typeof WaitingFor>>();
-const cardDetail = ref<HTMLElement>();
 
 const handOrder = new HandOrder(props.playerView.id);
 
@@ -195,8 +192,9 @@ const cardsInHand = computed((): Array<CardModel> => {
   return [...preludeCardsInHand, ...ceoCardsInHand, ...cardsInHand];
 });
 
-/** The card to show in full. `undefined` when none is chosen, or when it is no longer in the hand. */
+/** The card whose details replace the lists of cards. `undefined` when none is chosen, or when it left the hand. */
 const selectedCard = computed(() => cardsInHand.value.find((card) => card.name === selectedName.value));
+const selectedTitle = computed(() => selectedCard.value === undefined ? undefined : new CardSummary(selectedCard.value).name);
 
 /** The tab on screen. `undefined` while the panel is hidden. */
 const visibleTab = computed(() => panelOpen.value ? tab.value : undefined);
@@ -229,7 +227,9 @@ const decisionNeeded = computed(() => {
 /** The tab where the player answers the server, and so the one that may offer spaces on the map. */
 const inputTab = computed((): PanelTab => isMenuOpen.value ? 'actions' : 'now');
 
+/** Shows a tab with its usual contents, so the details of a card close. */
 function openTab(newTab: PanelTab) {
+  selectedName.value = undefined;
   tab.value = newTab;
   panelOpen.value = true;
 }
@@ -267,17 +267,13 @@ function highlightSpace(spaceId: SpaceId) {
   marsMap.value?.highlightSpace(spaceId);
 }
 
-/** Shows a card of the hand in the panel, or closes it if it is on screen. */
-async function toggleCard(name: CardName) {
-  if (visibleTab.value === 'cards' && selectedName.value === name) {
-    selectedName.value = undefined;
-    return;
-  }
-  selectedName.value = name;
+/** Shows the details of a card in the hand, or the lists of cards if the details are on screen. */
+function toggleCard(name: CardName) {
+  const isOpen = selectedName.value === name;
   openTab('cards');
-  // The card is above the lists, which may be scrolled down.
-  await nextTick();
-  cardDetail.value?.scrollIntoView({block: 'nearest'});
+  if (!isOpen) {
+    selectedName.value = name;
+  }
 }
 
 // The server gives every prompt its own `requestId`, so other updates leave the panel alone.

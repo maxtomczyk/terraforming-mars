@@ -41,4 +41,15 @@ describe('SidePanel', () => {
     await wrapper.find('[data-test=close]').trigger('click');
     expect(wrapper.emitted('close')).to.have.length(1);
   });
+
+  it('starts at the top when something else is shown on the same tab', async () => {
+    const wrapper = createWrapper('cards');
+    const content = () => wrapper.find('[data-test=content]').element;
+    const list = content();
+
+    await wrapper.setProps({title: 'Ants'});
+
+    expect(wrapper.find('h2').text()).eq('Ants');
+    expect(content() === list).to.be.false;
+  });
 });

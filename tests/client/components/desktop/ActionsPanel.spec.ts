@@ -535,13 +535,26 @@ describe('ActionsPanel', () => {
     const wrapper = await openSection(view(), 'other');
 
     expect(titles(wrapper)).deep.eq([
-      'Play project card',
       'Trade with a colony tile',
       'Send a delegate in an area (5 M€)',
       'Fund an award (8 M€)',
       'All actions (list)',
     ]);
   });
+
+  for (const run of [
+    {name: 'playable', isDisabled: undefined, expected: ['Play project card', 'All actions (list)']},
+    {name: 'not playable', isDisabled: true, expected: ['All actions (list)']},
+  ]) {
+    it('offers to play a card on Self-Replicating Robots: ' + run.name, async () => {
+      const inHand = {name: CardName.MICRO_MILLS};
+      const onRobots = {name: CardName.SPACE_ELEVATOR, isDisabled: run.isDisabled};
+      const playerView = view({options: [projects({title: 'Play project card', cards: [inHand, onRobots]})]});
+      playerView.cardsInHand = [inHand];
+
+      expect(titles(await openSection(playerView, 'other'))).deep.eq(run.expected);
+    });
+  }
 
   it('takes an unknown action that needs no choice', async () => {
     const unknown: PlayerInputModel = {type: 'option', title: 'An action from the future', buttonLabel: 'Do it', warnings: ['noEffect']};

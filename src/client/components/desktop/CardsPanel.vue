@@ -60,7 +60,6 @@
         <button type="button"
           class="desktop-row-button"
           :aria-label="`${summary.name}: ${summary.price}`"
-          :aria-pressed="card.name === selected"
           data-test="button"
           @click="emit('select', card.name)">{{ summary.price }}</button>
       </div>
@@ -148,12 +147,10 @@ const props = defineProps<{
   /** Everything in the hand: preludes, CEOs and projects. */
   cards: ReadonlyArray<CardModel>;
   order: HandOrder;
-  /** The card in the hand whose details are open. */
-  selected?: CardName;
 }>();
 
 const emit = defineEmits<{
-  /** The player clicked a card in the hand, which may be the selected one. */
+  /** The player wants the details of a card in the hand. */
   select: [name: CardName];
 }>();
 
