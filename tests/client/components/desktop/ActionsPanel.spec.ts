@@ -1,18 +1,24 @@
 import {mount} from '@vue/test-utils';
 import {expect} from 'chai';
 import {afterEach, vi} from 'vitest';
+import {getCards} from '@/client/cards/ClientCardManifest';
 import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
+import SelectCard from '@/client/components/SelectCard.vue';
+import Card from '@/client/components/card/Card.vue';
+import AppButton from '@/client/components/common/AppButton.vue';
 import SelectProjectCardToPlay from '@/client/components/SelectProjectCardToPlay.vue';
 import ActionsPanel from '@/client/components/desktop/ActionsPanel.vue';
 import {MapSelection} from '@/client/components/desktop/MapSelection';
 import {setTranslationsForTest} from '@/client/directives/i18n';
+import {CardOrderStorage} from '@/client/utils/CardOrderStorage';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {CardName} from '@/common/cards/CardName';
+import {CardType} from '@/common/cards/CardType';
 import {InputResponse} from '@/common/inputs/InputResponse';
 import {Payment} from '@/common/inputs/Payment';
 import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
 import {CardModel} from '@/common/models/CardModel';
-import {PlayerInputModel, SelectProjectCardToPlayModel} from '@/common/models/PlayerInputModel';
+import {PlayerInputModel, SelectCardModel, SelectProjectCardToPlayModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel, PublicPlayerModel} from '@/common/models/PlayerModel';
 import {PartyName} from '@/common/turmoil/PartyName';
 import {Units} from '@/common/Units';
@@ -90,6 +96,23 @@ describe('ActionsPanel', () => {
 
   function project(name: CardName, overrides?: Partial<CardModel>): CardModel {
     return {name, calculatedCost: 10, standardProjectCanPayWith: {}, reserveUnits: Units.EMPTY, ...overrides};
+  }
+
+  const SELECT_CARDS = {type: 'card', min: 1, showOnlyInLearnerMode: false, showOwner: false, showSelectAll: false} as const;
+
+  function cardAction(cards: ReadonlyArray<CardModel>): SelectCardModel {
+    return {
+      ...SELECT_CARDS,
+      title: 'Perform an action from a played card',
+      buttonLabel: 'Take action',
+      cards,
+      max: 1,
+      selectBlueCardAction: true,
+    };
+  }
+
+  function sellPatents(cards: ReadonlyArray<CardModel>): SelectCardModel {
+    return {...SELECT_CARDS, title: 'Sell patents', buttonLabel: 'Sell', cards, max: cards.length, selectBlueCardAction: false};
   }
 
   function createWrapper(playerView: PlayerViewModel) {
@@ -351,15 +374,182 @@ describe('ActionsPanel', () => {
     });
   }
 
-  it('is translated to Polish', () => {
+  async function openSection(playerView: PlayerViewModel, section: 'cards' | 'sell') {
+    const {wrapper} = createWrapper(playerView);
+    await wrapper.find(`[data-test=section-${section}]`).trigger('click');
+    return wrapper;
+  }
+
+  /** What the original form answers after clicking its inputs for `names`, in that order. */
+  async function originalAnswers(playerView: PlayerViewModel, playerinput: SelectCardModel, names: ReadonlyArray<CardName>) {
+    const answers: Array<InputResponse> = [];
+    const form = mount(SelectCard, {
+      ...globalConfig,
+      props: {playerView, playerinput, onsave: (response: InputResponse) => answers.push(response), showsave: true, showtitle: false},
+    });
+    for (const name of names) {
+      const box = form.findAll('label').find((label) => label.findComponent(Card).props('card').name === name);
+      await box?.find('input').setValue(true);
+    }
+    await form.findAllComponents(AppButton)[0].trigger('click');
+    return answers;
+  }
+
+  const titles = (wrapper: Wrapper) => wrapper.findAll('h3').map((title) => title.text());
+  const effects = (wrapper: Wrapper, key: string) => row(wrapper, key).findAll('[data-test=effect]').map((effect) => effect.text());
+
+  it('uses a card with the same answer as the original form', async () => {
+    const input = cardAction([{name: CardName.SEARCH_FOR_LIFE, resources: 2, warnings: ['noEffect']}, {name: CardName.ELECTRO_CATAPULT}]);
+    const playerView = view({options: [PASS, input]});
+    const wrapper = await openSection(playerView, 'cards');
+    expect(titles(wrapper)).deep.eq(['Electro Catapult', 'Search For Life']);
+    expect(effects(wrapper, CardName.SEARCH_FOR_LIFE)).deep.eq([
+      'Action: Spend 1 M€ to reveal the top card of the draw deck. If that card has a microbe tag, add a science resource here.',
+      'On this card: 2',
+    ]);
+    expect(row(wrapper, CardName.SEARCH_FOR_LIFE).find('[data-test=warnings]').text()).eq('This action will have no effect.');
+
+    await button(wrapper, CardName.SEARCH_FOR_LIFE).trigger('click');
+
+    const [response] = await originalAnswers(playerView, input, [CardName.SEARCH_FOR_LIFE]);
+    expect(response).deep.eq({type: 'card', cards: [CardName.SEARCH_FOR_LIFE]});
+    expect(responses(wrapper)).deep.eq([{type: 'or', index: 1, response}]);
+  });
+
+  it('lists the played cards whose action can\'t be used, after those that can', async () => {
+    const wrapper = await openSection(view({
+      options: [cardAction([{name: CardName.SEARCH_FOR_LIFE}])],
+      player: {
+        tableau: [
+          {name: CardName.ELECTRO_CATAPULT},
+          {name: CardName.SEARCH_FOR_LIFE},
+          {name: CardName.SPACE_ELEVATOR},
+          {name: CardName.ECOLINE},
+          {name: CardName.FLOYD},
+        ],
+        actionsThisGeneration: [CardName.SPACE_ELEVATOR],
+      },
+    }), 'cards');
+
+    expect(titles(wrapper)).deep.eq(['Search For Life', 'Electro Catapult', 'Space Elevator']);
+    expect(blocked(wrapper, CardName.SEARCH_FOR_LIFE)).to.be.undefined;
+    expect(blocked(wrapper, CardName.ELECTRO_CATAPULT)).eq('Not available now');
+    expect(blocked(wrapper, CardName.SPACE_ELEVATOR)).eq('Already used in this generation');
+    expect(button(wrapper, CardName.SPACE_ELEVATOR).text()).eq('Used');
+  });
+
+  it('describes the action of every card', async () => {
+    const notPlayed = [CardType.CEO, CardType.STANDARD_ACTION, CardType.STANDARD_PROJECT];
+    const cards = getCards((card) => card.hasAction && !notPlayed.includes(card.type));
+    const wrapper = await openSection(view({options: [cardAction(cards.map(({name}) => ({name})))]}), 'cards');
+
+    // This card spreads the text over several symbols, so its row has only the name and the resources.
+    expect(cards.map(({name}) => name).filter((name) => !/action: /i.test(effects(wrapper, name)[0]))).deep.eq([CardName.BOARD_OF_DIRECTORS]);
+  });
+
+  it('sells cards with the same answer as the original form', async () => {
+    const playerView = view();
+    const index = ownTurn.waitingFor.options.findIndex((option) => option.title === 'Sell patents');
+    const input = ownTurn.waitingFor.options[index] as unknown as SelectCardModel;
+    // Neither the order in the hand nor the order in the prompt.
+    const names = [CardName.MICRO_MILLS, CardName.LOCAL_HEAT_TRAPPING, CardName.VENUS_GOVERNOR];
+    const wrapper = await openSection(playerView, 'sell');
+    const sell = wrapper.find('[data-test=sell]');
+    expect(titles(wrapper)).deep.eq(input.cards.map((card) => card.name));
+    expect(effects(wrapper, CardName.MICRO_MILLS)).deep.eq(['Cost 3 M€']);
+    expect(sell.text()).eq('Choose cards');
+    expect(sell.attributes('disabled')).is.not.undefined;
+
+    for (const name of [CardName.CARETAKER_CONTRACT, ...names, CardName.CARETAKER_CONTRACT]) {
+      await button(wrapper, name).trigger('click');
+    }
+    expect(button(wrapper, CardName.MICRO_MILLS).attributes('aria-pressed')).eq('true');
+    expect(button(wrapper, CardName.CARETAKER_CONTRACT).attributes('aria-pressed')).eq('false');
+    expect(sell.text()).eq('Sell 3 for 3 M€');
+    expect(responses(wrapper)).is.empty;
+    await sell.trigger('click');
+
+    const [response] = await originalAnswers(playerView, input, names);
+    expect(response).deep.eq({type: 'card', cards: names});
+    expect(responses(wrapper)).deep.eq([{type: 'or', index, response}]);
+  });
+
+  it('shows the hand in the player\'s own order', async () => {
+    const playerView = view();
+    CardOrderStorage.updateCardOrder(playerView.id, {[CardName.MICRO_MILLS]: 1, [CardName.VENUS_GOVERNOR]: 2});
+
+    const wrapper = await openSection(playerView, 'sell');
+
+    expect(titles(wrapper).slice(0, 3)).deep.eq(['Micro-Mills', 'Venus Governor', 'Local Heat Trapping']);
+  });
+
+  it('forgets the cards to sell when the menu changes', async () => {
+    const wrapper = await openSection(view({requestId: 'r1'}), 'sell');
+    await button(wrapper, CardName.MICRO_MILLS).trigger('click');
+
+    await wrapper.setProps({playerView: view({requestId: 'r1'})});
+    expect(wrapper.find('[data-test=sell]').text()).eq('Sell 1 for 1 M€');
+
+    await wrapper.setProps({playerView: view({requestId: 'r2'})});
+    expect(wrapper.find('[data-test=sell]').text()).eq('Choose cards');
+  });
+
+  it('only shows cards during a rival\'s turn', async () => {
+    const playerView = structuredClone(rivalsTurn) as unknown as PlayerViewModel;
+    playerView.thisPlayer.tableau = [{name: CardName.ELECTRO_CATAPULT}];
+    playerView.cardsInHand = [{name: CardName.MICRO_MILLS, calculatedCost: 3}];
+
+    expect(blocked(await openSection(playerView, 'cards'), CardName.ELECTRO_CATAPULT)).eq('Not your turn');
+    const wrapper = await openSection(playerView, 'sell');
+    expect(blocked(wrapper, CardName.MICRO_MILLS)).eq('Not your turn');
+    expect(wrapper.find('[data-test=sell]').attributes()).to.include({disabled: '', title: 'Not your turn'});
+    expect(wrapper.find('[data-test=note]').exists()).to.be.false;
+  });
+
+  for (const run of [
+    {section: 'cards', expected: 'You have no cards with actions.'},
+    {section: 'sell', expected: 'You have no cards to sell.'},
+  ] as const) {
+    it('says when there is nothing to show: ' + run.section, async () => {
+      const playerView = view({options: [PASS], player: {tableau: []}});
+      playerView.cardsInHand = [];
+
+      const wrapper = await openSection(playerView, run.section);
+
+      expect(wrapper.find('[data-test=empty]').text()).eq(run.expected);
+      expect(wrapper.find('[data-test=sell]').exists()).to.be.false;
+    });
+  }
+
+  it('cancels a greenery when another section opens', async () => {
+    const {wrapper, mapSelection} = createWrapper(view({options: [CONVERT_PLANTS]}));
+    await button(wrapper, 'plants').trigger('click');
+
+    await wrapper.find('[data-test=section-sell]').trigger('click');
+    expect(mapSelection.spaces).to.be.undefined;
+
+    await wrapper.find('[data-test=section-projects]').trigger('click');
+    expect(button(wrapper, 'plants').text()).eq('7 plants');
+  });
+
+  it('is translated to Polish', async () => {
     PreferencesManager.INSTANCE.set('lang', 'pl');
     setTranslationsForTest({...baseCards, ...standardProjects, ...ui, ...uiCards});
     const log = vi.spyOn(console, 'log');
 
-    const {wrapper} = createWrapper(view({options: [CONVERT_HEAT, projects({}), PASS]}));
+    const {wrapper} = createWrapper(view({
+      options: [CONVERT_HEAT, projects({}), PASS, cardAction([{name: CardName.SEARCH_FOR_LIFE}]), sellPatents([{name: CardName.ALGAE, calculatedCost: 10}])],
+      player: {tableau: [{name: CardName.ELECTRO_CATAPULT}], actionsThisGeneration: [CardName.ELECTRO_CATAPULT]},
+    }));
 
     expect(button(wrapper, 'heat').text()).eq('8 ciepła');
     expect(row(wrapper, CardName.AQUIFER_STANDARD_PROJECT).find('[data-test=effect]').text()).eq('Połóż ocean, WT +1');
+    await wrapper.find('[data-test=section-cards]').trigger('click');
+    expect(button(wrapper, CardName.SEARCH_FOR_LIFE).text()).eq('Użyj');
+    expect(button(wrapper, CardName.ELECTRO_CATAPULT).text()).eq('Użyta');
+    await wrapper.find('[data-test=section-sell]').trigger('click');
+    await button(wrapper, CardName.ALGAE).trigger('click');
+    expect(wrapper.find('[data-test=sell]').text()).eq('Sprzedaj 1 za 1 M€');
     expect(log.mock.calls.filter(([message]) => String(message).includes('please translate'))).is.empty;
   });
 });

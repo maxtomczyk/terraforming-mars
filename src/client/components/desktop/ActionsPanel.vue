@@ -1,6 +1,15 @@
 <template>
-  <section class="desktop-actions" :aria-label="$t('Standard projects')">
-    <p class="desktop-actions-lead">{{ $t('Each item is one action.') }}</p>
+  <section class="desktop-actions" :aria-label="$t(SECTIONS[section].name)">
+    <div class="desktop-actions-sections">
+      <button v-for="({name}, key) in SECTIONS"
+        :key="key"
+        type="button"
+        class="desktop-actions-section"
+        :aria-pressed="key === section"
+        :data-test="`section-${key}`"
+        @click="openSection(key)">{{ $t(name) }}</button>
+    </div>
+    <p class="desktop-actions-lead">{{ $t(SECTIONS[section].lead) }}</p>
     <div v-for="row in rows" :key="row.key" class="desktop-action" :data-test="row.key">
       <div class="desktop-action-row">
         <svg v-if="row.icon === undefined" class="desktop-action-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -9,14 +18,15 @@
         <img v-else class="desktop-action-icon" :src="row.icon" alt="">
         <div class="desktop-action-text">
           <h3>{{ row.title }}</h3>
-          <div v-if="row.effect !== undefined" data-test="effect">{{ $t(row.effect) }}</div>
+          <div v-for="effect in row.effects" :key="effect" data-test="effect">{{ effect }}</div>
           <WarningsComponent v-if="row.warnings.length > 0" :warnings="row.warnings" data-test="warnings" />
         </div>
         <button type="button"
           class="desktop-action-button"
           :disabled="row.blocked !== undefined"
           :title="row.blocked"
-          :aria-label="`${row.title}: ${row.label}`"
+          :aria-label="row.selected === undefined ? `${row.title}: ${row.label}` : row.title"
+          :aria-pressed="row.selected"
           :aria-expanded="row.form === undefined ? undefined : pending === row.key"
           data-test="button"
           @click="row.choose">{{ row.label }}</button>
@@ -37,19 +47,34 @@
         data-test="payment" />
     </div>
     <!-- The server sends the projects and their prices only with the action menu. -->
-    <p v-if="blocked !== undefined" class="desktop-actions-lead" data-test="note">{{ $t('Standard projects appear here on your turn.') }}</p>
+    <p v-if="section === 'projects' && blocked !== undefined" class="desktop-actions-lead" data-test="note">{{ $t('Standard projects appear here on your turn.') }}</p>
+    <p v-if="rows.length === 0" class="desktop-actions-lead" data-test="empty">{{ $t(SECTIONS[section].empty) }}</p>
+    <div v-if="section === 'sell' && rows.length > 0" class="desktop-actions-foot">
+      <button type="button"
+        class="desktop-action-button"
+        :disabled="sellBlocked !== undefined || cardsToSell.length === 0"
+        :title="sellBlocked"
+        data-test="sell"
+        @click="answer(sellPatents, {type: 'card', cards: cardsToSell})">{{ sellLabel }}</button>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue';
+import {getCard} from '@/client/cards/ClientCardManifest';
 import SelectProjectCardToPlay from '@/client/components/SelectProjectCardToPlay.vue';
 import SelectSpace from '@/client/components/SelectSpace.vue';
 import WarningsComponent from '@/client/components/WarningsComponent.vue';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionEntry, ActionMenu} from '@/client/components/desktop/ActionMenu';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
+import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
+import {CardOrderStorage} from '@/client/utils/CardOrderStorage';
 import {CardName} from '@/common/cards/CardName';
+import {CardType} from '@/common/cards/CardType';
+import {ICardRenderRoot, isICardRenderItem, ItemType} from '@/common/cards/render/Types';
+import {Tag} from '@/common/cards/Tag';
 import {Warning} from '@/common/cards/Warning';
 import {HEAT_FOR_TEMPERATURE} from '@/common/constants';
 import {InputResponse} from '@/common/inputs/InputResponse';
@@ -60,7 +85,9 @@ import {SelectProjectCardToPlayModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {PartyName} from '@/common/turmoil/PartyName';
 
-/** `plants`, `heat` and `pass`, or the name of a standard project. */
+type Section = 'projects' | 'cards' | 'sell';
+
+/** `plants`, `heat` and `pass`, or the name of a standard project or a card. */
 type RowKey = 'plants' | 'heat' | 'pass' | CardName;
 
 type Row = {
@@ -69,16 +96,36 @@ type Row = {
   icon: string | undefined,
   /** Translated. */
   title: string,
-  /** What the action does, in English. */
-  effect?: string,
+  /** What the action does, or facts about the card, translated. */
+  effects: ReadonlyArray<string>,
   /** The text on the button, translated. */
   label: string,
   /** Why the button is disabled, translated. `undefined` when it is enabled. */
   blocked: string | undefined,
+  /** True when the row is chosen. `undefined` when the button does not choose a row. */
+  selected?: boolean,
   warnings: ReadonlyArray<Warning>,
   /** The payment to ask for before the action is sent. `undefined` when there is nothing to choose. */
   form?: SelectProjectCardToPlayModel,
   choose: () => void,
+};
+
+/** What each section says, in English. */
+const SECTIONS: Readonly<Record<Section, {name: string, lead: string, empty?: string}>> = {
+  projects: {
+    name: 'Projects',
+    lead: 'Each item is one action.',
+  },
+  cards: {
+    name: 'From cards',
+    lead: 'You can use each card once per generation.',
+    empty: 'You have no cards with actions.',
+  },
+  sell: {
+    name: 'Sell',
+    lead: 'Each card gives 1 M€. The whole sale is one action.',
+    empty: 'You have no cards to sell.',
+  },
 };
 
 const MOON_HABITAT = {icon: 'assets/moon/habitattile.png', effect: 'Place a habitat on the Moon, M€ production +1, TR +1'};
@@ -132,13 +179,20 @@ const emit = defineEmits<{
   respond: [response: InputResponse];
 }>();
 
+const section = ref<Section>('projects');
+
 /** The row that waits for a second step: a space, a payment or a confirmation. */
 const pending = ref<RowKey>();
+
+/** In the order the player chose them, as in the original form. */
+const cardsToSell = ref<Array<CardName>>([]);
 
 const menu = computed(() => ActionMenu.from(props.playerView.waitingFor));
 const convertPlants = computed(() => menu.value?.get('convertPlants'));
 const convertHeat = computed(() => menu.value?.get('convertHeat'));
 const standardProject = computed(() => menu.value?.get('standardProject'));
+const cardAction = computed(() => menu.value?.get('cardAction'));
+const sellPatents = computed(() => menu.value?.get('sellPatents'));
 const pass = computed(() => menu.value?.get('pass'));
 
 const blocked = computed(() => ActionBlocker.reason(props.playerView));
@@ -165,6 +219,11 @@ function numberIn(title: string | Message | undefined): number | undefined {
 }
 
 const rows = computed((): ReadonlyArray<Row> => {
+  const sections = {projects: projectRows, cards: cardRows, sell: sellRows};
+  return sections[section.value].value;
+});
+
+const projectRows = computed((): ReadonlyArray<Row> => {
   const {plants, heat} = props.playerView.thisPlayer;
   const isPlacing = pending.value === 'plants';
   return [
@@ -172,7 +231,7 @@ const rows = computed((): ReadonlyArray<Row> => {
       key: 'heat',
       icon: 'assets/resources/heat.png',
       title: $t('Heat the planet'),
-      effect: 'Temperature +2°C, TR +1',
+      effects: [$t('Temperature +2°C, TR +1')],
       label: translateTextWithParams('${0} heat', [String(heatNeeded.value)]),
       blocked: reason(convertHeat.value, heat < heatNeeded.value ?
         translateTextWithParams('You have ${0} of ${1} heat', [String(heat), String(heatNeeded.value)]) :
@@ -184,7 +243,7 @@ const rows = computed((): ReadonlyArray<Row> => {
       key: 'plants',
       icon: 'assets/tiles/greenery.png',
       title: $t('Plant a greenery'),
-      effect: isPlacing ? 'Choose a space on the map' : 'Oxygen +1%, TR +1',
+      effects: [$t(isPlacing ? 'Choose a space on the map' : 'Oxygen +1%, TR +1')],
       // Provisional: Q4. Nothing was sent yet, so this is the one placement that can be cancelled.
       label: isPlacing ? $t('Cancel') : translateTextWithParams('${0} plants', [String(plantsNeeded.value)]),
       blocked: isPlacing ? undefined : reason(convertPlants.value, plants < plantsNeeded.value ?
@@ -198,6 +257,7 @@ const rows = computed((): ReadonlyArray<Row> => {
       key: 'pass',
       icon: undefined,
       title: $t('Pass for this generation'),
+      effects: [],
       label: $t(pending.value === 'pass' ? 'Are you sure?' : 'Pass'),
       // The menu always has this option, except during Head Start.
       blocked: reason(pass.value, $t('Not available during Head Start')),
@@ -210,13 +270,13 @@ const rows = computed((): ReadonlyArray<Row> => {
 function projectRow(card: CardModel): Row {
   const cost = card.calculatedCost ?? 0;
   const input = standardProject.value?.input;
+  const project = PROJECTS[card.name];
   const form = input !== undefined && !card.isDisabled && needsForm(card, input) ? {...input, cards: [card]} : undefined;
   return {
     key: card.name,
-    icon: PROJECTS[card.name]?.icon ?? 'assets/resources/megacredit.png',
-    // Some names have a suffix that sets them apart from project cards.
-    title: $t(card.name.split(':')[0]),
-    effect: PROJECTS[card.name]?.effect,
+    icon: project?.icon ?? 'assets/resources/megacredit.png',
+    title: titleOf(card),
+    effects: project === undefined ? [] : [$t(project.effect)],
     label: priceOf(card),
     blocked: reason(card.isDisabled ? undefined : standardProject.value, undefined),
     warnings: card.warnings ?? [],
@@ -225,6 +285,96 @@ function projectRow(card: CardModel): Row {
       toggle(card.name) :
       answer(standardProject.value, {type: 'projectCard', card: card.name, payment: Payment.of({megacredits: cost})}),
   };
+}
+
+/** The played cards with an action. Those that can be used now come first. */
+const cardRows = computed((): ReadonlyArray<Row> => {
+  const usable = (cardAction.value?.input.cards ?? []).filter((card) => !card.isDisabled);
+  const usableNames = new Set(usable.map((card) => card.name));
+  const others = props.playerView.thisPlayer.tableau.filter((card) => {
+    const clientCard = getCard(card.name);
+    // The menu has a separate option for CEOs.
+    return clientCard?.hasAction === true && clientCard.type !== CardType.CEO && !usableNames.has(card.name);
+  });
+  return [
+    ...sortActiveCards(usable).map((card) => cardRow(card, cardAction.value)),
+    ...sortActiveCards(others).map((card) => cardRow(card, undefined)),
+  ];
+});
+
+/** `entry` is `undefined` when `card` can't be used now. */
+function cardRow(card: CardModel, entry: ActionEntry | undefined): Row {
+  const clientCard = getCard(card.name);
+  const isUsed = entry === undefined && props.playerView.thisPlayer.actionsThisGeneration.includes(card.name);
+  const effects = actionTexts(clientCard?.metadata.renderData).map((text) => $t(text));
+  if (clientCard?.resourceType !== undefined) {
+    effects.push(translateTextWithParams('On this card: ${0}', [String(card.resources ?? 0)]));
+  }
+  return {
+    key: card.name,
+    icon: tagIcon(card),
+    title: titleOf(card),
+    effects,
+    label: $t(isUsed ? 'Used' : 'Use'),
+    blocked: isUsed ? $t('Already used in this generation') : reason(entry, undefined),
+    warnings: entry === undefined ? [] : card.warnings ?? [],
+    choose: () => answer(entry, {type: 'card', cards: [card.name]}),
+  };
+}
+
+/** The descriptions of the actions drawn on a card, in English. */
+function actionTexts(item: ItemType): Array<string> {
+  // Most cards have a description below the symbols. Others have the text between them, some in parentheses.
+  const text = item !== undefined && isICardRenderItem(item) ? item.text : item;
+  if (typeof text === 'string') {
+    return /^\(?Action: ./i.test(text) ? [text] : [];
+  }
+  const {rows = []} = (item ?? {}) as Partial<ICardRenderRoot>;
+  return rows.flat().flatMap(actionTexts);
+}
+
+/** Why cards can't be sold now, translated. */
+const sellBlocked = computed(() => reason(sellPatents.value, undefined));
+
+const sellLabel = computed((): string => {
+  const count = String(cardsToSell.value.length);
+  return cardsToSell.value.length === 0 ? $t('Choose cards') : translateTextWithParams('Sell ${0} for ${1} M€', [count, count]);
+});
+
+const sellRows = computed((): ReadonlyArray<Row> => {
+  const {id, cardsInHand} = props.playerView;
+  const cards = sellPatents.value?.input.cards ?? cardsInHand;
+  return CardOrderStorage.getOrdered(CardOrderStorage.getCardOrder(id), cards).map((card) => {
+    const selected = cardsToSell.value.includes(card.name);
+    return {
+      key: card.name,
+      icon: tagIcon(card),
+      title: titleOf(card),
+      effects: [translateTextWithParams('Cost ${0} M€', [String(card.calculatedCost ?? 0)])],
+      label: $t(selected ? 'Selected' : 'Select'),
+      blocked: sellBlocked.value,
+      selected,
+      // The warnings of a card in hand are about playing it.
+      warnings: [],
+      choose: () => {
+        cardsToSell.value = selected ?
+          cardsToSell.value.filter((name) => name !== card.name) :
+          [...cardsToSell.value, card.name];
+      },
+    };
+  });
+});
+
+/** The translated name of a card. Some names have a suffix that sets them apart from another card. */
+function titleOf(card: CardModel): string {
+  return $t(card.name.split(':')[0]);
+}
+
+/** The image of the first tag of a card. */
+function tagIcon(card: CardModel): string {
+  const clientCard = getCard(card.name);
+  const tag = clientCard?.tags[0] ?? (clientCard?.type === CardType.EVENT ? Tag.EVENT : 'empty');
+  return `assets/tags/${tag === Tag.CLONE ? card.cloneTag ?? tag : tag}.png`;
 }
 
 /** The price of a project, with the resources that M€ can't replace. */
@@ -268,6 +418,12 @@ function reason(entry: ActionEntry | undefined, detail: string | undefined): str
   return pending.value === 'plants' ? $t('Choose a space on the map first') : undefined;
 }
 
+/** Shows another section. This cancels a second step, because its controls disappear. */
+function openSection(newSection: Section) {
+  section.value = newSection;
+  pending.value = undefined;
+}
+
 function toggle(key: RowKey) {
   pending.value = pending.value === key ? undefined : key;
 }
@@ -276,16 +432,17 @@ function answer(entry: ActionEntry | undefined, response: InputResponse) {
   if (entry === undefined) {
     return;
   }
-  // The server may reject the answer. The space and the payment stay, so the player can change them.
+  // The server may reject the answer. The space, the payment and the cards stay, so the player can change them.
   if (entry.kind === 'pass') {
     pending.value = undefined;
   }
   emit('respond', entry.respond(response));
 }
 
-// The server gives every prompt its own `requestId`, so a second step never carries over to another menu.
+// The server gives every prompt its own `requestId`, so nothing chosen here carries over to another menu.
 watch(() => props.playerView.requestId, () => {
   pending.value = undefined;
+  cardsToSell.value = [];
 });
 </script>
 
@@ -294,6 +451,46 @@ watch(() => props.playerView.requestId, () => {
   display: flex;
   flex-direction: column;
   gap: .35rem;
+}
+
+/* The list scrolls between these two. */
+.desktop-actions-sections,
+.desktop-actions-foot {
+  position: sticky;
+  z-index: 1;
+  display: flex;
+  gap: .25rem;
+  background: var(--panel);
+}
+
+.desktop-actions-sections {
+  top: 0;
+}
+
+.desktop-actions-foot {
+  bottom: 0;
+}
+
+.desktop-actions-foot .desktop-action-button {
+  flex: 1;
+}
+
+.desktop-actions-section {
+  min-height: var(--tap);
+  padding: 0 .65rem;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.desktop-actions-section[aria-pressed="true"] {
+  background: var(--cell);
+  box-shadow: inset 0 -3px 0 var(--acc);
+  color: var(--ink);
 }
 
 .desktop-actions-lead {
@@ -369,7 +566,14 @@ watch(() => props.playerView.requestId, () => {
   cursor: default;
 }
 
+.desktop-action-button[aria-pressed="true"]:enabled {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--acc);
+  color: var(--acc);
+}
+
 /* The panel scrolls, which would cut off an outline around the edge. */
+.desktop-actions-section:focus-visible,
 .desktop-action-button:focus-visible {
   outline-offset: -3px;
 }
