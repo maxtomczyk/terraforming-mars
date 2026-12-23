@@ -5,8 +5,10 @@
         :key="space.id"
         class="mars-map-space"
         :style="{left: `${x - left}px`, top: `${y - top}px`}"
+        :title="tilesHidden ? space.a9 : undefined"
         :space="space"
-        :aresExtension="game.gameOptions.expansions.ares" />
+        :aresExtension="game.gameOptions.expansions.ares"
+        :tilesHidden="tilesHidden" />
       <template v-for="{space, x, y} in layout.fields" :key="space.id">
         <SpaceTarget v-if="selectableSpaces?.has(space.id)"
           class="mars-map-space mars-map-target"
@@ -22,27 +24,45 @@
       <OffBoardStrip class="mars-map-off-board"
         :spaces="layout.offBoard"
         :aresExtension="game.gameOptions.expansions.ares"
+        :tilesHidden="tilesHidden"
         :selectableSpaces="selectableSpaces"
         :selectedSpace="selectedSpace"
         @select="emit('select', $event)" />
+    </div>
+    <!-- The label says what the button does next, so it needs no `aria-pressed`. -->
+    <button type="button"
+      class="mars-map-toggle"
+      :class="{'mars-map-toggle--on': tilesHidden}"
+      data-test="toggle-tiles"
+      @click="tilesHidden = !tilesHidden">{{ $t(tilesHidden ? 'Show tiles' : 'Show bonuses') }}</button>
+    <div class="mars-map-messages">
+      <div v-if="game.isTerraformed" class="mars-map-notice" data-test="terraformed">{{ $t('Mars is Terraformed!') }}</div>
+      <PurgeWarning v-if="isPurgeNear" class="mars-map-notice" :expectedPurgeTimeMs="game.expectedPurgeTimeMs" />
+      <StatusMessage :prompt="prompt" :event="lastEvent" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
+import {computed, onBeforeUnmount, onMounted, ref, shallowRef, watch} from 'vue';
+import PurgeWarning from '@/client/components/common/PurgeWarning.vue';
 import {BoardLayout} from '@/client/components/desktop/BoardLayout';
 import MapSpace from '@/client/components/desktop/MapSpace.vue';
 import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
 import SpaceTarget from '@/client/components/desktop/SpaceTarget.vue';
-import {translateMessage} from '@/client/directives/i18n';
+import StatusMessage from '@/client/components/desktop/StatusMessage.vue';
+import {translateMessage, translateText} from '@/client/directives/i18n';
 import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
+import {Message} from '@/common/logs/Message';
 import {GameModel} from '@/common/models/GameModel';
 import {SpaceModel} from '@/common/models/SpaceModel';
+import {tileTypeToString} from '@/common/TileType';
 import {SpaceId} from '@/common/Types';
 
 /** As long as on the old board, in ms. */
 const HIGHLIGHT_DURATION = 3000;
+/** The time before the purge when `PurgeWarning` turns red, in ms. Until then, it would only cover the map. */
+const PURGE_WARNING_PERIOD = 48 * 3_600_000;
 
 const props = defineProps<{
   game: GameModel;
@@ -50,7 +70,12 @@ const props = defineProps<{
   selectableSpaces?: ReadonlySet<SpaceId>;
   /** The space marked as chosen. */
   selectedSpace?: SpaceId;
+  /** What the player has to choose a space for. */
+  prompt?: string | Message;
 }>();
+
+/** True while the map shows the bonuses under the tiles. */
+const tilesHidden = defineModel<boolean>('tilesHidden', {default: false});
 
 const emit = defineEmits<{
   select: [spaceId: SpaceId];
@@ -58,6 +83,9 @@ const emit = defineEmits<{
 
 const highlightedSpace = ref<SpaceId>();
 let highlightTimer: number | undefined;
+
+/** Names the tiles of the latest update that brought any. */
+const lastEvent = shallowRef<Message>();
 
 const map = ref<HTMLElement>();
 /** Size of the map region on screen, in px. */
@@ -79,6 +107,11 @@ const layerStyle = computed(() => {
   };
 });
 
+const isPurgeNear = computed(() => {
+  const {expectedPurgeTimeMs} = props.game;
+  return expectedPurgeTimeMs !== 0 && expectedPurgeTimeMs - Date.now() < PURGE_WARNING_PERIOD;
+});
+
 function targetLabel(space: SpaceModel): string {
   // A coordinate has letters, but `MARKDOWN` data is not looked up in the translations.
   return translateMessage({
@@ -97,6 +130,24 @@ function highlightSpace(spaceId: SpaceId) {
 }
 
 defineExpose({highlightSpace});
+
+watch(() => props.game.spaces, (spaces, oldSpaces) => {
+  const oldTiles = new Map(oldSpaces.map((space) => [space.id, space.tileType]));
+  const placed: Array<string> = [];
+  for (const {id, a9, tileType} of spaces) {
+    if (tileType !== undefined && tileType !== oldTiles.get(id)) {
+      const name = translateText(tileTypeToString[tileType]);
+      placed.push(a9 === undefined ? name : `${name} ${a9}`);
+    }
+  }
+  if (placed.length > 0) {
+    lastEvent.value = {
+      message: 'New on the map: ${0}',
+      // The names are translated already, and `MARKDOWN` data is not looked up again.
+      data: [{type: LogMessageDataType.MARKDOWN, value: placed.join(', ')}],
+    };
+  }
+});
 
 // The tiles are made of fixed-size pictures, so they need a scale factor, which CSS can't derive from a size.
 let observer: ResizeObserver | undefined;
@@ -171,5 +222,59 @@ onBeforeUnmount(() => {
   top: 0;
   right: 0;
   bottom: 0;
+}
+
+.mars-map-toggle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-height: var(--tap);
+  padding: 0 .8rem;
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mars-map-toggle:hover {
+  background: var(--cell);
+}
+
+.mars-map-toggle--on,
+.mars-map-toggle--on:hover {
+  background: var(--acc);
+  color: var(--on);
+}
+
+/* The map cuts off what is outside. */
+.mars-map-toggle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+/* Lets clicks through to the spaces. */
+.mars-map-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .3rem;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.mars-map-notice {
+  padding: .5rem 1rem;
+  border-radius: 1.2rem;
+  background: var(--ink);
+  color: var(--panel);
+}
+
+.mars-map-notice :deep(a) {
+  pointer-events: auto;
 }
 </style>

@@ -29,7 +29,7 @@
           <GameBoardView
             ref="gameBoard"
             :game="game"
-            tileView="show"
+            :tileView="tilesHidden ? 'hide' : 'show'"
             :players="playerView.players"
             :boardsOnly="true">
             <template #mars>
@@ -37,9 +37,11 @@
               <MarsMap
                 id="shortkey-board"
                 ref="marsMap"
+                v-model:tilesHidden="tilesHidden"
                 :game="game"
                 :selectableSpaces="mapSelection.spaces"
                 :selectedSpace="mapSelection.selected"
+                :prompt="mapSelection.title"
                 @select="selectSpace" />
             </template>
           </GameBoardView>
@@ -180,6 +182,8 @@ const tab = ref<PanelTab>('now');
 const panelOpen = ref(true);
 /** Current sort order of the hand. `undefined` before the player picks one and after they reorder by hand. */
 const handSortOrder = ref<SortOrder | undefined>(undefined);
+/** True while the boards show the bonuses under the tiles. */
+const tilesHidden = ref(false);
 const gameBoard = ref<InstanceType<typeof GameBoardView>>();
 const marsMap = ref<InstanceType<typeof MarsMap>>();
 

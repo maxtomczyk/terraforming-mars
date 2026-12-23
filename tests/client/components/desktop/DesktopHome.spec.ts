@@ -18,6 +18,7 @@ import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
+import MoonBoard from '@/client/components/moon/MoonBoard.vue';
 import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
 import Turmoil from '@/client/components/turmoil/Turmoil.vue';
@@ -393,6 +394,30 @@ describe('DesktopHome', () => {
     await wrapper.setProps({playerView: structuredClone(rivalsTurn) as unknown as PlayerViewModel});
 
     expect(wrapper.find('.desktop-map').find('[data-test=target]').exists()).to.be.false;
+  });
+
+  it('says on the map what the space is for, until the choice is over', async () => {
+    const {wrapper} = createGame(placement);
+    await wrapper.vm.$nextTick();
+    const message = () => wrapper.find('.desktop-map').find('[data-test=message]');
+    expect(message().text()).eq('Select space for city tile');
+
+    await wrapper.find('nav [data-test=cards]').trigger('click');
+    expect(message().text()).eq('Select space for city tile');
+
+    const {waitingFor: _, ...answered} = structuredClone(placement);
+    await wrapper.setProps({playerView: answered as unknown as PlayerViewModel});
+    expect(message().exists()).to.be.false;
+  });
+
+  it('hides the tiles on every board', async () => {
+    const {wrapper} = createGame({...ownTurn, game: {...ownTurn.game, moon: moonModel()}});
+    expect(wrapper.findComponent(MoonBoard).props('tileView')).eq('show');
+
+    await wrapper.find('[data-test=toggle-tiles]').trigger('click');
+
+    expect(wrapper.findComponent(MoonBoard).props('tileView')).eq('hide');
+    expect(wrapper.findComponent(MarsMap).props('tilesHidden')).to.be.true;
   });
 
   it('shows the prompt when a space of the Moon is chosen', async () => {

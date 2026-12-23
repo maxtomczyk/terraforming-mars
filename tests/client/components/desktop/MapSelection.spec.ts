@@ -16,6 +16,16 @@ describe('MapSelection', () => {
 
     expect(selection.spaces).is.undefined;
     expect(selection.selected).is.undefined;
+    expect(selection.title).is.undefined;
+  });
+
+  it('has the title of the prompt until the offer is withdrawn', () => {
+    const withdraw = selection.offer(['03'], () => {}, 'Select space for city tile');
+    selection.select('03');
+    expect(selection.title).eq('Select space for city tile');
+
+    withdraw();
+    expect(selection.title).is.undefined;
   });
 
   it('passes on every choice', () => {

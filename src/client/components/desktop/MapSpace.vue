@@ -19,20 +19,22 @@
       </template>
     </svg>
     <div class="map-space-content">
-      <BoardSpaceTile v-if="space.tileType !== undefined" class="map-space-tile" :space="space" :aresExtension="aresExtension" />
+      <BoardSpaceTile v-if="space.tileType !== undefined && !tilesHidden" class="map-space-tile" :space="space" :aresExtension="aresExtension" />
       <Bonus v-if="showBonus" class="map-space-bonuses" :bonus="space.bonus" />
-      <div v-if="space.gagarin !== undefined" class="gagarin" :class="{visited: space.gagarin !== 0}" data-test="gagarin"></div>
-      <div v-if="space.cathedral" class="board-cube--cathedral" data-test="cathedral"></div>
-      <div v-if="space.nomads" class="board-cube--nomad" data-test="nomads"></div>
-      <BoardSpaceCube v-if="space.cube !== undefined" class="map-space-cube" :cube="space.cube" />
-      <UndergroundToken v-if="claimedToken !== undefined" :token="claimedToken" location="board" />
-      <div v-if="space.excavator !== undefined"
-        :class="'underground-excavator underground-excavator--' + space.excavator"
-        data-test="excavator"></div>
-      <div v-if="space.spaceType === SpaceType.DEFLECTION_ZONE"
-        class="map-space-shield board-space-type-deflection-zone"
-        data-test="deflection-zone"></div>
-      <PlayerShape v-if="space.color !== undefined" class="map-space-owner" :color="space.color" data-test="owner" />
+      <template v-if="!tilesHidden">
+        <div v-if="space.gagarin !== undefined" class="gagarin" :class="{visited: space.gagarin !== 0}" data-test="gagarin"></div>
+        <div v-if="space.cathedral" class="board-cube--cathedral" data-test="cathedral"></div>
+        <div v-if="space.nomads" class="board-cube--nomad" data-test="nomads"></div>
+        <BoardSpaceCube v-if="space.cube !== undefined" class="map-space-cube" :cube="space.cube" />
+        <UndergroundToken v-if="claimedToken !== undefined" :token="claimedToken" location="board" />
+        <div v-if="space.excavator !== undefined"
+          :class="'underground-excavator underground-excavator--' + space.excavator"
+          data-test="excavator"></div>
+        <div v-if="space.spaceType === SpaceType.DEFLECTION_ZONE"
+          class="map-space-shield board-space-type-deflection-zone"
+          data-test="deflection-zone"></div>
+        <PlayerShape v-if="space.color !== undefined" class="map-space-owner" :color="space.color" data-test="owner" />
+      </template>
     </div>
   </div>
 </template>
@@ -70,6 +72,8 @@ const props = defineProps<{
   space: SpaceModel;
   /** True when the game uses the Ares expansion, which has its own tiles with adjacency bonuses. */
   aresExtension: boolean;
+  /** True to show the space as it was before anything was placed on it. */
+  tilesHidden?: boolean;
 }>();
 
 /** `undefined` for a space that is not part of the map. */
@@ -89,7 +93,7 @@ const hex = computed((): Hex | undefined => {
   }
 });
 
-const isEmpty = computed(() => props.space.tileType === undefined && props.space.cube === undefined);
+const isEmpty = computed(() => props.tilesHidden || (props.space.tileType === undefined && props.space.cube === undefined));
 const showBonus = computed(() => isEmpty.value && props.space.bonus.length > 0);
 /** The symbol would be behind the bonuses. The colour of the hex says the same. */
 const showSymbol = computed(() => isEmpty.value && !showBonus.value);

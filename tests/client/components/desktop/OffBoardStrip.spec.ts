@@ -12,6 +12,7 @@ import {TileType} from '@/common/TileType';
 import {SpaceId} from '@/common/Types';
 import plBaseCards from '@/locales/pl/base_cards.json';
 import plUi from '@/locales/pl/ui.json';
+import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
 
 const ALL: ReadonlyArray<{id: SpaceId, expected: string}> = [
@@ -29,11 +30,14 @@ const ALL: ReadonlyArray<{id: SpaceId, expected: string}> = [
 ];
 
 describe('OffBoardStrip', () => {
+  useFakeLocalStorage();
+
   beforeEach(() => {
     PreferencesManager.resetForTest();
     setTranslationsForTest(undefined);
   });
   afterEach(() => {
+    global.localStorage.clear();
     PreferencesManager.resetForTest();
     setTranslationsForTest(undefined);
   });
@@ -77,9 +81,17 @@ describe('OffBoardStrip', () => {
     const space = spaceModel(SpaceName.PHOBOS_SPACE_HAVEN, {tileType: TileType.CITY, color: 'blue'});
     const mapSpace = createWrapper([space]).findComponent(MapSpace);
 
-    expect(mapSpace.props()).deep.eq({space, aresExtension: false});
+    expect(mapSpace.props()).deep.eq({space, aresExtension: false, tilesHidden: false});
     expect(mapSpace.find('[data-test=tile]').exists()).to.be.true;
     expect(mapSpace.find('[data-test=owner]').exists()).to.be.true;
+  });
+
+  it('hides the tiles', async () => {
+    const wrapper = createWrapper([spaceModel(SpaceName.PHOBOS_SPACE_HAVEN, {tileType: TileType.CITY, color: 'blue'})]);
+
+    await wrapper.setProps({tilesHidden: true});
+
+    expect(wrapper.find('[data-test=tile]').exists()).to.be.false;
   });
 
   it('has nothing to select without a choice', () => {

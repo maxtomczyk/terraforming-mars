@@ -2,7 +2,7 @@
   <section class="off-board-strip" :aria-label="$t('Spaces outside the map')">
     <ul v-for="(corner, index) in corners" :key="index" class="off-board-corner">
       <li v-for="space in corner" :key="space.id" class="off-board-space">
-        <MapSpace :space="space" :aresExtension="aresExtension" />
+        <MapSpace :space="space" :aresExtension="aresExtension" :tilesHidden="tilesHidden" />
         <span class="off-board-name" data-test="name">{{ $t(nameOf(space)) }}</span>
         <SpaceTarget v-if="selectableSpaces?.has(space.id)"
           class="off-board-target"
@@ -36,6 +36,8 @@ const props = defineProps<{
   spaces: ReadonlyArray<SpaceModel>;
   /** True when the game uses the Ares expansion. */
   aresExtension: boolean;
+  /** True to show the spaces without their cities. */
+  tilesHidden?: boolean;
   /** Spaces the player may choose now. May include spaces that are not in the strip. */
   selectableSpaces?: ReadonlySet<SpaceId>;
   /** The space marked as chosen. */

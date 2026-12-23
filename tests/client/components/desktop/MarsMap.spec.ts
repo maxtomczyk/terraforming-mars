@@ -2,6 +2,7 @@ import {mount, VueWrapper} from '@vue/test-utils';
 import {expect} from 'chai';
 import {afterEach, vi} from 'vitest';
 import BoardSpaceTile from '@/client/components/board/BoardSpaceTile.vue';
+import PurgeWarning from '@/client/components/common/PurgeWarning.vue';
 import MapSpace from '@/client/components/desktop/MapSpace.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
@@ -12,10 +13,13 @@ import {GameModel} from '@/common/models/GameModel';
 import {TileType} from '@/common/TileType';
 import {SpaceId} from '@/common/Types';
 import plUi from '@/locales/pl/ui.json';
+import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
 import ownTurn from './fixtures/own-turn.json';
 
 describe('MarsMap', () => {
+  useFakeLocalStorage();
+
   let resize: (width: number, height: number) => void;
   let observed: Array<Element>;
 
@@ -41,6 +45,7 @@ describe('MarsMap', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.useRealTimers();
+    global.localStorage.clear();
     PreferencesManager.resetForTest();
     setTranslationsForTest(undefined);
   });
@@ -120,14 +125,14 @@ describe('MarsMap', () => {
   });
 
   it('has nothing to select without a choice', () => {
-    expect(createWrapper().find('button').exists()).to.be.false;
+    expect(createWrapper().find('[data-test=target]').exists()).to.be.false;
   });
 
   it('selects a space on the map or in the strip', async () => {
     const wrapper = createWrapper();
     // 'm05' is on the Moon.
     await wrapper.setProps({selectableSpaces: new Set<SpaceId>(['03', '04', SpaceName.GANYMEDE_COLONY, 'm05'])});
-    const targets = wrapper.findAll('button');
+    const targets = wrapper.findAll('[data-test=target]');
     expect(targets.map((target) => target.attributes('aria-label')))
       .deep.eq(['Select space A1', 'Select space A2', 'Ganymede Colony']);
 
@@ -148,7 +153,7 @@ describe('MarsMap', () => {
     const wrapper = createWrapper();
     await wrapper.setProps({selectableSpaces: new Set<SpaceId>(['03'])});
 
-    expect(wrapper.find('button').attributes('style')).eq(mapSpaces(wrapper)[0].attributes('style'));
+    expect(wrapper.find('[data-test=target]').attributes('style')).eq(mapSpaces(wrapper)[0].attributes('style'));
   });
 
   it('translates the names of the spaces, but not their coordinates', async () => {
@@ -157,7 +162,7 @@ describe('MarsMap', () => {
     const wrapper = createWrapper();
     await wrapper.setProps({selectableSpaces: new Set<SpaceId>(['03'])});
 
-    expect(wrapper.find('button').attributes('aria-label')).eq('Wybierz pole A1');
+    expect(wrapper.find('[data-test=target]').attributes('aria-label')).eq('Wybierz pole A1');
   });
 
   it('highlights a space for three seconds', async () => {
@@ -177,4 +182,93 @@ describe('MarsMap', () => {
     vi.advanceTimersByTime(1000);
     expect(await highlights()).is.empty;
   });
+
+  it('shows the bonuses instead of the tiles', async () => {
+    const wrapper = createWrapper();
+    const toggle = wrapper.find('[data-test=toggle-tiles]');
+    expect(toggle.text()).eq('Show bonuses');
+    expect(wrapper.findComponent(BoardSpaceTile).exists()).to.be.true;
+
+    await toggle.trigger('click');
+    expect(toggle.text()).eq('Show tiles');
+    expect(mapSpaces(wrapper).every((space) => space.props('tilesHidden'))).to.be.true;
+    expect(wrapper.findComponent(BoardSpaceTile).exists()).to.be.false;
+    expect(mapSpaces(wrapper)[0].attributes('title')).eq('A1');
+
+    await toggle.trigger('click');
+    expect(toggle.text()).eq('Show bonuses');
+    expect(wrapper.findComponent(BoardSpaceTile).exists()).to.be.true;
+    expect(mapSpaces(wrapper)[0].attributes('title')).is.undefined;
+  });
+
+  it('has no message at first', () => {
+    expect(createWrapper().find('.mars-map-messages').text()).eq('');
+  });
+
+  it('keeps the prompt on screen', async () => {
+    vi.useFakeTimers();
+    const wrapper = createWrapper();
+    await wrapper.setProps({prompt: 'Select space for city tile'});
+
+    vi.advanceTimersByTime(60_000);
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.find('[data-test=message]').text()).eq('Select space for city tile');
+  });
+
+  it('names new tiles for 3.5 s', async () => {
+    vi.useFakeTimers();
+    PreferencesManager.INSTANCE.set('lang', 'pl');
+    setTranslationsForTest(plUi);
+    const game = gameModel();
+    const withTiles = (tiles: Partial<Record<SpaceId, TileType>>): GameModel => {
+      return {...game, spaces: game.spaces.map((space) => ({...space, tileType: tiles[space.id]}))};
+    };
+    const wrapper = createWrapper(withTiles({}));
+    const message = () => wrapper.find('[data-test=message]');
+
+    await wrapper.setProps({game: withTiles({'03': TileType.OCEAN})});
+    expect(message().text()).eq('Nowe na mapie: ocean A1');
+
+    vi.advanceTimersByTime(3500);
+    await wrapper.vm.$nextTick();
+    expect(message().exists()).to.be.false;
+
+    // Nothing new, and then one tile less, as after undo.
+    await wrapper.setProps({game: withTiles({'03': TileType.OCEAN})});
+    await wrapper.setProps({game: withTiles({})});
+    expect(message().exists()).to.be.false;
+
+    await wrapper.setProps({game: withTiles({'03': TileType.GREENERY, '04': TileType.CITY})});
+    expect(message().text()).eq('Nowe na mapie: zieleń A1, miasto A2');
+
+    // A tile on top of another, and a city that is not on Mars.
+    await wrapper.setProps({game: withTiles({'03': TileType.CITY, '04': TileType.CITY})});
+    expect(message().text()).eq('Nowe na mapie: miasto A1');
+    await wrapper.setProps({
+      game: withTiles({'03': TileType.CITY, '04': TileType.CITY, [SpaceName.GANYMEDE_COLONY]: TileType.CITY}),
+    });
+    expect(message().text()).eq('Nowe na mapie: miasto');
+  });
+
+  it('says that Mars is terraformed', async () => {
+    const wrapper = createWrapper();
+    expect(wrapper.find('[data-test=terraformed]').exists()).to.be.false;
+
+    await wrapper.setProps({game: {...gameModel(), isTerraformed: true}});
+
+    expect(wrapper.find('[data-test=terraformed]').text()).eq('Mars is Terraformed!');
+  });
+
+  for (const run of [
+    {hours: undefined, expected: false},
+    {hours: 47, expected: true},
+    {hours: 49, expected: false},
+  ]) {
+    it('warns only shortly before the game is purged ' + JSON.stringify(run), () => {
+      const expectedPurgeTimeMs = run.hours === undefined ? 0 : Date.now() + run.hours * 3_600_000;
+
+      expect(createWrapper({...gameModel(), expectedPurgeTimeMs}).findComponent(PurgeWarning).exists()).eq(run.expected);
+    });
+  }
 });

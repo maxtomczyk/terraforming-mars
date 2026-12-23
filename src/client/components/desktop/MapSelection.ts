@@ -1,9 +1,11 @@
 import {InjectionKey, ref, shallowRef} from 'vue';
+import {Message} from '@/common/logs/Message';
 import {SpaceId} from '@/common/Types';
 
 type Offer = {
   spaces: ReadonlySet<SpaceId>;
   onSelect: (spaceId: SpaceId) => void;
+  title?: string | Message;
 };
 
 /**
@@ -24,6 +26,11 @@ export class MapSelection {
     return this.currentOffer.value?.spaces;
   }
 
+  /** What the space is for. `undefined` when there is nothing to choose, or when the prompt doesn't say. */
+  public get title(): string | Message | undefined {
+    return this.currentOffer.value?.title;
+  }
+
   /** The space marked as chosen, which the player may still have to confirm. */
   public get selected(): SpaceId | undefined {
     return this.currentSelection.value;
@@ -38,8 +45,8 @@ export class MapSelection {
    *
    * `onSelect` is called for every choice, until the returned function withdraws the offer.
    */
-  public offer(spaces: Iterable<SpaceId>, onSelect: (spaceId: SpaceId) => void): () => void {
-    const offer: Offer = {spaces: new Set(spaces), onSelect};
+  public offer(spaces: Iterable<SpaceId>, onSelect: (spaceId: SpaceId) => void, title?: string | Message): () => void {
+    const offer: Offer = {spaces: new Set(spaces), onSelect, title};
     this.currentOffer.value = offer;
     this.selected = undefined;
     return () => {

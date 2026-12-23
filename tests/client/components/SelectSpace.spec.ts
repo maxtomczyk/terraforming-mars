@@ -148,6 +148,7 @@ describe('SelectSpace', () => {
 
     const wrapper = createWrapper(['03', '04'], mapSelection);
     expect([...mapSelection.spaces ?? []]).deep.eq(['03', '04']);
+    expect(mapSelection.title).eq('Select a space');
 
     wrapper.unmount();
     expect(mapSelection.spaces).is.undefined;

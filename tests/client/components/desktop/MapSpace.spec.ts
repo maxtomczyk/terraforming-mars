@@ -137,6 +137,31 @@ describe('MapSpace', () => {
     });
   }
 
+  it('shows only the bonuses while the tiles are hidden', async () => {
+    const wrapper = createWrapper({
+      bonus: [SpaceBonus.PLANT],
+      tileType: TileType.CITY,
+      color: 'red',
+      cube: 'rey-skywalker',
+      excavator: 'red',
+      undergroundResource: 'plant2',
+    });
+    const content = wrapper.find('.map-space-content').element;
+    expect(content.children).has.length(5);
+    expect(wrapper.findComponent(Bonus).exists()).to.be.false;
+
+    await wrapper.setProps({tilesHidden: true});
+    expect(content.children).has.length(1);
+    expect(wrapper.findComponent(Bonus).exists()).to.be.true;
+  });
+
+  it('shows the symbol of a space without bonuses while the tiles are hidden', async () => {
+    const wrapper = createWrapper({spaceType: SpaceType.OCEAN, tileType: TileType.OCEAN});
+    await wrapper.setProps({tilesHidden: true});
+
+    expect(wrapper.find('[data-test=ocean]').exists()).to.be.true;
+  });
+
   it('shows an underground token as unclaimed', () => {
     const token = createWrapper({undergroundResource: 'plant2'}).findComponent(UndergroundToken);
 

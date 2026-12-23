@@ -206,7 +206,10 @@ export default defineComponent({
     },
   },
   mounted() {
-    this.withdraw = this.mapSelection?.offer(this.playerinput.spaces, () => this.onMapSpaceSelected());
+    this.withdraw = this.mapSelection?.offer(
+      this.playerinput.spaces,
+      () => this.onMapSpaceSelected(),
+      this.playerinput.title);
 
     // Not only for the old view: the desktop screen has the old Moon board next to its own map.
     this.disableAnimation();
