@@ -19,13 +19,13 @@ import HandBar from '@/client/components/desktop/HandBar.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
+import PoliticsPanel from '@/client/components/desktop/PoliticsPanel.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import MoonBoard from '@/client/components/moon/MoonBoard.vue';
 import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
-import Turmoil from '@/client/components/turmoil/Turmoil.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {SpaceType} from '@/common/boards/SpaceType';
 import {CardName} from '@/common/cards/CardName';
@@ -351,7 +351,7 @@ describe('DesktopHome', () => {
       expect(content().findComponent(ColoniesPanel).exists()).to.be.true;
 
       await wrapper.find('nav [data-test=politics]').trigger('click');
-      expect(content().findComponent(Turmoil).exists()).to.be.true;
+      expect(content().findComponent(PoliticsPanel).exists()).to.be.true;
 
       await wrapper.find('nav [data-test=goals]').trigger('click');
       expect(content().findComponent(GoalsPanel).exists()).to.be.true;
@@ -455,6 +455,21 @@ describe('DesktopHome', () => {
       },
     }]);
     expect(selectedTab(wrapper)).eq('colonies');
+  });
+
+  it('sends a delegate through the prompt', async () => {
+    const {wrapper, requests} = createGame(ownTurn);
+    await wrapper.find('nav [data-test=politics]').trigger('click');
+
+    await wrapper.find('[data-test=Unity] [data-test=send]').trigger('click');
+    await flushPromises();
+
+    const index = ownTurn.waitingFor.options.findIndex(({title}) => title === 'Send a delegate in an area (5 M€)');
+    expect(requests).deep.eq([{
+      url: 'player/input?id=' + ownTurn.id,
+      body: {requestId: ownTurn.requestId, type: 'or', index, response: {type: 'party', partyName: 'Unity'}},
+    }]);
+    expect(selectedTab(wrapper)).eq('politics');
   });
 
   it('replaces the original action menu, and only that', async () => {

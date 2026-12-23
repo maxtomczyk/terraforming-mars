@@ -531,13 +531,10 @@ describe('ActionsPanel', () => {
     ],
   };
 
-  it('lists the actions of a real game that have no control elsewhere', async () => {
+  it('has nothing but the full list when every action of a real game has a control elsewhere', async () => {
     const wrapper = await openSection(view(), 'other');
 
-    expect(titles(wrapper)).deep.eq([
-      'Send a delegate in an area (5 M€)',
-      'All actions (list)',
-    ]);
+    expect(titles(wrapper)).deep.eq(['All actions (list)']);
   });
 
   for (const run of [
@@ -645,7 +642,7 @@ describe('ActionsPanel', () => {
         PASS,
         cardAction([{name: CardName.SEARCH_FOR_LIFE}]),
         sellPatents([{name: CardName.ALGAE, calculatedCost: 10}]),
-        {type: 'party', title: 'Send a delegate in an area (3 M€)', buttonLabel: 'Send delegate', parties: [PartyName.REDS]},
+        {...cardAction([]), title: 'Use CEO once per game action'},
       ],
       player: {tableau: [{name: CardName.ELECTRO_CATAPULT}], actionsThisGeneration: [CardName.ELECTRO_CATAPULT]},
     }));
@@ -659,7 +656,7 @@ describe('ActionsPanel', () => {
     await button(wrapper, CardName.ALGAE).trigger('click');
     expect(wrapper.find('[data-test=sell]').text()).eq('Sprzedaj 1 za 1 M€');
     await wrapper.find('[data-test=section-other]').trigger('click');
-    expect(titles(wrapper)).deep.eq(['Wyślij delegata z rezerwy (za 3 M€)', 'Wszystkie akcje (lista)']);
+    expect(titles(wrapper)).deep.eq(['Użyj akcji CEO (raz na grę)', 'Wszystkie akcje (lista)']);
     expect(log.mock.calls.filter(([message]) => String(message).includes('please translate'))).is.empty;
   });
 });

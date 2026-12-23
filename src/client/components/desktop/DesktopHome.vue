@@ -85,9 +85,10 @@
           @select="toggleCard" />
         <ActionsPanel v-else-if="tab === 'actions'" :playerView="playerView" @respond="respond" />
         <ColoniesPanel v-else-if="tab === 'colonies'" :playerView="playerView" @respond="respond" />
-        <div v-else-if="tab === 'politics'" class="desktop-wide">
-          <Turmoil v-if="game.turmoil !== undefined" :turmoil="game.turmoil" />
-        </div>
+        <PoliticsPanel v-else-if="tab === 'politics' && game.turmoil !== undefined"
+          :playerView="playerView"
+          :turmoil="game.turmoil"
+          @respond="respond" />
         <GoalsPanel v-else-if="tab === 'goals'" :playerView="playerView" @respond="respond" />
         <template v-else-if="tab === 'players'">
           <LogPanel :viewModel="playerView" :step="game.step" @spaceClicked="highlightSpace" />
@@ -135,13 +136,13 @@ import NavRail from '@/client/components/desktop/NavRail.vue';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
+import PoliticsPanel from '@/client/components/desktop/PoliticsPanel.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
-import Turmoil from '@/client/components/turmoil/Turmoil.vue';
 import {setDocumentTitle} from '@/client/utils/documentTitle';
 import {getPreferences} from '@/client/utils/PreferencesManager';
 import {CardName} from '@/common/cards/CardName';

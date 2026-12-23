@@ -143,7 +143,7 @@ const SECTIONS: Readonly<Record<Section, {name: string, lead: string, empty?: st
 };
 
 /**
- * Actions with a control in another section, in `GoalsPanel`, `ColoniesPanel` or in the turn box. The hand has one for `playCard`, see `hasControl`.
+ * Actions with a control in another section, in another panel or in the turn box. The hand has one for `playCard`, see `hasControl`.
  *
  * Add a kind here only once it has a control elsewhere, because the original menu is hidden.
  */
@@ -159,6 +159,8 @@ const DEDICATED_KINDS: ReadonlySet<ActionKind> = new Set<ActionKind>([
   'claimMilestone',
   'fundAward',
   'trade',
+  'sendDelegate',
+  'partyAction',
 ]);
 
 const MOON_HABITAT = {icon: 'assets/moon/habitattile.png', effect: 'Place a habitat on the Moon, M€ production +1, TR +1'};
