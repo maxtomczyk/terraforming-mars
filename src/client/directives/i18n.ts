@@ -108,7 +108,9 @@ export function translateText(englishText: string): string {
         }
       }
     }
-    if (!translated.has(englishText)) {
+    // Text in brackets is translated without them, see above.
+    const textWithoutBrackets = englishText.replace(/^\((.*)\)$/, '$1');
+    if (!translated.has(englishText) && !translated.has(textWithoutBrackets)) {
       console.log(`${lang} - please translate: "${englishText}"`);
     }
   }

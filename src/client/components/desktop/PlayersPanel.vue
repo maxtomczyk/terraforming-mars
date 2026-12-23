@@ -371,9 +371,11 @@ function alliedPartyOf({partyName, agenda}: NonNullable<PublicPlayerModel['allie
   text-decoration: underline;
 }
 
+/* Fixed, so that neither five players nor long labels make the table wider than the panel. */
 .desktop-standings-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
 }
 
 .desktop-standings-table th {
@@ -391,11 +393,13 @@ function alliedPartyOf({partyName, agenda}: NonNullable<PublicPlayerModel['allie
   text-align: center;
 }
 
-/* Long names must not make their column wider. */
+/* The column of the labels. The players share the rest. */
+.desktop-standings-table thead td {
+  width: 36%;
+}
+
 .desktop-standings-name {
   display: block;
-  max-width: 4.2rem;
-  margin: 0 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -408,13 +412,14 @@ function alliedPartyOf({partyName, agenda}: NonNullable<PublicPlayerModel['allie
 }
 
 .desktop-standings-table tbody th {
+  overflow-wrap: anywhere;
   text-align: left;
 }
 
-/* The names of the tags are in lower case. */
+/* Next to the icon, also when it needs more lines. The names of the tags are in lower case. */
 .desktop-standings-label {
   display: inline-block;
-  max-width: 7.5rem;
+  max-width: calc(100% - var(--i-tab) - .5rem);
   vertical-align: middle;
 }
 

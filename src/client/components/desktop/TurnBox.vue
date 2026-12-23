@@ -136,7 +136,6 @@ function choose(entry: ActionEntry | undefined) {
   box-shadow: inset 0 0 0 1px var(--line);
   color: inherit;
   font: inherit;
-  white-space: nowrap;
   cursor: pointer;
 }
 

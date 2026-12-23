@@ -95,6 +95,10 @@ const dots = computed((): Readonly<Partial<Record<PanelTab, string>>> => ({
   background: var(--panel);
   color: inherit;
   font: inherit;
+  line-height: 1.1;
+  text-align: center;
+  /* The rail has a fixed width, and in some languages one word is longer. */
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 

@@ -39,6 +39,26 @@ describe('i18n', () => {
     }
   });
 
+  for (const run of [
+    {text: 'Goal', expected: []},
+    {text: '(Goal)', expected: []},
+    {text: 'Ziel', expected: []},
+    {text: '(Ziel)', expected: []},
+    {text: '(Award)', expected: ['de - please translate: "(Award)"']},
+  ]) {
+    it('reports only text without a translation: ' + run.text, () => {
+      PreferencesManager.INSTANCE.set('lang', 'de');
+      setTranslationsForTest({'Goal': 'Ziel'});
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      try {
+        translateText(run.text);
+        expect(log.mock.calls.flat()).deep.eq(run.expected);
+      } finally {
+        log.mockRestore();
+      }
+    });
+  }
+
   it('translates text that contains icons', () => {
     PreferencesManager.INSTANCE.set('lang', 'de');
     setTranslationsForTest({'Gain 3:r:mc:': 'Erhalte 3:r:mc:'});

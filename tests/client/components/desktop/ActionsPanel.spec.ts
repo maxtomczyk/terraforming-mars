@@ -23,6 +23,7 @@ import {PlayerViewModel, PublicPlayerModel} from '@/common/models/PlayerModel';
 import {PartyName} from '@/common/turmoil/PartyName';
 import {Units} from '@/common/Units';
 import baseCards from '@/locales/pl/base_cards.json';
+import coloniesCards from '@/locales/pl/colonies_cards.json';
 import standardProjects from '@/locales/pl/standard_projects.json';
 import ui from '@/locales/pl/ui.json';
 import uiCards from '@/locales/pl/UI_cards.json';
@@ -632,7 +633,7 @@ describe('ActionsPanel', () => {
 
   it('is translated to Polish', async () => {
     PreferencesManager.INSTANCE.set('lang', 'pl');
-    setTranslationsForTest({...baseCards, ...standardProjects, ...ui, ...uiCards});
+    setTranslationsForTest({...baseCards, ...coloniesCards, ...standardProjects, ...ui, ...uiCards});
     const log = vi.spyOn(console, 'log');
 
     const {wrapper} = createWrapper(view({

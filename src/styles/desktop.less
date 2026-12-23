@@ -271,7 +271,6 @@ html.desktop-ui {
   background: none;
   color: var(--mut);
   font: inherit;
-  white-space: nowrap;
   cursor: pointer;
 
   &[aria-pressed="true"] {
@@ -312,6 +311,8 @@ html.desktop-ui {
 .desktop-row-text {
   flex: 1;
   min-width: 0;
+  // Some languages have words longer than the space between the images and the button.
+  overflow-wrap: anywhere;
   color: var(--mut);
   font-size: var(--t-s);
 
@@ -340,8 +341,13 @@ html.desktop-ui {
   background: var(--acc);
   color: var(--on);
   font: inherit;
-  white-space: nowrap;
   cursor: pointer;
+
+  // A longer label continues on the next line and leaves the rest of the row to the text.
+  .desktop-row > & {
+    max-width: 45%;
+    overflow-wrap: anywhere;
+  }
 
   &:hover:enabled {
     filter: brightness(1.1);

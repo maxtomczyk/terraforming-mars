@@ -162,7 +162,7 @@ import ShortcutsDialog from '@/client/components/desktop/ShortcutsDialog.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
 import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
-import {setDocumentTitle} from '@/client/utils/documentTitle';
+import {gameDocumentTitle} from '@/client/utils/documentTitle';
 import {getPreferences} from '@/client/utils/PreferencesManager';
 import {CardName} from '@/common/cards/CardName';
 import {InputResponse} from '@/common/inputs/InputResponse';
@@ -384,7 +384,7 @@ watch(() => props.playerView, ({game}) => log.update(game.generation), {immediat
 
 onMounted(() => {
   document.documentElement.classList.add(PAGE_CLASS);
-  setDocumentTitle(props.playerView.game.name);
+  document.title = gameDocumentTitle(props.playerView.game);
   window.addEventListener('keydown', onKeydown);
 });
 

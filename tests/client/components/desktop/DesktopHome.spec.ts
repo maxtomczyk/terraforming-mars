@@ -27,6 +27,7 @@ import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import ShortcutsDialog from '@/client/components/desktop/ShortcutsDialog.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
 import MoonBoard from '@/client/components/moon/MoonBoard.vue';
+import {setTranslationsForTest} from '@/client/directives/i18n';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {SpaceType} from '@/common/boards/SpaceType';
 import {CardName} from '@/common/cards/CardName';
@@ -145,10 +146,16 @@ describe('DesktopHome', () => {
     return {spaces, habitatRate: 0, miningRate: 0, logisticRate: 0};
   }
 
-  it('shows the game name in the document title', () => {
-    createWrapper();
+  it('shows the game name in the document title, as it is', () => {
+    PreferencesManager.INSTANCE.set('lang', 'pl');
+    setTranslationsForTest({'Red': 'Czerwony', 'Terraforming Mars': 'Terraformacja Marsa'});
+    try {
+      createWrapper(view({game: fakeGameModel({name: 'Red'})}));
+    } finally {
+      setTranslationsForTest(undefined);
+    }
 
-    expect(document.title).to.contain('Rdza');
+    expect(document.title).eq('Red | Terraformacja Marsa');
   });
 
   it('marks the page only while mounted', () => {
