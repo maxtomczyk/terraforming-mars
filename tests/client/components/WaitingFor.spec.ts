@@ -309,4 +309,80 @@ describe('WaitingFor', () => {
     expect(updatePlayer.mock.calls).has.length(1);
     expect(showAlert.mock.calls).is.empty;
   });
+
+  it('renders the input only while hideInput is false', async () => {
+    const playerView = draftingView();
+    playerView.game.phase = Phase.ACTION;
+    const wrapper = mountWithInput(playerView);
+    expect(wrapper.find('.stub-pif').exists()).to.be.true;
+
+    await wrapper.setProps({hideInput: true});
+    expect(wrapper.find('.stub-pif').exists()).to.be.false;
+
+    await wrapper.setProps({hideInput: false});
+    expect(wrapper.find('.stub-pif').exists()).to.be.true;
+  });
+
+  it('polls for an optional input while the input is hidden', async () => {
+    vi.useFakeTimers();
+    const polls = stubPolls(200, {result: 'WAIT', waitingFor: []});
+    const playerView = draftingView();
+    playerView.game.phase = Phase.ACTION;
+    const wrapper = mount(WaitingFor, {
+      ...globalConfig,
+      global: {...globalConfig.global, stubs: {'PlayerInputFactory': PlayerInputFactoryStub}},
+      props: {
+        playerView,
+        waitingfor: {type: 'option', title: 'test', buttonLabel: 'save', optional: true},
+        hideInput: true,
+      },
+    });
+
+    await vi.advanceTimersByTimeAsync(2500);
+
+    expect(polls.count).eq(2);
+    expect(wrapper.text()).includes('Waiting for other players');
+    expect(wrapper.find('.stub-pif').exists()).to.be.false;
+  });
+
+  it('keeps the polling schedule when the input becomes hidden', async () => {
+    vi.useFakeTimers();
+    const fetchStub = stubServer([]);
+    const wrapper = mountDrafting(draftingView());
+
+    await vi.advanceTimersByTimeAsync(2000);
+    await wrapper.setProps({hideInput: true});
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(fetchStub.mock.calls).has.length(1);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(fetchStub.mock.calls).has.length(2);
+  });
+
+  it('submits through onsave while the input is hidden', async () => {
+    const fetchStub = vi.fn(async (_url: string, _options: {body: string}) => ({ok: false, status: 403}) as Response);
+    vi.stubGlobal('fetch', fetchStub);
+    const playerView = draftingView();
+    playerView.game.phase = Phase.ACTION;
+    const wrapper = mount(WaitingFor, {
+      ...globalConfig,
+      global: {
+        ...globalConfig.global,
+        stubs: {'PlayerInputFactory': PlayerInputFactoryStub},
+        mocks: {updatePlayer: async () => false, isServerSideRequestInProgress: false},
+      },
+      props: {
+        playerView,
+        waitingfor: {type: 'option', title: 'test', buttonLabel: 'save'},
+        requestId: 'request-id',
+        hideInput: true,
+      },
+    });
+
+    wrapper.vm.onsave({type: 'option'});
+    await flushPromises();
+
+    expect(fetchStub.mock.calls).has.length(1);
+    expect(JSON.parse(fetchStub.mock.calls[0][1].body)).deep.eq({requestId: 'request-id', type: 'option'});
+  });
 });

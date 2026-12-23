@@ -11,7 +11,7 @@
         (⌛ <span v-for="color in playersWaitingFor" class="log-player" :class="playerColorClass(color, 'bg')" :key="color">{{ getPlayerName(color) }}</span>)
       </template>
     </template>
-    <div v-if="waitingfor !== undefined" class="wf-root">
+    <div v-if="waitingfor !== undefined && !hideInput" class="wf-root">
       <PlayerInputFactory :players="playerView.players"
         :playerView="playerView"
         :playerinput="waitingfor"
@@ -93,6 +93,11 @@ export default defineComponent({
     requestId: {
       type: String as () => string | undefined,
       default: undefined,
+    },
+    /** True when `waitingfor` is answered elsewhere, through `onsave`. Polling continues. */
+    hideInput: {
+      type: Boolean,
+      default: false,
     },
   },
   data(): DataModel {
