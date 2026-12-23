@@ -126,6 +126,7 @@ import {computed, ref} from 'vue';
 import {SpecialTags} from '@/client/cards/SpecialTags';
 import GameLogList from '@/client/components/desktop/GameLogList.vue';
 import {GameLogStore} from '@/client/components/desktop/GameLogStore';
+import {PanelStart} from '@/client/components/desktop/PanelTab';
 import PlayedCardList from '@/client/components/desktop/PlayedCardList.vue';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import {ResourceSummary} from '@/client/components/desktop/ResourceSummary';
@@ -182,6 +183,8 @@ const RESULT_TAGS: ReadonlySet<InterfaceTagsType> = new Set(Object.values(Specia
 const props = defineProps<{
   playerView: PlayerViewModel;
   log: GameLogStore;
+  /** What to open first. Later changes have no effect. */
+  start?: PanelStart;
 }>();
 
 const emit = defineEmits<{
@@ -189,7 +192,7 @@ const emit = defineEmits<{
   spaceClicked: [spaceId: SpaceId];
 }>();
 
-const section = ref<Section>('results');
+const section = ref<Section>(props.start === 'log' ? 'log' : 'results');
 const chosenOwner = ref<Color>();
 
 const game = computed(() => props.playerView.game);

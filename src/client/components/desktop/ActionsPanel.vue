@@ -69,6 +69,7 @@ import WarningsComponent from '@/client/components/WarningsComponent.vue';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionEntry, ActionKind, ActionMenu} from '@/client/components/desktop/ActionMenu';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
+import {PanelStart} from '@/client/components/desktop/PanelTab';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
 import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
 import {CardOrderStorage} from '@/client/utils/CardOrderStorage';
@@ -207,6 +208,8 @@ const NOT_AVAILABLE = 'Not available now';
 
 const props = defineProps<{
   playerView: PlayerViewModel;
+  /** What to open first. Later changes have no effect. */
+  start?: PanelStart;
 }>();
 
 const emit = defineEmits<{
@@ -214,10 +217,10 @@ const emit = defineEmits<{
   respond: [response: InputResponse];
 }>();
 
-const section = ref<Section>('projects');
+const section = ref<Section>(props.start === 'cardActions' ? 'cards' : 'projects');
 
 /** The row that waits for a second step: a space, a form or a confirmation. */
-const pending = ref<RowKey>();
+const pending = ref<RowKey | undefined>(props.start === 'greenery' ? 'plants' : undefined);
 
 /** In the order the player chose them, as in the original form. */
 const cardsToSell = ref<Array<CardName>>([]);
@@ -536,11 +539,5 @@ watch(() => props.playerView.requestId, () => {
 
 .desktop-actions-foot .desktop-row-button {
   flex: 1;
-}
-
-.desktop-row-text :deep(.card-warning) {
-  padding: 0;
-  color: inherit;
-  font-size: inherit;
 }
 </style>

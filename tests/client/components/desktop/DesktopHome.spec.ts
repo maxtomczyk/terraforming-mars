@@ -17,6 +17,7 @@ import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import GoalsPanel from '@/client/components/desktop/GoalsPanel.vue';
 import HandBar from '@/client/components/desktop/HandBar.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
+import NowPanel from '@/client/components/desktop/NowPanel.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import PlayersPanel from '@/client/components/desktop/PlayersPanel.vue';
@@ -475,15 +476,56 @@ describe('DesktopHome', () => {
     const {wrapper} = createGame(ownTurn);
     const hideInput = () => wrapper.findComponent(WaitingFor).props('hideInput');
     expect(hideInput()).to.be.true;
-
-    await wrapper.find('[data-test=open-actions]').trigger('click');
-    expect(selectedTab(wrapper)).eq('actions');
+    expect(wrapper.find('[data-test=prompt]').findComponent(NowPanel).exists()).to.be.true;
 
     await wrapper.setProps({playerView: structuredClone(placement) as unknown as PlayerViewModel});
     expect(hideInput()).to.be.false;
     expect(selectedTab(wrapper)).eq('now');
-    expect(wrapper.find('[data-test=open-actions]').exists()).to.be.false;
+    expect(wrapper.findComponent(NowPanel).exists()).to.be.false;
+
+    await wrapper.setProps({playerView: structuredClone(rivalsTurn) as unknown as PlayerViewModel});
+    expect(wrapper.findComponent(NowPanel).exists()).to.be.true;
   });
+
+  it('answers from the first tab, through the prompt', async () => {
+    const convertHeat = {type: 'option', title: 'Convert 8 heat into temperature', buttonLabel: 'Convert heat'};
+    const waitingFor = {...ownTurn.waitingFor, options: [convertHeat, ...ownTurn.waitingFor.options]};
+    const {wrapper, requests} = createGame({...ownTurn, waitingFor});
+
+    await wrapper.find('[data-test=heat] [data-test=button]').trigger('click');
+    await flushPromises();
+
+    expect(requests.map(({body}) => body)).deep.eq([
+      {requestId: ownTurn.requestId, type: 'or', index: 0, response: {type: 'option'}},
+    ]);
+    expect(selectedTab(wrapper)).eq('now');
+  });
+
+  for (const run of [
+    {open: ['actions', 'greenery'], expected: {tab: 'actions', section: 'projects', targets: 2}},
+    {open: ['actions', 'cardActions'], expected: {tab: 'actions', section: 'cards', targets: 0}},
+    {open: ['players', 'log'], expected: {tab: 'players', section: 'log', targets: 0}},
+  ] as const) {
+    it('follows a shortcut from the first tab, once: ' + run.open.join(' '), async () => {
+      const convertPlants = {type: 'space', title: 'Convert ${0} plants into greenery', buttonLabel: 'Save', spaces: ['16', '17']};
+      const waitingFor = {...ownTurn.waitingFor, options: [convertPlants, ...ownTurn.waitingFor.options]};
+      const {wrapper} = createGame({...ownTurn, waitingFor});
+      const section = () => wrapper.find('[data-test=content] [data-test^=section-][aria-pressed=true]').attributes('data-test');
+      const targets = () => wrapper.find('.desktop-map').findAll('[data-test=target]').length;
+
+      wrapper.findComponent(NowPanel).vm.$emit('open', ...run.open);
+      await flushPromises();
+      expect(selectedTab(wrapper)).eq(run.expected.tab);
+      expect(section()).eq('section-' + run.expected.section);
+      expect(targets()).eq(run.expected.targets);
+
+      await wrapper.find('[data-test=close]').trigger('click');
+      expect(targets()).eq(0);
+      await wrapper.find(`nav [data-test=${run.expected.tab}]`).trigger('click');
+      expect(section()).eq(run.expected.tab === 'actions' ? 'section-projects' : 'section-results');
+      expect(targets()).eq(0);
+    });
+  }
 
   it('answers an unknown action', async () => {
     const unknown = {type: 'option', title: 'An action from the future', buttonLabel: 'Do it'};

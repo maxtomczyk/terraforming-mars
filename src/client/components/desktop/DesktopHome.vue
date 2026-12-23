@@ -62,10 +62,12 @@
             :waitingfor="playerView.waitingFor"
             :requestId="playerView.requestId"
             :hideInput="isMenuOpen" />
-          <div v-if="isMenuOpen">
-            <p>{{ $t(playerView.waitingFor?.title) }}</p>
-            <button type="button" class="desktop-decision-button" data-test="open-actions" @click="openTab('actions')">{{ $t('Actions') }}</button>
-          </div>
+          <NowPanel v-if="!decisionNeeded"
+            :playerView="playerView"
+            :log="log"
+            @respond="respond"
+            @open="openTab"
+            @spaceClicked="highlightSpace" />
           <div v-if="playerView.draftedCards.length > 0" data-test="drafted">
             <DynamicTitle title="Drafted cards" :color="thisPlayer.color" />
             <div v-for="card in playerView.draftedCards" :key="card.name" class="cardbox">
@@ -83,14 +85,14 @@
           :cards="cardsInHand"
           :order="handOrder"
           @select="toggleCard" />
-        <ActionsPanel v-else-if="tab === 'actions'" :playerView="playerView" @respond="respond" />
+        <ActionsPanel v-else-if="tab === 'actions'" :playerView="playerView" :start="start" @respond="respond" />
         <ColoniesPanel v-else-if="tab === 'colonies'" :playerView="playerView" @respond="respond" />
         <PoliticsPanel v-else-if="tab === 'politics' && game.turmoil !== undefined"
           :playerView="playerView"
           :turmoil="game.turmoil"
           @respond="respond" />
         <GoalsPanel v-else-if="tab === 'goals'" :playerView="playerView" @respond="respond" />
-        <PlayersPanel v-else-if="tab === 'players'" :playerView="playerView" :log="log" @spaceClicked="highlightSpace" />
+        <PlayersPanel v-else-if="tab === 'players'" :playerView="playerView" :log="log" :start="start" @spaceClicked="highlightSpace" />
       </SidePanel>
       <NavRail :tabs="tabs" :selected="visibleTab" @select="openTab" />
     </main>
@@ -127,7 +129,8 @@ import {HandOrder} from '@/client/components/desktop/HandOrder';
 import {MapSelection} from '@/client/components/desktop/MapSelection';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import NavRail from '@/client/components/desktop/NavRail.vue';
-import {PanelTab} from '@/client/components/desktop/PanelTab';
+import NowPanel from '@/client/components/desktop/NowPanel.vue';
+import {PanelStart, PanelTab} from '@/client/components/desktop/PanelTab';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import PlayersPanel from '@/client/components/desktop/PlayersPanel.vue';
@@ -152,6 +155,8 @@ const props = defineProps<{
 }>();
 
 const tab = ref<PanelTab>('now');
+/** The part of the tab that a shortcut opened. `undefined` when the tab starts as usual. */
+const start = ref<PanelStart>();
 const panelOpen = ref(true);
 /** The card in the hand that the player chose, only while its tab is open. It may have left the hand since. */
 const selectedName = ref<CardName>();
@@ -211,9 +216,10 @@ const decisionNeeded = computed(() => {
 const inputTab = computed((): PanelTab => isMenuOpen.value ? 'actions' : 'now');
 
 /** Shows a tab with its usual contents, so the details of a card close. */
-function openTab(newTab: PanelTab) {
+function openTab(newTab: PanelTab, newStart?: PanelStart) {
   selectedName.value = undefined;
   tab.value = newTab;
+  start.value = newStart;
   panelOpen.value = true;
 }
 

@@ -48,6 +48,7 @@ import {computed} from 'vue';
 import {getAward, getMilestone} from '@/client/MilestoneAwardManifest';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionEntry, ActionMenu} from '@/client/components/desktop/ActionMenu';
+import {GoalSummary} from '@/client/components/desktop/GoalSummary';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
 import {Color} from '@/common/Color';
@@ -118,6 +119,7 @@ const claimMilestone = computed(() => menu.value?.get('claimMilestone'));
 const fundAward = computed(() => menu.value?.get('fundAward'));
 const blocked = computed(() => ActionBlocker.reason(props.playerView));
 
+const claimableNames = computed(() => new Set(GoalSummary.claimable(props.playerView).map(({name}) => name)));
 const milestonesLeft = computed(() => MAX_MILESTONES - props.playerView.game.milestones.filter(isTaken).length);
 const awardsFunded = computed(() => props.playerView.game.awards.filter(isTaken).length);
 const awardsLeft = computed(() => MAX_AWARDS - awardsFunded.value);
@@ -164,16 +166,14 @@ function priceFacts(left: number, price: number | undefined, basePrice: number):
 }
 
 function milestoneRow(milestone: ClaimedMilestoneModel): Row {
-  const isClaimable = milestone.scores.some(({color, claimable}) => claimable && color === thisPlayer.value.color);
   return {
     name: milestone.name,
-    image: imageOf(milestone.name),
-    // Some names have a number that sets them apart from another milestone.
-    title: $t(milestone.name.replace(/[0-9]+$/, '')),
+    image: GoalSummary.image(milestone.name, props.playerView.game),
+    title: $t(GoalSummary.milestoneTitle(milestone.name)),
     description: $t(getMilestone(milestone.name).description),
     owner: ownerOf(milestone, 'Claimed by ${0}'),
     scores: scoresOf(milestone.scores),
-    action: isClaimable && !isTaken(milestone) && milestonesLeft.value > 0 ?
+    action: claimableNames.value.has(milestone.name) ?
       actionOf(milestone.name, claimMilestone.value, 'Claim') :
       undefined,
   };
@@ -182,19 +182,13 @@ function milestoneRow(milestone: ClaimedMilestoneModel): Row {
 function awardRow(award: FundedAwardModel): Row {
   return {
     name: award.name,
-    image: imageOf(award.name),
+    image: GoalSummary.image(award.name, props.playerView.game),
     title: $t(award.name),
     description: $t(getAward(award.name).description),
     owner: ownerOf(award, 'Funded by ${0}'),
     scores: scoresOf(award.scores),
     action: !isTaken(award) && awardsLeft.value > 0 ? actionOf(award.name, fundAward.value, 'Fund') : undefined,
   };
-}
-
-function imageOf(name: string): string {
-  // Turmoil lowers the requirement, which is printed on the image.
-  const image = name === 'Terraformer' && props.playerView.game.turmoil !== undefined ? 'terraformer26' : name;
-  return `assets/ma/${image.replaceAll(' ', '-').replaceAll('.', '').toLowerCase()}.png`;
 }
 
 /** `text` is in English, with `${0}` for the name of the player. */
