@@ -11,6 +11,7 @@ import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
+import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
 import PlayerResource from '@/client/components/overview/PlayerResource.vue';
@@ -123,6 +124,10 @@ describe('DesktopHome', () => {
     await wrapper.vm.$nextTick();
 
     expect(wrapper.classes()).to.contain('desktop-home--plain');
+  });
+
+  it('has the game menu in the header', () => {
+    expect(createWrapper().find('header').findComponent(GameMenu).exists()).to.be.true;
   });
 
   for (const run of [

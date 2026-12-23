@@ -1,7 +1,9 @@
 <template>
   <div id="desktop-home" :class="{'desktop-home--plain': getPreferences().remove_background, 'with-turmoil': game.turmoil !== undefined}">
     <header class="desktop-header">
-      <div class="desktop-game-info"></div>
+      <div class="desktop-game-info">
+        <GameMenu :playerView="playerView" />
+      </div>
       <div class="desktop-parameters"></div>
       <div class="desktop-players"></div>
     </header>
@@ -120,6 +122,7 @@ import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
+import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import NavRail from '@/client/components/desktop/NavRail.vue';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
