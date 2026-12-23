@@ -3,6 +3,7 @@ import {expect} from 'chai';
 import {vi} from 'vitest';
 import {nextTick} from 'vue';
 import {getCards} from '@/client/cards/ClientCardManifest';
+import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import CompactCard from '@/client/components/desktop/CompactCard.vue';
 import HandBar from '@/client/components/desktop/HandBar.vue';
 import {setTranslationsForTest} from '@/client/directives/i18n';
@@ -317,32 +318,112 @@ describe('HandBar', () => {
     expect(new Set(playable)).deep.eq(new Set([undefined]));
   });
 
-  it('sorts the cards and remembers the order', async () => {
-    const cards = [{name: CardName.ANTS, calculatedCost: 9}, {name: CardName.ALGAE, calculatedCost: 10}, {name: CardName.COMET, calculatedCost: 21}];
-    const wrapper = createWrapper(viewOf(cards));
+  /** In the order the server sends them. */
+  const SORTABLE: ReadonlyArray<CardModel> = [
+    {name: CardName.DOMED_CRATER, calculatedCost: 24},
+    {name: CardName.COMET, calculatedCost: 21},
+    {name: CardName.ANTS, calculatedCost: 9},
+    {name: CardName.ALGAE, calculatedCost: 10},
+  ];
+  const PLAYABLE: ReadonlyArray<CardName> = [CardName.COMET, CardName.ANTS, CardName.ALGAE];
 
-    await wrapper.find('[data-test=sort-by-cost]').trigger('click');
-    await wrapper.find('[data-test=sort-by-cost]').trigger('click');
+  /** The player's own turn, with `SORTABLE` in the hand. */
+  function sortableView(playable: ReadonlyArray<CardName>): PlayerViewModel {
+    const playerView = structuredClone(ownTurn) as unknown as PlayerViewModel;
+    const input = ActionMenu.from(playerView.waitingFor)?.get('playCard')?.input;
+    if (input === undefined) {
+      throw new Error('The menu has no cards to play');
+    }
+    input.cards = SORTABLE.map((card) => ({...card, isDisabled: !playable.includes(card.name)}));
+    return {...playerView, id: 'p-hand', cardsInHand: SORTABLE};
+  }
 
-    expect(namesOf(wrapper)).deep.eq([CardName.COMET, CardName.ALGAE, CardName.ANTS]);
-    expect(CardOrderStorage.getCardOrder('p-hand')).deep.eq({[CardName.COMET]: 1, [CardName.ALGAE]: 2, [CardName.ANTS]: 3});
-    wrapper.unmount();
-    expect(namesOf(createWrapper(viewOf(cards)))).deep.eq([CardName.COMET, CardName.ALGAE, CardName.ANTS]);
+  function sortOf(wrapper: Wrapper): string {
+    return wrapper.find<HTMLSelectElement>('[data-test=sort]').element.value;
+  }
+
+  for (const run of [
+    {key: 'cost', expected: [CardName.ANTS, CardName.ALGAE, CardName.COMET, CardName.DOMED_CRATER]},
+    {key: 'playable', expected: [CardName.COMET, CardName.ANTS, CardName.ALGAE, CardName.DOMED_CRATER]},
+    {key: 'type', expected: [CardName.ALGAE, CardName.DOMED_CRATER, CardName.ANTS, CardName.COMET]},
+    {key: 'vp', expected: [CardName.DOMED_CRATER, CardName.ANTS, CardName.ALGAE, CardName.COMET]},
+  ]) {
+    it('sorts the cards and remembers the order: ' + run.key, async () => {
+      const wrapper = createWrapper(sortableView(PLAYABLE));
+
+      await wrapper.find('[data-test=sort]').setValue(run.key);
+
+      expect(namesOf(wrapper)).deep.eq(run.expected);
+      expect(sortOf(wrapper)).eq(run.key);
+      expect(CardOrderStorage.getCardOrder('p-hand')).deep.eq(Object.fromEntries(run.expected.map((name, index) => [name, index + 1])));
+      wrapper.unmount();
+      expect(namesOf(createWrapper(sortableView(PLAYABLE)))).deep.eq(run.expected);
+    });
+  }
+
+  it('restores the order of the server', async () => {
+    const wrapper = createWrapper(sortableView(PLAYABLE));
+
+    await wrapper.find('[data-test=sort]').setValue('cost');
+    await wrapper.find('[data-test=sort]').setValue('');
+
+    expect(namesOf(wrapper)).deep.eq(SORTABLE.map((card) => card.name));
+    expect(CardOrderStorage.getCardOrder('p-hand')).deep.eq({});
   });
 
-  it('remembers that the hand is hidden', async () => {
+  it('leaves the cards in place when the sort breaks, and can sort again', async () => {
+    const wrapper = createWrapper(sortableView(PLAYABLE));
+    await wrapper.find('[data-test=sort]').setValue('playable');
+
+    await wrapper.setProps({playerView: sortableView([CardName.ALGAE])});
+    expect(namesOf(wrapper)).deep.eq([CardName.COMET, CardName.ANTS, CardName.ALGAE, CardName.DOMED_CRATER]);
+    expect(sortOf(wrapper)).eq('');
+
+    await wrapper.find('[data-test=sort]').setValue('playable');
+    expect(namesOf(wrapper)).deep.eq([CardName.ALGAE, CardName.COMET, CardName.ANTS, CardName.DOMED_CRATER]);
+    expect(sortOf(wrapper)).eq('playable');
+  });
+
+  it('puts playable cards first only when it knows them', async () => {
+    const wrapper = createWrapper(sortableView(PLAYABLE));
+    const option = wrapper.find<HTMLOptionElement>('[data-test=sort] option[value=playable]');
+    expect(option.element.disabled).is.false;
+
+    await wrapper.setProps({playerView: viewOf(SORTABLE)});
+
+    expect(option.element.disabled).is.true;
+  });
+
+  it('scrolls to the start after sorting', async () => {
+    const {wrapper, list} = await createHand(8);
+    list.scrollLeft = 200;
+
+    await wrapper.find('[data-test=sort]').setValue('cost');
+
+    expect(list.scrollLeft).eq(0);
+  });
+
+  it('folds the cards and remembers it', async () => {
     const {wrapper} = await createHand(8);
-    const body = wrapper.find<HTMLElement>('.desktop-hand-body');
     const toggle = wrapper.find('[data-test=toggle-hand]');
+    const foldedOf = (hand: Wrapper) => hand.findAllComponents(CompactCard).map((card) => card.props('folded'));
+    expect(foldedOf(wrapper)).deep.eq(Array(8).fill(false));
+    expect(toggle.text()).eq('Fold cards');
     expect(toggle.attributes('aria-expanded')).eq('true');
 
     await toggle.trigger('click');
-    expect(body.element.style.display).eq('none');
+    expect(foldedOf(wrapper)).deep.eq(Array(8).fill(true));
+    expect(toggle.text()).eq('Unfold cards');
     expect(toggle.attributes('aria-expanded')).eq('false');
-    expect(PreferencesManager.INSTANCE.values().hide_hand).is.true;
 
-    await toggle.trigger('click');
-    expect(body.element.style.display).eq('');
+    // Reads the preferences from the storage, as a new page does.
+    wrapper.unmount();
+    PreferencesManager.resetForTest();
+    const reloaded = createWrapper(viewOf(PROJECTS.slice(0, 8)));
+    expect(foldedOf(reloaded)).deep.eq(Array(8).fill(true));
+
+    await reloaded.find('[data-test=toggle-hand]').trigger('click');
+    expect(foldedOf(reloaded)).deep.eq(Array(8).fill(false));
     expect(PreferencesManager.INSTANCE.values().hide_hand).is.false;
   });
 
@@ -353,5 +434,8 @@ describe('HandBar', () => {
 
     expect(wrapper.find('[data-test=hand-count]').text()).eq('6 kart');
     expect(wrapper.find('[data-test=scroll-right]').attributes('aria-label')).eq('Przewiń w prawo, poza widokiem: 2 karty');
+    expect(wrapper.findAll('[data-test=sort] option').map((option) => option.text()))
+      .deep.eq(['Sortuj', 'Wg kosztu', 'Najpierw grywalne', 'Wg typu', 'Wg punktów']);
+    expect(wrapper.find('[data-test=toggle-hand]').text()).eq('Zwiń karty');
   });
 });

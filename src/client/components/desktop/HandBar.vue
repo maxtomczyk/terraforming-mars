@@ -3,15 +3,21 @@
     <div class="desktop-hand-head">
       <h2 id="desktop-hand-title">{{ $t('Cards In Hand') }}</h2>
       <span class="desktop-hand-count" data-test="hand-count">{{ PluralText.CARDS.format(cards.length) }}</span>
-      <CardSortButtons :sortOrder="sortOrder" @update:sortOrder="sortBy" />
+      <select v-model="sortKey" class="desktop-hand-control" :aria-label="$t('Sort cards')" data-test="sort">
+        <option value="">{{ $t('Sort') }}</option>
+        <option v-for="option in SORT_OPTIONS"
+          :key="option.key"
+          :value="option.key"
+          :disabled="option.key === 'playable' && playableCards === undefined">{{ $t(option.label) }}</option>
+      </select>
       <button ref="toggle"
         type="button"
-        class="btn btn-tiny"
-        :aria-expanded="handVisible"
+        class="desktop-hand-control"
+        :aria-expanded="!folded"
         data-test="toggle-hand"
-        @click="toggleHand">{{ $t(handVisible ? 'hide' : 'show') }}</button>
+        @click="toggleHand">{{ $t(folded ? 'Unfold cards' : 'Fold cards') }}</button>
     </div>
-    <div v-show="handVisible" class="desktop-hand-body">
+    <div class="desktop-hand-body" :class="{'desktop-hand-body--folded': folded}">
       <button v-if="hiddenBefore > 0"
         ref="previous"
         type="button"
@@ -35,6 +41,7 @@
           :card="card"
           :playable="isPlayable(card)"
           :selected="card.name === selected"
+          :folded="folded"
           @select="emit('select', card.name)" />
       </div>
       <button v-if="hiddenAfter > 0"
@@ -53,14 +60,13 @@
 
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue';
-import CardSortButtons from '@/client/components/CardSortButtons.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import CompactCard from '@/client/components/desktop/CompactCard.vue';
 import {PluralText} from '@/client/components/desktop/PluralText';
 import {$t} from '@/client/directives/i18n';
 import {CardOrderStorage} from '@/client/utils/CardOrderStorage';
 import {getPreferences, PreferencesManager} from '@/client/utils/PreferencesManager';
-import {sortCards, SortOrder} from '@/client/utils/SortOrder';
+import {sortCards, SortKey} from '@/client/utils/SortOrder';
 import {CardName} from '@/common/cards/CardName';
 import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
 import {CardModel} from '@/common/models/CardModel';
@@ -72,6 +78,13 @@ const SCROLL_STEP = .6;
 const WHEEL_LINE = 30;
 /** Pixels a card may stick out before it counts as out of view. Positions are often not whole numbers. */
 const TOLERANCE = 2;
+
+const SORT_OPTIONS: ReadonlyArray<{key: SortKey, label: string}> = [
+  {key: 'cost', label: 'By cost'},
+  {key: 'playable', label: 'Playable first'},
+  {key: 'type', label: 'By type'},
+  {key: 'vp', label: 'By points'},
+];
 
 const props = defineProps<{
   playerView: PlayerViewModel;
@@ -95,11 +108,12 @@ const toggle = ref<HTMLElement>();
 const hiddenBefore = ref(0);
 const hiddenAfter = ref(0);
 
-/** `undefined` before the player picks a sort order. */
-const sortOrder = ref<SortOrder>();
+/** The sort the player picked last. `undefined` before that. */
+const pickedSort = ref<SortKey>();
 const cardOrder = ref(CardOrderStorage.getCardOrder(props.playerView.id));
 
-const handVisible = computed(() => !getPreferences().hide_hand);
+/** True while the cards show only their cost and name. */
+const folded = computed(() => getPreferences().hide_hand);
 const orderedCards = computed(() => CardOrderStorage.getOrdered(cardOrder.value, props.cards));
 
 /** The projects that can be played now. `undefined` when the server has not said, as on another player's turn. */
@@ -125,15 +139,37 @@ function arrowLabel(message: string, hidden: number): string {
   return $t({message, data: [{type: LogMessageDataType.MARKDOWN, value: PluralText.CARDS.format(hidden)}]});
 }
 
-function sortBy(newOrder: SortOrder) {
-  sortOrder.value = newOrder;
-  const sorted = sortCards(orderedCards.value, newOrder);
-  cardOrder.value = Object.fromEntries(sorted.map((card, index) => [card.name, index + 1]));
-  CardOrderStorage.updateCardOrder(props.playerView.id, cardOrder.value);
+function sorted(key: SortKey): ReadonlyArray<CardModel> {
+  return sortCards(orderedCards.value, {key, reversed: false}, isPlayable);
 }
 
+/**
+ * The sort the player picked, as long as the cards are in that order. Otherwise empty.
+ *
+ * Cards never move by themselves. When a new card or a payment breaks the sort, the player can pick it again. Picking
+ * the empty one restores the order in which the server sends the cards.
+ */
+const sortKey = computed({
+  get(): SortKey | '' {
+    const key = pickedSort.value;
+    if (key === undefined) {
+      return '';
+    }
+    return sorted(key).every((card, index) => card.name === orderedCards.value[index].name) ? key : '';
+  },
+  set(key: SortKey | '') {
+    const cards = key === '' ? [] : sorted(key);
+    pickedSort.value = key === '' ? undefined : key;
+    cardOrder.value = Object.fromEntries(cards.map((card, index) => [card.name, index + 1]));
+    CardOrderStorage.updateCardOrder(props.playerView.id, cardOrder.value);
+    if (list.value !== undefined) {
+      list.value.scrollLeft = 0;
+    }
+  },
+});
+
 function toggleHand() {
-  PreferencesManager.INSTANCE.set('hide_hand', handVisible.value);
+  PreferencesManager.INSTANCE.set('hide_hand', !folded.value);
 }
 
 /** The cards on screen, from left to right. */
@@ -266,6 +302,24 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
+.desktop-hand-control {
+  min-height: 1.9rem;
+  padding: 0 .8rem;
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: inherit;
+  font: inherit;
+  font-size: var(--t-s);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.desktop-hand-control:hover {
+  background: var(--cell);
+}
+
 .desktop-hand-body {
   position: relative;
   isolation: isolate;
@@ -339,6 +393,10 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: 1.15rem;
   cursor: pointer;
+}
+
+.desktop-hand-body--folded .desktop-hand-arrow {
+  height: 2.6rem;
 }
 
 .desktop-hand-arrow--left {

@@ -130,7 +130,7 @@
         :cards="cardsInHand"
         :selected="visibleTab === 'cards' ? selectedCard?.name : undefined"
         @select="toggleCard" />
-      <TurnBox :playerView="playerView" :compact="!handVisible" @respond="respond" />
+      <TurnBox :playerView="playerView" :compact="getPreferences().hide_hand" @respond="respond" />
     </footer>
   </div>
 </template>
@@ -200,7 +200,6 @@ provide(MapSelection.KEY, mapSelection);
 
 const game = computed(() => props.playerView.game);
 const thisPlayer = computed(() => props.playerView.thisPlayer);
-const handVisible = computed(() => !getPreferences().hide_hand);
 
 const cardsInHand = computed((): Array<CardModel> => {
   const {preludeCardsInHand, ceoCardsInHand, cardsInHand} = props.playerView;

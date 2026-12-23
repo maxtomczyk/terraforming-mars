@@ -607,7 +607,7 @@ describe('DesktopHome', () => {
     expect(selectedTab(wrapper)).eq('cards');
   });
 
-  it('lays the turn box flat next to a hidden hand', async () => {
+  it('lays the turn box flat next to a folded hand', async () => {
     const wrapper = createWrapper();
     expect(wrapper.findComponent(TurnBox).props('compact')).to.be.false;
 

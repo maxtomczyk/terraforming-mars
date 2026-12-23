@@ -4,10 +4,14 @@ import {getCard} from '@/client/cards/ClientCardManifest';
 import {CardType} from '@/common/cards/CardType';
 import {CardResource} from '@/common/CardResource';
 
-export type SortKey = 'cost' | 'type' | 'resource' | 'vp';
+export type SortKey = 'cost' | 'type' | 'resource' | 'vp' | 'playable';
 
 export type SortOrder = {key: SortKey, reversed: boolean};
 
+/** Whether a card can be played now. `undefined` when that is not known. */
+export type IsPlayable = (card: CardModel) => boolean | undefined;
+
+/** The sorts of the hand in the old view, which doesn't know what can be played. */
 export const SORT_OPTIONS: ReadonlyArray<{key: SortKey, label: string}> = [
   {key: 'cost', label: 'Cost'},
   {key: 'type', label: 'Type'},
@@ -57,7 +61,16 @@ function vp(card: CardModel): number {
   return typeof victoryPoints === 'number' ? victoryPoints : 0.5;
 }
 
-const COMPARATORS: Record<SortKey, Comparator<CardModel>> = {
+/* Position of the card when sorting: playable, not known, and then not playable. */
+function playableIndex(playable: boolean | undefined): number {
+  switch (playable) {
+  case true: return 0;
+  case undefined: return 1;
+  case false: return 2;
+  }
+}
+
+const COMPARATORS: Record<Exclude<SortKey, 'playable'>, Comparator<CardModel>> = {
   cost: comparing(cost),
   type: compound(comparing(typeIndex), comparing(cost)),
   resource: compound(comparing(resourceIndex), comparing(cost)),
@@ -76,9 +89,11 @@ export function sortOrderClicked(current: SortOrder | undefined, key: SortKey): 
 /**
  * Sorts a copy of `cards` by `sortOrder`.
  *
- * Cards that tie keep their order from `cards`.
+ * Cards that tie keep their order from `cards`. Only the `playable` sort needs `isPlayable`. Without it, all cards tie.
  */
-export function sortCards(cards: ReadonlyArray<CardModel>, sortOrder: SortOrder): Array<CardModel> {
-  const comparator = sortOrder.reversed ? reversed(COMPARATORS[sortOrder.key]) : COMPARATORS[sortOrder.key];
-  return [...cards].sort(comparator);
+export function sortCards(cards: ReadonlyArray<CardModel>, sortOrder: SortOrder, isPlayable: IsPlayable = () => undefined): Array<CardModel> {
+  const comparator = sortOrder.key === 'playable' ?
+    comparing((card: CardModel) => playableIndex(isPlayable(card))) :
+    COMPARATORS[sortOrder.key];
+  return [...cards].sort(sortOrder.reversed ? reversed(comparator) : comparator);
 }
