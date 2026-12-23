@@ -1,24 +1,24 @@
 <template>
   <section class="desktop-resource-column" :aria-label="$t('Resources and production')">
-    <div v-for="row in rows" :key="row.type" class="desktop-resource" :data-test="row.type">
+    <div v-for="row in ResourceSummary.all(player)" :key="row.type" class="desktop-resource" :data-test="row.type">
       <img class="desktop-resource-icon" :src="row.icon" alt="">
       <span class="desktop-resource-amount">
         <span data-test="amount">{{ row.amount }}</span>
-        <img v-if="row.protection !== 'off'"
+        <img v-if="row.shield !== undefined"
           class="desktop-resource-shield"
-          :src="SHIELDS[row.protection].icon"
-          :alt="$t(SHIELDS[row.protection].text)"
-          :title="$t(SHIELDS[row.protection].text)"
+          :src="row.shield.icon"
+          :alt="$t(row.shield.text)"
+          :title="$t(row.shield.text)"
           data-test="protection">
       </span>
       <span class="desktop-resource-amount">
-        <img v-if="row.isProductionProtected"
+        <img v-if="row.productionShield !== undefined"
           class="desktop-resource-shield"
-          :src="SHIELDS.on.icon"
-          :alt="$t('Protected production')"
-          :title="$t('Protected production')"
+          :src="row.productionShield.icon"
+          :alt="$t(row.productionShield.text)"
+          :title="$t(row.productionShield.text)"
           data-test="production-protection">
-        <span class="desktop-resource-production" :title="$t('Production count')" data-test="production">{{ signed(row.production) }}</span>
+        <span class="desktop-resource-production" :title="$t('Production count')" data-test="production">{{ row.production }}</span>
       </span>
       <span class="desktop-resource-caption">
         <span data-test="name">{{ row.name }}</span>
@@ -32,77 +32,13 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue';
-import {$t, translateTextWithParams} from '@/client/directives/i18n';
-import {getPreferences} from '@/client/utils/PreferencesManager';
-import {CardName} from '@/common/cards/CardName';
-import {DEFAULT_STEEL_VALUE, DEFAULT_TITANIUM_VALUE} from '@/common/constants';
-import {Protection, PublicPlayerModel} from '@/common/models/PlayerModel';
-import {ALL_RESOURCES, Resource} from '@/common/Resource';
+import {ResourceSummary} from '@/client/components/desktop/ResourceSummary';
+import {translateTextWithParams} from '@/client/directives/i18n';
+import {PublicPlayerModel} from '@/common/models/PlayerModel';
 
-const ICONS: Readonly<Record<Resource, string>> = {
-  megacredits: 'assets/resources/megacredit.png',
-  steel: 'assets/resources/steel.png',
-  titanium: 'assets/resources/titanium.png',
-  plants: 'assets/resources/plant.png',
-  energy: 'assets/resources/power.png',
-  heat: 'assets/resources/heat.png',
-};
-
-const NAMES: Readonly<Record<Exclude<Resource, 'megacredits'>, string>> = {
-  steel: 'Steel',
-  titanium: 'Titanium',
-  plants: 'Plants',
-  energy: 'Energy',
-  heat: 'Heat',
-};
-
-const PRODUCTION_FIELDS = {
-  megacredits: 'megacreditProduction',
-  steel: 'steelProduction',
-  titanium: 'titaniumProduction',
-  plants: 'plantProduction',
-  energy: 'energyProduction',
-  heat: 'heatProduction',
-} as const satisfies Record<Resource, keyof PublicPlayerModel>;
-
-const SHIELDS: Readonly<Record<Exclude<Protection, 'off'>, {icon: string, text: string}>> = {
-  on: {icon: 'assets/misc/shield-icon.png', text: 'Protected resources'},
-  half: {icon: 'assets/misc/half-shield-icon.png', text: 'Half protected resources'},
-};
-
-const props = defineProps<{
+defineProps<{
   player: PublicPlayerModel;
 }>();
-
-const rows = computed(() => ALL_RESOURCES.map((type) => ({
-  type,
-  icon: ICONS[type],
-  // The currency has the same symbol in every language.
-  name: type === Resource.MEGACREDITS ? 'M€' : $t(NAMES[type]),
-  amount: props.player[type],
-  production: props.player[PRODUCTION_FIELDS[type]],
-  protection: props.player.protectedResources[type],
-  isProductionProtected: props.player.protectedProduction[type] === 'on',
-  value: valueOf(type),
-})));
-
-/** What one `type` pays for, in M€. `undefined` when that isn't worth showing. Same rules as `PlayerResource`. */
-function valueOf(type: Resource): number | undefined {
-  const {steelValue, titaniumValue, tableau} = props.player;
-  const learnerMode = getPreferences().learner_mode;
-  switch (type) {
-  case Resource.STEEL: return learnerMode || steelValue > DEFAULT_STEEL_VALUE ? steelValue : undefined;
-  case Resource.TITANIUM: return learnerMode || titaniumValue > DEFAULT_TITANIUM_VALUE ? titaniumValue : undefined;
-  case Resource.HEAT: return tableau.some((card) => card.name === CardName.HELION) ? 1 : undefined;
-  default: return undefined;
-  }
-}
-
-/** Formats `production` with a plus sign, or with a minus sign instead of a hyphen. */
-function signed(production: number): string {
-  return production > 0 ? `+${production}` : String(production).replace('-', '−');
-}
 </script>
 
 <style scoped>

@@ -19,13 +19,11 @@ import HandBar from '@/client/components/desktop/HandBar.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
+import PlayersPanel from '@/client/components/desktop/PlayersPanel.vue';
 import PoliticsPanel from '@/client/components/desktop/PoliticsPanel.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
-import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import MoonBoard from '@/client/components/moon/MoonBoard.vue';
-import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
-import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {SpaceType} from '@/common/boards/SpaceType';
 import {CardName} from '@/common/cards/CardName';
@@ -56,6 +54,8 @@ describe('DesktopHome', () => {
 
   beforeEach(() => {
     PreferencesManager.resetForTest();
+    // The server, for the log.
+    vi.stubGlobal('fetch', async () => ({ok: true, json: async () => []}));
     // jsdom has no layout, so it has neither of these.
     vi.stubGlobal('ResizeObserver', class {
       public observe() {}
@@ -89,7 +89,7 @@ describe('DesktopHome', () => {
   function createWrapper(playerView = view()) {
     return mount(DesktopHome, {
       ...globalConfig,
-      global: {...globalConfig.global, stubs: {WaitingFor: true, LogPanel: true}, mocks: ROOT},
+      global: {...globalConfig.global, stubs: {WaitingFor: true}, mocks: ROOT},
       props: {playerView},
     });
   }
@@ -357,8 +357,7 @@ describe('DesktopHome', () => {
       expect(content().findComponent(GoalsPanel).exists()).to.be.true;
 
       await wrapper.find('nav [data-test=players]').trigger('click');
-      expect(content().findComponent(PlayersOverview).exists()).to.be.true;
-      expect(content().findComponent(LogPanel).exists()).to.be.true;
+      expect(content().findComponent(PlayersPanel).exists()).to.be.true;
     });
   }
 
@@ -591,20 +590,29 @@ describe('DesktopHome', () => {
     const {wrapper} = createGame(ownTurn);
     await wrapper.find('nav [data-test=players]').trigger('click');
 
-    wrapper.findComponent(LogPanel).vm.$emit('spaceClicked', '16');
+    wrapper.findComponent(PlayersPanel).vm.$emit('spaceClicked', '16');
     await wrapper.vm.$nextTick();
 
     expect(wrapper.find('.desktop-map').findAll('[data-test=highlight]')).has.length(1);
   });
 
-  it('shows the own cards from the player overview', async () => {
-    const {wrapper} = createGame(ownTurn);
+  it('requests the log once for every change in the game', async () => {
+    const urls: Array<string> = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      urls.push(url);
+      return {ok: true, json: async () => []};
+    });
+    const playerView = view();
+    const wrapper = createWrapper(playerView);
+    await flushPromises();
     await wrapper.find('nav [data-test=players]').trigger('click');
-    const own = wrapper.findAllComponents(PlayerInfo).find((info) => info.props('player').color === ownTurn.thisPlayer.color);
+    await wrapper.find('[data-test=section-log]').trigger('click');
+    await flushPromises();
+    expect(urls).has.length(1);
 
-    await own?.find('.player-info-name').trigger('click');
-
-    expect(selectedTab(wrapper)).eq('cards');
+    await wrapper.setProps({playerView: {...playerView}});
+    await flushPromises();
+    expect(urls).has.length(2);
   });
 
   it('shows drafted cards with the prompt', async () => {

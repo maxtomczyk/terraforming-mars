@@ -13,7 +13,7 @@
       <template v-if="section === 'played'">
         <p class="desktop-lead" data-test="deck">{{ deck }}</p>
         <div class="desktop-sections" role="group" :aria-label="$t('Filter')">
-          <button v-for="(name, key) in FILTERS"
+          <button v-for="(name, key) in PLAYED_CARD_FILTER_NAMES"
             :key="key"
             type="button"
             class="desktop-section"
@@ -66,75 +66,28 @@
       <p v-if="hand.length === 0" class="desktop-lead" data-test="empty">{{ $t('You have no cards in your hand.') }}</p>
     </template>
 
-    <template v-else>
-      <template v-for="group in playedGroups" :key="group.key">
-        <DynamicTitle v-if="group.title !== undefined" :title="group.title" :color="thisPlayer.color" />
-        <div v-for="{card, summary, status} in group.cards" :key="card.name" class="desktop-item" :data-test="card.name">
-          <button type="button"
-            class="desktop-row desktop-cards-played"
-            :aria-expanded="card.name === expanded"
-            data-test="button"
-            @click="expanded = card.name === expanded ? undefined : card.name">
-            <span class="desktop-row-text">
-              <span class="desktop-row-title">{{ summary.name }}</span>
-              <span v-for="fact in factsOf(summary)" :key="fact" data-test="fact">{{ fact }}</span>
-              <span v-if="status !== undefined" class="desktop-cards-status" data-test="status">{{ $t(status) }}</span>
-            </span>
-            <img v-for="(tag, index) in summary.tags" :key="index" class="desktop-cards-tag" :src="`assets/tags/${tag}.png`" alt="">
-          </button>
-          <div v-if="card.name === expanded" class="cardbox">
-            <Card :card="card" :actionUsed="isCardActivated(card, thisPlayer)" :cubeColor="thisPlayer.color" />
-          </div>
-        </div>
-      </template>
-      <p v-if="played.length === 0" class="desktop-lead" data-test="empty">{{ $t('There are no cards of this kind.') }}</p>
-      <template v-if="filter === 'all' && thisPlayer.underworldData.tokens.length > 0">
-        <DynamicTitle title="Claimed Underground Resource Tokens" :color="thisPlayer.color" />
-        <UndergroundTokens :underworldData="thisPlayer.underworldData" />
-      </template>
-    </template>
+    <PlayedCardList v-else :player="playerView.thisPlayer" :filter="filter" />
   </section>
 </template>
 
 <script setup lang="ts">
 import {computed, nextTick, ref} from 'vue';
-import {getCard} from '@/client/cards/ClientCardManifest';
-import Card from '@/client/components/card/Card.vue';
-import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
 import {HandOrder} from '@/client/components/desktop/HandOrder';
 import {PlayableCards} from '@/client/components/desktop/PlayableCards';
-import UndergroundTokens from '@/client/components/underworld/UndergroundTokens.vue';
+import {PLAYED_CARD_FILTER_NAMES, PlayedCardFilter} from '@/client/components/desktop/PlayedCardFilter';
+import PlayedCardList from '@/client/components/desktop/PlayedCardList.vue';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
-import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
-import {getCardsByType, isCardActivated} from '@/client/utils/CardUtils';
 import {CardName} from '@/common/cards/CardName';
-import {CardType} from '@/common/cards/CardType';
 import {CardModel} from '@/common/models/CardModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 
 type Section = 'hand' | 'played';
-type Filter = 'all' | 'action' | 'permanent' | 'event';
-
-type PlayedCard = {
-  card: CardModel,
-  summary: CardSummary,
-  /** Why the card does nothing more for now, in English. */
-  status: string | undefined,
-};
 
 /** The names of the sections, in English. */
 const SECTIONS: Readonly<Record<Section, string>> = {
   hand: 'In hand',
   played: 'Played',
-};
-
-/** The names of the filters, in English. Every played card passes exactly one filter besides `all`. */
-const FILTERS: Readonly<Record<Filter, string>> = {
-  all: 'All',
-  action: 'With action',
-  permanent: 'Permanent',
-  event: 'Events',
 };
 
 const MOVES = [
@@ -155,15 +108,10 @@ const emit = defineEmits<{
 }>();
 
 const section = ref<Section>('hand');
-const filter = ref<Filter>('all');
-
-/** The played card that is shown in full. */
-const expanded = ref<CardName>();
+const filter = ref<PlayedCardFilter>('all');
 
 /** The card in the hand that the player is dragging. */
 const dragged = ref<CardName>();
-
-const thisPlayer = computed(() => props.playerView.thisPlayer);
 
 const hand = computed(() => {
   const playableCards = new PlayableCards(props.playerView);
@@ -176,70 +124,10 @@ const hand = computed(() => {
 
 const handNames = computed(() => hand.value.map(({card}) => card.name));
 
-/** The tableau, with the cards that the player uses most first. */
-const tableau = computed((): ReadonlyArray<CardModel> => {
-  const cards = thisPlayer.value.tableau;
-  const projects = getCardsByType(cards, [CardType.ACTIVE, CardType.AUTOMATED, CardType.PRELUDE]);
-  const isActive = (card: CardModel) => hasAction(card) || getCard(card.name)?.type === CardType.ACTIVE;
-  return [
-    ...getCardsByType(cards, [CardType.CORPORATION]),
-    ...getCardsByType(cards, [CardType.CEO]),
-    ...sortActiveCards(projects.filter(isActive)),
-    ...projects.filter((card) => !isActive(card)),
-    ...getCardsByType(cards, [CardType.EVENT]),
-  ];
-});
-
-const played = computed((): ReadonlyArray<PlayedCard> => tableau.value
-  .filter((card) => filter.value === 'all' || filter.value === filterOf(card))
-  .map(toPlayedCard));
-
-/** The lists of the "Played" section. `title` is in English. */
-const playedGroups = computed((): ReadonlyArray<{key: string, title?: string, cards: ReadonlyArray<PlayedCard>}> => {
-  const robotCards = filter.value === 'all' ? thisPlayer.value.selfReplicatingRobotsCards : [];
-  return [
-    {key: 'tableau', cards: played.value},
-    {
-      key: 'robots',
-      title: robotCards.length > 0 ? 'Self-replicating Robots cards' : undefined,
-      cards: robotCards.map(toPlayedCard),
-    },
-  ];
-});
-
 const deck = computed(() => {
   const {deckSize, discardPileSize} = props.playerView.game;
   return translateTextWithParams('Deck ${0}, discarded ${1}', [String(deckSize), String(discardPileSize)]);
 });
-
-function hasAction(card: CardModel): boolean {
-  return getCard(card.name)?.hasAction === true;
-}
-
-function filterOf(card: CardModel): Filter {
-  if (getCard(card.name)?.type === CardType.EVENT) {
-    return 'event';
-  }
-  return hasAction(card) ? 'action' : 'permanent';
-}
-
-function toPlayedCard(card: CardModel): PlayedCard {
-  return {card, summary: new CardSummary(card), status: statusOf(card)};
-}
-
-function statusOf(card: CardModel): string | undefined {
-  // Pharmacy Union, once it is turned face down.
-  if (card.isDisabled === true) {
-    return 'Out of use';
-  }
-  return thisPlayer.value.actionsThisGeneration.includes(card.name) ? 'Already used in this generation' : undefined;
-}
-
-/** What still matters about a played card. What it did when it was played is only told if there is nothing else. */
-function factsOf({kind, actionsAndEffects, description, resources}: CardSummary): ReadonlyArray<string> {
-  const texts = actionsAndEffects.length > 0 ? actionsAndEffects : [description];
-  return [kind, ...texts, resources].filter((text) => text !== undefined);
-}
 
 /** Swaps a card in the hand with the next one in the direction of `step`. */
 async function move(index: number, step: -1 | 1, event: MouseEvent) {
@@ -338,36 +226,5 @@ function dragOver(target: CardName, event: DragEvent) {
 
 .desktop-cards-blocked {
   color: var(--he);
-}
-
-.desktop-cards-played {
-  width: 100%;
-  border: 0;
-  border-radius: var(--r);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.desktop-cards-played:hover {
-  box-shadow: inset 0 0 0 2px var(--mut);
-}
-
-.desktop-cards-played .desktop-row-text > * {
-  display: block;
-}
-
-.desktop-cards-status {
-  color: var(--acc);
-}
-
-.desktop-cards-tag {
-  flex: none;
-  width: var(--i-tab);
-  height: var(--i-tab);
-  margin-left: -.35rem;
-  object-fit: contain;
 }
 </style>

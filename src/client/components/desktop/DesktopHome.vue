@@ -90,14 +90,7 @@
           :turmoil="game.turmoil"
           @respond="respond" />
         <GoalsPanel v-else-if="tab === 'goals'" :playerView="playerView" @respond="respond" />
-        <template v-else-if="tab === 'players'">
-          <LogPanel :viewModel="playerView" :step="game.step" @spaceClicked="highlightSpace" />
-          <div class="desktop-wide">
-            <PlayersOverview :playerView="playerView" />
-          </div>
-          <!-- `PlayerInfo` clicks the old sidebar's cards icon to show this player's own cards. -->
-          <span class="sidebar-icon--cards" hidden @click="openTab('cards')"></span>
-        </template>
+        <PlayersPanel v-else-if="tab === 'players'" :playerView="playerView" :log="log" @spaceClicked="highlightSpace" />
       </SidePanel>
       <NavRail :tabs="tabs" :selected="visibleTab" @select="openTab" />
     </main>
@@ -126,6 +119,7 @@ import {CardSummary} from '@/client/components/desktop/CardSummary';
 import ColoniesPanel from '@/client/components/desktop/ColoniesPanel.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
+import {GameLogStore} from '@/client/components/desktop/GameLogStore';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import GoalsPanel from '@/client/components/desktop/GoalsPanel.vue';
 import HandBar from '@/client/components/desktop/HandBar.vue';
@@ -136,13 +130,12 @@ import NavRail from '@/client/components/desktop/NavRail.vue';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
+import PlayersPanel from '@/client/components/desktop/PlayersPanel.vue';
 import PoliticsPanel from '@/client/components/desktop/PoliticsPanel.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
-import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
-import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
 import {setDocumentTitle} from '@/client/utils/documentTitle';
 import {getPreferences} from '@/client/utils/PreferencesManager';
 import {CardName} from '@/common/cards/CardName';
@@ -169,6 +162,7 @@ const marsMap = ref<InstanceType<typeof MarsMap>>();
 const prompt = ref<InstanceType<typeof WaitingFor>>();
 
 const handOrder = new HandOrder(props.playerView.id);
+const log = new GameLogStore(props.playerView.id);
 
 const mapSelection = new MapSelection();
 provide(MapSelection.KEY, mapSelection);
@@ -272,6 +266,9 @@ watch(() => decisionNeeded.value ? props.playerView.requestId : undefined, (requ
   }
 });
 
+// The server sends a new view whenever the game changes.
+watch(() => props.playerView, ({game}) => log.update(game.generation), {immediate: true});
+
 onMounted(() => {
   document.documentElement.classList.add(PAGE_CLASS);
   setDocumentTitle(props.playerView.game.name);
@@ -284,8 +281,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /*
- * The existing components have fixed sizes, made for a full page. Until they are replaced, the regions scroll, and
- * `zoom` shrinks what is much larger than its region.
+ * The existing components have fixed sizes, made for a full page. Until they are replaced, the regions scroll.
  *
  * Scrolling regions are positioned so that absolutely positioned descendants scroll along.
  */
@@ -322,9 +318,5 @@ onBeforeUnmount(() => {
   color: var(--on);
   font: inherit;
   cursor: pointer;
-}
-
-.desktop-wide {
-  zoom: .55;
 }
 </style>
