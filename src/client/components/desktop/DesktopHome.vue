@@ -52,7 +52,7 @@
             type="button"
             class="desktop-decision-button"
             data-test="decision"
-            @click="openTab('now')">{{ $t('Decision needed') }}</button>
+            @click="showDecision">{{ $t('Decision needed') }}</button>
         </div>
       </div>
       <SidePanel v-show="panelOpen" :tab="tab" :title="selectedTitle" @hide="panelOpen = false" @close="openTab('now')">
@@ -61,7 +61,16 @@
             :playerView="playerView"
             :waitingfor="playerView.waitingFor"
             :requestId="playerView.requestId"
-            :hideInput="isMenuOpen" />
+            :hideInput="isMenuOpen || buyPrompt !== undefined" />
+          <!-- The window can be closed without an answer. -->
+          <div v-if="buyPrompt !== undefined" class="desktop-item desktop-row" data-test="reopen-buy">
+            <img class="desktop-row-icon" src="assets/resources/card.png" alt="">
+            <div class="desktop-row-text">
+              <h3 class="desktop-row-title">{{ $t('Choose the cards to buy') }}</h3>
+              <div>{{ $t('Your choice is not sent yet.') }}</div>
+            </div>
+            <button type="button" class="desktop-row-button" data-test="button" @click="buyCards?.show()">{{ $t('Choose cards') }}</button>
+          </div>
           <NowPanel v-if="!decisionNeeded"
             :playerView="playerView"
             :log="log"
@@ -104,6 +113,13 @@
         @select="toggleCard" />
       <TurnBox :playerView="playerView" :compact="getPreferences().hide_hand" @respond="respond" />
     </footer>
+    <!-- The server gives every prompt its own `requestId`, so other updates leave the choice alone. -->
+    <BuyCardsDialog v-if="buyPrompt !== undefined"
+      :key="playerView.requestId"
+      ref="buyCards"
+      :playerView="playerView"
+      :prompt="buyPrompt"
+      @respond="respond" />
   </div>
 </template>
 
@@ -115,6 +131,8 @@ import Card from '@/client/components/card/Card.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import ActionsPanel from '@/client/components/desktop/ActionsPanel.vue';
+import BuyCardsDialog from '@/client/components/desktop/BuyCardsDialog.vue';
+import {BuyPrompt} from '@/client/components/desktop/BuyPrompt';
 import CardDetailPanel from '@/client/components/desktop/CardDetailPanel.vue';
 import CardsPanel from '@/client/components/desktop/CardsPanel.vue';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
@@ -165,6 +183,7 @@ const tilesHidden = ref(false);
 const gameBoard = ref<InstanceType<typeof GameBoardView>>();
 const marsMap = ref<InstanceType<typeof MarsMap>>();
 const prompt = ref<InstanceType<typeof WaitingFor>>();
+const buyCards = ref<InstanceType<typeof BuyCardsDialog>>();
 
 const handOrder = new HandOrder(props.playerView.id);
 const log = new GameLogStore(props.playerView.id);
@@ -202,6 +221,9 @@ const tabs = computed(() => {
 /** True while the player may take an action. The panels and `TurnBox` then replace the original prompt. */
 const isMenuOpen = computed(() => ActionMenu.from(props.playerView.waitingFor) !== undefined);
 
+/** The prompt that `BuyCardsDialog` replaces. `undefined` when the player is asked for anything else. */
+const buyPrompt = computed(() => BuyPrompt.from(props.playerView));
+
 /**
  * True when the game waits for this player to answer a prompt.
  *
@@ -221,6 +243,11 @@ function openTab(newTab: PanelTab, newStart?: PanelStart) {
   tab.value = newTab;
   start.value = newStart;
   panelOpen.value = true;
+}
+
+function showDecision() {
+  openTab('now');
+  buyCards.value?.show();
 }
 
 /**

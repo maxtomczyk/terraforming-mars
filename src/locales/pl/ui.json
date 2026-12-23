@@ -789,5 +789,14 @@
   "Note: the temperature is already at its goal.": "Uwaga: temperatura osiągnęła już maksimum.",
   "Note: the oxygen level is already at its goal.": "Uwaga: poziom tlenu osiągnął już maksimum.",
   "Note: all oceans are already on the board.": "Uwaga: wszystkie oceany są już na planszy.",
-  "Note: Venus scale is already at its goal.": "Uwaga: Wenus osiągnęła już maksimum."
+  "Note: Venus scale is already at its goal.": "Uwaga: Wenus osiągnęła już maksimum.",
+  "Buy cards for generation ${0}": "Kup karty na pokolenie ${0}",
+  "Each card costs ${0} M€. You have ${1} M€.": "Każda karta kosztuje ${0} M€. Masz ${1} M€.",
+  "There are no cards to buy.": "Nie ma kart do kupienia.",
+  "You cannot afford any cards": "Nie stać Cię na żadną kartę",
+  "Select up to ${0} card(s) to buy": "Wybierz karty do kupienia (najwyżej ${0})",
+  "Buy none": "Nie kupuj żadnej",
+  "Buy ${0} for ${1} M€": "Kup ${0} za ${1} M€",
+  "Choose the cards to buy": "Wybierz karty do kupienia",
+  "Your choice is not sent yet.": "Twój wybór nie został jeszcze wysłany."
 }

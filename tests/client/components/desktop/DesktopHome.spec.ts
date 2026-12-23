@@ -6,6 +6,7 @@ import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
 import SelectSpace from '@/client/components/SelectSpace.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
+import BuyCardsDialog from '@/client/components/desktop/BuyCardsDialog.vue';
 import CardDetailPanel from '@/client/components/desktop/CardDetailPanel.vue';
 import CardsPanel from '@/client/components/desktop/CardsPanel.vue';
 import ColoniesPanel from '@/client/components/desktop/ColoniesPanel.vue';
@@ -36,6 +37,7 @@ import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {SpaceModel} from '@/common/models/SpaceModel';
 import {SpaceId} from '@/common/Types';
 import {range} from '@/common/utils/utils';
+import {pressEscape, useFakeDialog} from '../FakeDialog';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
 import {fakeGameModel, fakeGameOptionsModel, fakePlayerViewModel, fakePublicPlayerModel} from '../testHelpers';
@@ -485,6 +487,64 @@ describe('DesktopHome', () => {
 
     await wrapper.setProps({playerView: structuredClone(rivalsTurn) as unknown as PlayerViewModel});
     expect(wrapper.findComponent(NowPanel).exists()).to.be.true;
+  });
+
+  describe('buying cards', () => {
+    useFakeDialog();
+
+    it('replaces the prompt with a window that can be reopened', async () => {
+      const {wrapper, requests} = createGame(buying);
+      const dialog = wrapper.findComponent(BuyCardsDialog).element as HTMLDialogElement;
+      expect(dialog.open).to.be.true;
+      expect(wrapper.findComponent(WaitingFor).props('hideInput')).to.be.true;
+
+      pressEscape(dialog);
+      await flushPromises();
+      expect(dialog.open).to.be.false;
+      expect(requests).is.empty;
+
+      await wrapper.find('[data-test=reopen-buy] [data-test=button]').trigger('click');
+      expect(dialog.open).to.be.true;
+
+      pressEscape(dialog);
+      await wrapper.find('[data-test=hide]').trigger('click');
+      await wrapper.find('[data-test=decision]').trigger('click');
+      expect(dialog.open).to.be.true;
+      expect(selectedTab(wrapper)).eq('now');
+    });
+
+    it('sends the choice through the prompt, and keeps it until the next prompt', async () => {
+      const {wrapper, requests} = createGame(buying);
+      await wrapper.find('[data-test="Land Claim"] [data-test=select]').trigger('click');
+      const label = () => wrapper.find('[data-test=buy]').text();
+
+      await wrapper.setProps({playerView: structuredClone(buying) as unknown as PlayerViewModel});
+      expect(label()).eq('Buy 1 for 3 M€');
+
+      await wrapper.find('[data-test=buy]').trigger('click');
+      await flushPromises();
+      expect(requests).deep.eq([{
+        url: 'player/input?id=' + buying.id,
+        body: {requestId: buying.requestId, type: 'card', cards: [CardName.LAND_CLAIM]},
+      }]);
+      // The server refused, so the player can try again.
+      expect(label()).eq('Buy 1 for 3 M€');
+
+      await wrapper.setProps({playerView: {...structuredClone(buying), requestId: 'new'} as unknown as PlayerViewModel});
+      expect(label()).eq('Buy none');
+
+      await wrapper.setProps({playerView: structuredClone(rivalsTurn) as unknown as PlayerViewModel});
+      expect(wrapper.findComponent(BuyCardsDialog).exists()).to.be.false;
+      expect(wrapper.find('[data-test=reopen-buy]').exists()).to.be.false;
+    });
+
+    it('keeps the original prompt when buying is one of the options', () => {
+      const waitingFor = {type: 'or', title: 'Select one option', buttonLabel: 'Save', options: [buying.waitingFor]};
+      const {wrapper} = createGame({...buying, waitingFor});
+
+      expect(wrapper.findComponent(BuyCardsDialog).exists()).to.be.false;
+      expect(wrapper.findComponent(WaitingFor).props('hideInput')).to.be.false;
+    });
   });
 
   it('answers from the first tab, through the prompt', async () => {
