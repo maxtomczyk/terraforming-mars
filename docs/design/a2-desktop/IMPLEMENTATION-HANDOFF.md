@@ -60,7 +60,7 @@ Path conventions: all paths are relative to the repository root, unless stated o
 | Panel: Akcje | `src/client/components/OrOptions.vue`, `src/client/components/SelectCard.vue`, `src/client/components/SelectOption.vue` | Today one radio list; tabs are **new** |
 | Panel: Kolonie | `src/client/components/colonies/Colony.vue`, `src/client/components/SelectColony.vue`, `src/client/colonies/ClientColonyManifest.ts` | |
 | Panel: Polityka | `src/client/components/turmoil/Turmoil.vue`, `src/client/components/Party.vue`, `src/client/components/SelectParty.vue`, `src/client/turmoil/ClientGlobalEventManifest.ts` | |
-| Panel: Cele | `src/client/components/Milestones.vue`, `src/client/components/Milestone.vue`, `src/client/MilestoneAwardManifest.ts` | Awards (`src/client/components/Awards.vue`) have no place in the design (R3) |
+| Panel: Cele | `src/client/components/Milestones.vue`, `src/client/components/Milestone.vue`, `src/client/MilestoneAwardManifest.ts` | Two separate sections in one tab: **Tytuły** (milestones) and **Nagrody** (awards, `src/client/components/Awards.vue`). Awards have no place in the mockup yet (R3) |
 | Panel: Gracze | `src/client/components/overview/PlayerTags.vue`, `src/client/components/logpanel/LogPanel.vue`, `src/client/components/logpanel/LogMessageComponent.vue` | Comparison tables are **new**; log rendering reusable |
 | Hand | `src/client/components/SortableCards.vue`, `src/client/components/CardSortButtons.vue`, `src/client/utils/SortOrder.ts`, `src/client/utils/CardOrderStorage.ts` | Wraps today; sideways scroll, cues and folding are **new**. Has drag reordering, which the design omits |
 | Card face | `src/client/components/card/Card.vue`, `src/client/components/card/CardRenderData.vue`, `src/client/cards/ClientCardManifest.ts` | Compact card is **new** (R5) |
@@ -102,6 +102,7 @@ The client receives `PlayerViewModel` (`src/common/models/PlayerModel.ts`), buil
 | Kolonie | `colonies[]`: `colonies` (owners), `trackPosition`, `visitors`, `isActive`; ships = `fleetSize - tradesThisGeneration`; gain from `src/common/colonies/ColonyMetadata.ts` | Trade offset and discount are not in the model. Payable prices are the options in `waitingFor` |
 | Polityka | `turmoil`: `ruling`, `parties[].delegates` (`color`, `number`), `coming`, `distant`, `current` | Delegate price only appears in the option title. `chairman`, `dominant`, `partyLeader`, `lobby`, `influence` exist but are not in the design |
 | Cele | `milestones[]`: `name`, `color`, `scores[]` (`score`, `claimable`) | **`threshold` is not in the model** (`src/server/milestones/IMilestone.ts`). `scores` is empty once claimed or once 3 are claimed |
+| Nagrody | `game.awards[]` (`FundedAwardModel`: `name`, funding player, `scores[]` with the ranking) (`src/common/models/FundedAwardModel.ts`); funding cost comes from the server, never computed on the client (`Player.awardFundingCost()` adds +8 M€ under Staged Protests and is 0 with Nirgal Enterprises) | Funding cost shown is the server's value |
 | Gracze → Wynik | `terraformRating`, `megacreditProduction`, `citiesCount`, `cardsInHandNbr`, `coloniesCount`, `victoryPointsBreakdown.total` | **Points are sent as 0 when hidden** by `gameOptions.showVP`. No greenery count; count it from `spaces` |
 | Gracze → Znaczniki | `players[].tags` | |
 | Gracze → Dziennik | `src/client/utils/fetchLogs.ts` → `src/server/routes/ApiGameLogs.ts` | Separate request, one generation at a time |
@@ -143,6 +144,9 @@ UI text is Polish as in the design. In code, use English source strings plus `sr
 - [ ] Tiles and icons are never tinted. A change animates for 1.2 s.
 
 ### Panel and navigation
+
+- [ ] Cele shows two sections with a clear divider and their own headings: **Tytuły** and **Nagrody**. A milestone and an award are never shown in the same list.
+- [ ] Funding an award is a button in Nagrody. The cost is the server's value. The button is disabled with the reason when the player cannot pay.
 
 - [ ] Seven rail buttons, with the selected one marked by `aria-pressed`. Kolonie and Polityka are absent when their expansion is off.
 - [ ] Each panel opens on its first tab. × returns to Teraz. » hides the panel and the map takes the space; any rail button restores it.
@@ -251,7 +255,7 @@ Ranked by impact. "Owner" = the user or product owner; "Maintainer" = whoever ap
 |---|---|---|---|
 | Q1 | May we add a stable action id to the input models? | **Decided: no.** The server is not changed at all. The adapter matches on the existing type and title, is covered by specs, and unknown options fall back to `PlayerInputFactory` | Maintainer (decided) |
 | Q2 | Which games use the new view at first: player count, boards, expansions? | **Decided: game view only.** Everything else stays on the old view (see R2) | Owner (decided) |
-| Q3 | Where do awards and the other lost information go? | Open. Awards as a second section or tab in Cele; this blocks the Cele panel | Designer, Owner |
+| Q3 | Where do awards and the other lost information go? | **Decided (owner): in the Cele tab, as a second section.** The two sections are clearly separated: **Tytuły** (milestones, claimed or not, points) and **Nagrody** (awards, funded or not, funding cost, ranking). The points label follows the locale: "Punkty Zwycięstwa za tytuły" / "za nagrody". Chairman, influence, party leaders, resource protection, passed players stay open (R3) | Owner (decided), Designer (mockup update needed) |
 | Q4 | What should "Cofnij" do during tile placement, and "Zakończ turę" before the first action? | Disable both with a tooltip. Real cancelling needs new server work | Owner, Designer |
 | Q5 | How are effects shown on compact cards? | Reuse `CardRenderData.vue` scaled down, and test it on the densest cards first | Designer |
 | Q6 | Is a server field for the blocked reason acceptable? | Yes. Client-side checks would miss effects that modify requirements. Until then show "Nie można zagrać" | Maintainer |
@@ -273,7 +277,7 @@ One PR each. All sit behind the switch from Q7, so the old view keeps working. `
 | 3 | Map, greening, background | SVG board, tiles, bonuses, off-board spaces, "Pokaż premie", `--terra`, dust, reduced motion | 1 | L | Every supported board shows the same tiles as the old view. The greening criteria in section 5 pass, including `--terra=0` |
 | 4 | Actions and turn | Action adapter, Akcje tabs, "Zakończ turę", "Cofnij", actions left, tile placement on the new map | 1, 3, Q4 (Q1 decided: no server change) | L | Adapter specs cover every top-level option from `getActions()`, and an unknown option reaches the fallback. A city can be placed by keyboard only |
 | 5 | Hand and card detail | Compact card, scroll cues, sorting, folding, Karty panel, detail and payment | 1, 4, Q5, Q6 | L | The hand criteria pass with 0, 3, 8 and 20 cards. A card is paid for with mixed steel and M€, with the same payload as the old form |
-| 6 | Information panels | Gracze, Cele, Kolonie, Polityka, Teraz, red dots | 1, 4, Q3 | L | Each panel matches the old view for the same game. Trade, delegate and milestone each submit successfully. Hidden points are not shown as 0 |
+| 6 | Information panels | Gracze, Cele (Tytuły and Nagrody sections), Kolonie, Polityka, Teraz, red dots | 1, 4, Q3 (decided; mockup needs the split) | L | Each panel matches the old view for the same game. Trade, delegate and milestone each submit successfully. Hidden points are not shown as 0 |
 | 7 | Buying cards and hardening | "Kup karty" window, hotkeys, focus order, Polish and English text, performance measurement | 2 to 6, Q11 | M | Esc submits nothing. `docs/design/a2-desktop/INFO-CHECKLIST.md` is ticked line by line. Performance is measured and recorded |
 
 If an L slice grows past a comfortable review, split it here: 3 into board / greening and dust; 4 into adapter and Akcje / tile placement; 5 into hand / detail and payment; 6 into Gracze and Cele / Kolonie and Polityka / Teraz.
