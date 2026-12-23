@@ -219,7 +219,7 @@ describe('ActionsPanel', () => {
 
       await button(wrapper, name).trigger('click');
 
-      expect(wrapper.find('[data-test=payment]').exists()).eq(run.expected);
+      expect(wrapper.find('[data-test=form]').exists()).eq(run.expected);
       expect(responses(wrapper)).has.length(run.expected ? 0 : 1);
     });
   }
@@ -235,7 +235,7 @@ describe('ActionsPanel', () => {
 
     await button(wrapper, name).trigger('click');
     expect(button(wrapper, name).attributes('aria-expanded')).eq('true');
-    await wrapper.find('[data-test=payment] [data-test=save]').trigger('click');
+    await wrapper.find('[data-test=form] [data-test=save]').trigger('click');
 
     expect(responses(wrapper)).deep.eq([
       {type: 'or', index: 1, response: {type: 'projectCard', card: name, payment: Payment.of({steel: 3, megacredits: 1})}},
@@ -249,7 +249,7 @@ describe('ActionsPanel', () => {
     await button(wrapper, name).trigger('click');
     await button(wrapper, name).trigger('click');
 
-    expect(wrapper.find('[data-test=payment]').exists()).to.be.false;
+    expect(wrapper.find('[data-test=form]').exists()).to.be.false;
     expect(responses(wrapper)).is.empty;
   });
 
@@ -374,7 +374,7 @@ describe('ActionsPanel', () => {
     });
   }
 
-  async function openSection(playerView: PlayerViewModel, section: 'cards' | 'sell') {
+  async function openSection(playerView: PlayerViewModel, section: 'cards' | 'sell' | 'other') {
     const {wrapper} = createWrapper(playerView);
     await wrapper.find(`[data-test=section-${section}]`).trigger('click');
     return wrapper;
@@ -521,6 +521,96 @@ describe('ActionsPanel', () => {
     });
   }
 
+  const UNKNOWN_CHOICE: PlayerInputModel = {
+    type: 'or',
+    title: 'An action from the future',
+    buttonLabel: 'Confirm',
+    options: [
+      {type: 'option', title: 'First', buttonLabel: 'First'},
+      {type: 'option', title: 'Second', buttonLabel: 'Second'},
+    ],
+  };
+
+  it('lists the actions of a real game that have no control elsewhere', async () => {
+    const wrapper = await openSection(view(), 'other');
+
+    expect(titles(wrapper)).deep.eq([
+      'Play project card',
+      'Trade with a colony tile',
+      'Send a delegate in an area (5 M€)',
+      'Fund an award (8 M€)',
+      'All actions (list)',
+    ]);
+  });
+
+  it('takes an unknown action that needs no choice', async () => {
+    const unknown: PlayerInputModel = {type: 'option', title: 'An action from the future', buttonLabel: 'Do it', warnings: ['noEffect']};
+    const wrapper = await openSection(view({options: [PASS, unknown]}), 'other');
+    expect(row(wrapper, 'other-1').find('h3').text()).eq('An action from the future');
+    expect(row(wrapper, 'other-1').find('[data-test=warnings]').text()).eq('This action will have no effect.');
+    expect(button(wrapper, 'other-1').text()).eq('Do it');
+
+    await button(wrapper, 'other-1').trigger('click');
+
+    expect(responses(wrapper)).deep.eq([{type: 'or', index: 1, response: {type: 'option'}}]);
+  });
+
+  it('answers an unknown action with its original form', async () => {
+    const wrapper = await openSection(view({options: [PASS, UNKNOWN_CHOICE]}), 'other');
+    expect(wrapper.find('[data-test=form]').exists()).to.be.false;
+
+    await button(wrapper, 'other-1').trigger('click');
+    expect(button(wrapper, 'other-1').text()).eq('Close');
+    await row(wrapper, 'other-1').findAll('input[type=radio]')[1].setValue(true);
+    expect(responses(wrapper)).is.empty;
+    await row(wrapper, 'other-1').findComponent(AppButton).trigger('click');
+
+    expect(responses(wrapper)).deep.eq([
+      {type: 'or', index: 1, response: {type: 'or', index: 1, response: {type: 'option'}}},
+    ]);
+  });
+
+  it('offers the spaces of an unknown action only while it is open', async () => {
+    const unknown = {type: 'space', title: 'A space from the future', buttonLabel: 'Save', spaces: ['16']} as PlayerInputModel;
+    const {wrapper, mapSelection} = createWrapper(view({options: [PASS, unknown]}));
+    await wrapper.find('[data-test=section-other]').trigger('click');
+    expect(mapSelection.spaces).to.be.undefined;
+
+    await button(wrapper, 'other-1').trigger('click');
+    mapSelection.select('16');
+    expect(responses(wrapper)).deep.eq([{type: 'or', index: 1, response: {type: 'space', spaceId: '16'}}]);
+
+    await button(wrapper, 'other-1').trigger('click');
+    expect(mapSelection.spaces).to.be.undefined;
+  });
+
+  it('answers any action from the full list', async () => {
+    const wrapper = await openSection(view({options: [UNKNOWN_CHOICE, CONVERT_HEAT, PASS]}), 'other');
+
+    await button(wrapper, 'other-0').trigger('click');
+    await button(wrapper, 'list').trigger('click');
+    expect(wrapper.findAll('[data-test=form]')).has.length(1);
+    const list = row(wrapper, 'list').find('[data-test=form]');
+    const option = list.findAll('label').find((label) => label.text() === 'Pass for this generation');
+    await option?.find('input').setValue(true);
+    await row(wrapper, 'list').findComponent(AppButton).trigger('click');
+
+    expect(responses(wrapper)).deep.eq([{type: 'or', index: 2, response: {type: 'option'}}]);
+  });
+
+  it('has a full list even when every action has a control elsewhere', async () => {
+    const wrapper = await openSection(view({options: [CONVERT_HEAT, PASS]}), 'other');
+
+    expect(titles(wrapper)).deep.eq(['All actions (list)']);
+  });
+
+  it('has no other actions during a rival\'s turn', async () => {
+    const wrapper = await openSection(structuredClone(rivalsTurn) as unknown as PlayerViewModel, 'other');
+
+    expect(titles(wrapper)).is.empty;
+    expect(wrapper.find('[data-test=empty]').text()).eq('Other actions appear here on your turn.');
+  });
+
   it('cancels a greenery when another section opens', async () => {
     const {wrapper, mapSelection} = createWrapper(view({options: [CONVERT_PLANTS]}));
     await button(wrapper, 'plants').trigger('click');
@@ -538,7 +628,14 @@ describe('ActionsPanel', () => {
     const log = vi.spyOn(console, 'log');
 
     const {wrapper} = createWrapper(view({
-      options: [CONVERT_HEAT, projects({}), PASS, cardAction([{name: CardName.SEARCH_FOR_LIFE}]), sellPatents([{name: CardName.ALGAE, calculatedCost: 10}])],
+      options: [
+        CONVERT_HEAT,
+        projects({}),
+        PASS,
+        cardAction([{name: CardName.SEARCH_FOR_LIFE}]),
+        sellPatents([{name: CardName.ALGAE, calculatedCost: 10}]),
+        {type: 'party', title: 'Send a delegate in an area (3 M€)', buttonLabel: 'Send delegate', parties: [PartyName.REDS]},
+      ],
       player: {tableau: [{name: CardName.ELECTRO_CATAPULT}], actionsThisGeneration: [CardName.ELECTRO_CATAPULT]},
     }));
 
@@ -550,6 +647,8 @@ describe('ActionsPanel', () => {
     await wrapper.find('[data-test=section-sell]').trigger('click');
     await button(wrapper, CardName.ALGAE).trigger('click');
     expect(wrapper.find('[data-test=sell]').text()).eq('Sprzedaj 1 za 1 M€');
+    await wrapper.find('[data-test=section-other]').trigger('click');
+    expect(titles(wrapper)).deep.eq(['Wyślij delegata z rezerwy (za 3 M€)', 'Wszystkie akcje (lista)']);
     expect(log.mock.calls.filter(([message]) => String(message).includes('please translate'))).is.empty;
   });
 });

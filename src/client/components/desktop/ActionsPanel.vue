@@ -12,10 +12,10 @@
     <p class="desktop-actions-lead">{{ $t(SECTIONS[section].lead) }}</p>
     <div v-for="row in rows" :key="row.key" class="desktop-action" :data-test="row.key">
       <div class="desktop-action-row">
-        <svg v-if="row.icon === undefined" class="desktop-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <svg v-if="row.key === 'pass'" class="desktop-action-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 4l11 8-11 8zM17 4h3v16h-3z" fill="currentColor" />
         </svg>
-        <img v-else class="desktop-action-icon" :src="row.icon" alt="">
+        <img v-else-if="row.icon !== undefined" class="desktop-action-icon" :src="row.icon" alt="">
         <div class="desktop-action-text">
           <h3>{{ row.title }}</h3>
           <div v-for="effect in row.effects" :key="effect" data-test="effect">{{ effect }}</div>
@@ -38,13 +38,13 @@
         :onsave="(response) => answer(convertPlants, response)"
         :showsave="false"
         :showtitle="false" />
-      <SelectProjectCardToPlay v-if="row.form !== undefined && pending === row.key"
+      <PlayerInputFactory v-if="row.form !== undefined && pending === row.key"
         :playerView="playerView"
-        :playerinput="row.form"
-        :onsave="(response) => answer(standardProject, response)"
+        :playerinput="row.form.input"
+        :onsave="row.form.respond"
         :showsave="true"
         :showtitle="false"
-        data-test="payment" />
+        data-test="form" />
     </div>
     <!-- The server sends the projects and their prices only with the action menu. -->
     <p v-if="section === 'projects' && blocked !== undefined" class="desktop-actions-lead" data-test="note">{{ $t('Standard projects appear here on your turn.') }}</p>
@@ -63,11 +63,11 @@
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue';
 import {getCard} from '@/client/cards/ClientCardManifest';
-import SelectProjectCardToPlay from '@/client/components/SelectProjectCardToPlay.vue';
+import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
 import SelectSpace from '@/client/components/SelectSpace.vue';
 import WarningsComponent from '@/client/components/WarningsComponent.vue';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
-import {ActionEntry, ActionMenu} from '@/client/components/desktop/ActionMenu';
+import {ActionEntry, ActionKind, ActionMenu} from '@/client/components/desktop/ActionMenu';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
 import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
 import {CardOrderStorage} from '@/client/utils/CardOrderStorage';
@@ -81,18 +81,28 @@ import {InputResponse} from '@/common/inputs/InputResponse';
 import {Payment} from '@/common/inputs/Payment';
 import {Message} from '@/common/logs/Message';
 import {CardModel} from '@/common/models/CardModel';
-import {SelectProjectCardToPlayModel} from '@/common/models/PlayerInputModel';
+import {PlayerInputModel, SelectProjectCardToPlayModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {PartyName} from '@/common/turmoil/PartyName';
 
-type Section = 'projects' | 'cards' | 'sell';
+type Section = 'projects' | 'cards' | 'sell' | 'other';
 
-/** `plants`, `heat` and `pass`, or the name of a standard project or a card. */
-type RowKey = 'plants' | 'heat' | 'pass' | CardName;
+/**
+ * The name of a standard project or a card, or what else the row is for.
+ *
+ * `other-` comes before the index of an action in the menu. `list` is the whole menu.
+ */
+type RowKey = 'plants' | 'heat' | 'pass' | 'list' | `other-${number}` | CardName;
+
+/** An original input component, shown below a row. */
+type Form = {
+  input: PlayerInputModel,
+  respond: (response: InputResponse) => void,
+};
 
 type Row = {
   key: RowKey,
-  /** `undefined` for the pass symbol, which has no image. */
+  /** `undefined` for a row without an image. */
   icon: string | undefined,
   /** Translated. */
   title: string,
@@ -105,8 +115,8 @@ type Row = {
   /** True when the row is chosen. `undefined` when the button does not choose a row. */
   selected?: boolean,
   warnings: ReadonlyArray<Warning>,
-  /** The payment to ask for before the action is sent. `undefined` when there is nothing to choose. */
-  form?: SelectProjectCardToPlayModel,
+  /** What to ask for before the action is sent. `undefined` when there is nothing to choose. */
+  form?: Form,
   choose: () => void,
 };
 
@@ -126,7 +136,28 @@ const SECTIONS: Readonly<Record<Section, {name: string, lead: string, empty?: st
     lead: 'Each card gives 1 M€. The whole sale is one action.',
     empty: 'You have no cards to sell.',
   },
+  other: {
+    name: 'Other actions',
+    lead: 'Actions that are not in the other sections.',
+    empty: 'Other actions appear here on your turn.',
+  },
 };
+
+/**
+ * Actions with a control in another section or in the turn box. Every other kind is listed under "Other actions".
+ *
+ * Add a kind here only once it has a control elsewhere, because the original menu is hidden.
+ */
+const DEDICATED_KINDS: ReadonlySet<ActionKind> = new Set<ActionKind>([
+  'convertHeat',
+  'convertPlants',
+  'standardProject',
+  'pass',
+  'cardAction',
+  'sellPatents',
+  'endTurn',
+  'undo',
+]);
 
 const MOON_HABITAT = {icon: 'assets/moon/habitattile.png', effect: 'Place a habitat on the Moon, M€ production +1, TR +1'};
 const MOON_MINE = {icon: 'assets/moon/minetile.png', effect: 'Place a mine on the Moon, steel production +1, TR +1'};
@@ -181,7 +212,7 @@ const emit = defineEmits<{
 
 const section = ref<Section>('projects');
 
-/** The row that waits for a second step: a space, a payment or a confirmation. */
+/** The row that waits for a second step: a space, a form or a confirmation. */
 const pending = ref<RowKey>();
 
 /** In the order the player chose them, as in the original form. */
@@ -219,7 +250,7 @@ function numberIn(title: string | Message | undefined): number | undefined {
 }
 
 const rows = computed((): ReadonlyArray<Row> => {
-  const sections = {projects: projectRows, cards: cardRows, sell: sellRows};
+  const sections = {projects: projectRows, cards: cardRows, sell: sellRows, other: otherRows};
   return sections[section.value].value;
 });
 
@@ -271,7 +302,10 @@ function projectRow(card: CardModel): Row {
   const cost = card.calculatedCost ?? 0;
   const input = standardProject.value?.input;
   const project = PROJECTS[card.name];
-  const form = input !== undefined && !card.isDisabled && needsForm(card, input) ? {...input, cards: [card]} : undefined;
+  const form = input !== undefined && !card.isDisabled && needsForm(card, input) ? {
+    input: {...input, cards: [card]},
+    respond: (response: InputResponse) => answer(standardProject.value, response),
+  } : undefined;
   return {
     key: card.name,
     icon: project?.icon ?? 'assets/resources/megacredit.png',
@@ -364,6 +398,56 @@ const sellRows = computed((): ReadonlyArray<Row> => {
     };
   });
 });
+
+/** The actions without a control elsewhere, and the original menu in case one is still missing. */
+const otherRows = computed((): ReadonlyArray<Row> => {
+  const {waitingFor} = props.playerView;
+  if (menu.value === undefined || waitingFor === undefined) {
+    return [];
+  }
+  return [
+    ...menu.value.entries.filter((entry) => !DEDICATED_KINDS.has(entry.kind)).map(otherRow),
+    {
+      ...formRow('list', $t('All actions (list)'), {input: waitingFor, respond: (response) => emit('respond', response)}),
+      effects: [$t('The original menu, in case something is missing here.')],
+    },
+  ];
+});
+
+function otherRow(entry: ActionEntry): Row {
+  const {input, index} = entry;
+  const key: RowKey = `other-${index}`;
+  const title = $t(input.title);
+  if (input.type !== 'option') {
+    return formRow(key, title, {input, respond: (response) => answer(entry, response)});
+  }
+  return {
+    key,
+    icon: undefined,
+    title,
+    effects: [],
+    label: $t(input.buttonLabel),
+    blocked: undefined,
+    warnings: entry.warnings,
+    choose: () => answer(entry, {type: 'option'}),
+  };
+}
+
+/** Creates a row that only opens and closes `form`. `title` is translated. */
+function formRow(key: RowKey, title: string, form: Form): Row {
+  return {
+    key,
+    icon: undefined,
+    title,
+    effects: [],
+    label: $t(pending.value === key ? 'Close' : 'Select'),
+    blocked: undefined,
+    // The form shows its own.
+    warnings: [],
+    form,
+    choose: () => toggle(key),
+  };
+}
 
 /** The translated name of a card. Some names have a suffix that sets them apart from another card. */
 function titleOf(card: CardModel): string {
@@ -464,6 +548,7 @@ watch(() => props.playerView.requestId, () => {
 }
 
 .desktop-actions-sections {
+  flex-wrap: wrap;
   top: 0;
 }
 

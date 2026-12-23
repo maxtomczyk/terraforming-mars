@@ -405,24 +405,37 @@ describe('DesktopHome', () => {
     expect(selectedTab(wrapper)).eq('cards');
   });
 
-  it('hides the original action menu only while the actions are open', async () => {
+  it('replaces the original action menu, and only that', async () => {
     const {wrapper} = createGame(ownTurn);
     const hideInput = () => wrapper.findComponent(WaitingFor).props('hideInput');
-
-    await wrapper.find('nav [data-test=actions]').trigger('click');
     expect(hideInput()).to.be.true;
 
-    await wrapper.find('nav [data-test=cards]').trigger('click');
-    expect(hideInput()).to.be.false;
+    await wrapper.find('[data-test=open-actions]').trigger('click');
+    expect(selectedTab(wrapper)).eq('actions');
 
-    await wrapper.find('nav [data-test=actions]').trigger('click');
     await wrapper.setProps({playerView: structuredClone(placement) as unknown as PlayerViewModel});
     expect(hideInput()).to.be.false;
     expect(selectedTab(wrapper)).eq('now');
+    expect(wrapper.find('[data-test=open-actions]').exists()).to.be.false;
+  });
+
+  it('answers an unknown action', async () => {
+    const unknown = {type: 'option', title: 'An action from the future', buttonLabel: 'Do it'};
+    const options = [...ownTurn.waitingFor.options, unknown];
+    const index = ownTurn.waitingFor.options.length;
+    const {wrapper, requests} = createGame({...ownTurn, waitingFor: {...ownTurn.waitingFor, options}});
+    await wrapper.find('nav [data-test=actions]').trigger('click');
+    await wrapper.find('[data-test=section-other]').trigger('click');
+
+    await wrapper.find(`[data-test=other-${index}] [data-test=button]`).trigger('click');
+    await flushPromises();
+
+    expect(requests.map(({body}) => body)).deep.eq([
+      {requestId: ownTurn.requestId, type: 'or', index, response: {type: 'option'}},
+    ]);
   });
 
   it('places a greenery from the actions, or cancels it', async () => {
-    // The first option, so the original menu offers its spaces too.
     const convertPlants = {type: 'space', title: 'Convert ${0} plants into greenery', buttonLabel: 'Save', spaces: ['16', '17']};
     const waitingFor = {...ownTurn.waitingFor, options: [convertPlants, ...ownTurn.waitingFor.options]};
     const {wrapper, requests} = createGame({...ownTurn, waitingFor});

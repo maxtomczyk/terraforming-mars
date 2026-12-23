@@ -61,7 +61,11 @@
             :playerView="playerView"
             :waitingfor="playerView.waitingFor"
             :requestId="playerView.requestId"
-            :hideInput="inputTab === 'actions'" />
+            :hideInput="isMenuOpen" />
+          <div v-if="isMenuOpen">
+            <p>{{ $t(playerView.waitingFor?.title) }}</p>
+            <button type="button" class="desktop-decision-button" data-test="open-actions" @click="openTab('actions')">{{ $t('Actions') }}</button>
+          </div>
           <div v-if="playerView.draftedCards.length > 0" data-test="drafted">
             <DynamicTitle title="Drafted cards" :color="thisPlayer.color" />
             <div v-for="card in playerView.draftedCards" :key="card.name" class="cardbox">
@@ -244,6 +248,7 @@ const tabs = computed(() => {
   });
 });
 
+/** True while the player may take an action. `ActionsPanel` and `TurnBox` then replace the original prompt. */
 const isMenuOpen = computed(() => ActionMenu.from(props.playerView.waitingFor) !== undefined);
 
 /**
@@ -256,13 +261,8 @@ const decisionNeeded = computed(() => {
   return waitingFor !== undefined && !waitingFor.optional && !isMenuOpen.value;
 });
 
-/**
- * The tab where the player answers the server, and so the one that may offer spaces on the map.
- *
- * `ActionsPanel` takes over from the original action menu only while it is open, because it does not have a control
- * for every action yet. Two sets of controls at once would compete for the map.
- */
-const inputTab = computed((): PanelTab => isMenuOpen.value && tab.value === 'actions' ? 'actions' : 'now');
+/** The tab where the player answers the server, and so the one that may offer spaces on the map. */
+const inputTab = computed((): PanelTab => isMenuOpen.value ? 'actions' : 'now');
 
 function openTab(newTab: PanelTab) {
   tab.value = newTab;
