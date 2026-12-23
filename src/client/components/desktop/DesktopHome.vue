@@ -24,15 +24,25 @@
         <ResourceColumn :player="thisPlayer" />
       </div>
       <div class="desktop-map">
-        <!-- Never unmounted: `SelectSpace` looks up the spaces of these boards when its prompt appears. -->
+        <!-- Never unmounted: `SelectSpace` looks up the spaces of the Moon board when its prompt appears. -->
         <div class="desktop-map-boards" data-test="map" @click.capture="maybeShowPrompt">
           <GameBoardView
             ref="gameBoard"
             :game="game"
-            :tileView="tileView"
+            tileView="show"
             :players="playerView.players"
-            :boardsOnly="true"
-            @toggleTileView="tileView = nextTileView(tileView)" />
+            :boardsOnly="true">
+            <template #mars>
+              <!-- The id is where links to the map scroll to. -->
+              <MarsMap
+                id="shortkey-board"
+                ref="marsMap"
+                :game="game"
+                :selectableSpaces="mapSelection.spaces"
+                :selectedSpace="mapSelection.selected"
+                @select="selectSpace" />
+            </template>
+          </GameBoardView>
         </div>
         <div class="desktop-decision" role="status">
           <button v-if="decisionNeeded && visibleTab !== 'now'"
@@ -86,7 +96,7 @@
           <Awards :awards="game.awards" />
         </template>
         <template v-else-if="tab === 'players'">
-          <LogPanel :viewModel="playerView" :step="game.step" @spaceClicked="gameBoard?.highlightSpace($event)" />
+          <LogPanel :viewModel="playerView" :step="game.step" @spaceClicked="highlightSpace" />
           <div class="desktop-wide">
             <PlayersOverview :playerView="playerView" />
           </div>
@@ -120,7 +130,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
+import {computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch} from 'vue';
 import {getCard} from '@/client/cards/ClientCardManifest';
 import Awards from '@/client/components/Awards.vue';
 import CardSortButtons from '@/client/components/CardSortButtons.vue';
@@ -129,13 +139,14 @@ import Milestones from '@/client/components/Milestones.vue';
 import SortableCards from '@/client/components/SortableCards.vue';
 import StackedCards from '@/client/components/StackedCards.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
-import {nextTileView, TileView} from '@/client/components/board/TileView';
 import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
+import {MapSelection} from '@/client/components/desktop/MapSelection';
+import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import NavRail from '@/client/components/desktop/NavRail.vue';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
@@ -155,6 +166,7 @@ import {SortOrder} from '@/client/utils/SortOrder';
 import {CardType} from '@/common/cards/CardType';
 import {CardModel} from '@/common/models/CardModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
+import {SpaceId} from '@/common/Types';
 import {range} from '@/common/utils/utils';
 
 /** Class on `html` that turns on the page-wide rules in `desktop.less`. */
@@ -166,10 +178,13 @@ const props = defineProps<{
 
 const tab = ref<PanelTab>('now');
 const panelOpen = ref(true);
-const tileView = ref<TileView>('show');
 /** Current sort order of the hand. `undefined` before the player picks one and after they reorder by hand. */
 const handSortOrder = ref<SortOrder | undefined>(undefined);
 const gameBoard = ref<InstanceType<typeof GameBoardView>>();
+const marsMap = ref<InstanceType<typeof MarsMap>>();
+
+const mapSelection = new MapSelection();
+provide(MapSelection.KEY, mapSelection);
 
 const game = computed(() => props.playerView.game);
 const thisPlayer = computed(() => props.playerView.thisPlayer);
@@ -230,17 +245,31 @@ function openTab(newTab: PanelTab) {
 }
 
 /**
- * Shows the prompt when the player clicks a space it offers.
+ * Shows the prompt and answers it with a space on the map.
  *
  * `SelectSpace` asks for confirmation in a modal dialog inside the prompt. If the prompt were out of sight, the
  * dialog would block the page without being visible.
  */
+async function selectSpace(spaceId: SpaceId) {
+  openTab('now');
+  // A dialog that is not on screen yet can't take the keyboard focus.
+  await nextTick();
+  mapSelection.select(spaceId);
+}
+
+/** Shows the prompt when the player clicks a space it offers on one of the old boards. See `selectSpace`. */
 function maybeShowPrompt(event: MouseEvent) {
   const space = (event.target as Element).closest<HTMLElement>('.board-space-selectable');
   // `SelectSpace` sets `onclick` on the spaces it offers, and only on those.
   if (space?.onclick) {
     openTab('now');
   }
+}
+
+function highlightSpace(spaceId: SpaceId) {
+  // Scrolls to the right board, and knows the spaces of the Moon.
+  gameBoard.value?.highlightSpace(spaceId);
+  marsMap.value?.highlightSpace(spaceId);
 }
 
 function toggleHand() {

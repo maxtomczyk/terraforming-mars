@@ -96,6 +96,10 @@ describe('OffBoardStrip', () => {
     await targets[1].trigger('click');
 
     expect(wrapper.emitted('select')).deep.eq([[SpaceName.VENERA_BASE]]);
+
+    await wrapper.setProps({selectedSpace: SpaceName.VENERA_BASE});
+
+    expect(targets.map((target) => target.attributes('aria-pressed'))).deep.eq(['false', 'true']);
   });
 
   it('is translated', () => {

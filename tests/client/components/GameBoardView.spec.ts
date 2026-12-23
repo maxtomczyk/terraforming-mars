@@ -44,4 +44,15 @@ describe('GameBoardView', () => {
       }
     });
   }
+
+  it('can have another map of Mars', () => {
+    const wrapper = shallowMount(GameBoardView, {
+      ...globalConfig,
+      props: {game: fakeGameModel(), tileView: 'show', players: []},
+      slots: {mars: '<i class="other-map"></i>'},
+    });
+
+    expect(wrapper.find('.other-map').exists()).to.be.true;
+    expect(wrapper.findComponent(Board).exists()).to.be.false;
+  });
 });

@@ -4,16 +4,11 @@
       <li v-for="space in corner" :key="space.id" class="off-board-space">
         <MapSpace :space="space" :aresExtension="aresExtension" />
         <span class="off-board-name" data-test="name">{{ $t(nameOf(space)) }}</span>
-        <button v-if="selectableSpaces?.has(space.id)"
-          type="button"
+        <SpaceTarget v-if="selectableSpaces?.has(space.id)"
           class="off-board-target"
-          :aria-label="$t(nameOf(space))"
-          data-test="target"
-          @click="emit('select', space.id)">
-          <svg class="off-board-target-hex" viewBox="-32 -37 64 74" aria-hidden="true">
-            <path d="M0-37l32 18.5v37L0 37l-32-18.5v-37z" />
-          </svg>
-        </button>
+          :label="$t(nameOf(space))"
+          :selected="space.id === selectedSpace"
+          @click="emit('select', space.id)" />
       </li>
     </ul>
   </section>
@@ -22,6 +17,7 @@
 <script setup lang="ts">
 import {computed} from 'vue';
 import MapSpace from '@/client/components/desktop/MapSpace.vue';
+import SpaceTarget from '@/client/components/desktop/SpaceTarget.vue';
 import {expansionSpaceColonies} from '@/common/boards/expansionSpaceColonies';
 import {SpaceName} from '@/common/boards/SpaceName';
 import {CardName} from '@/common/cards/CardName';
@@ -42,6 +38,8 @@ const props = defineProps<{
   aresExtension: boolean;
   /** Spaces the player may choose now. May include spaces that are not in the strip. */
   selectableSpaces?: ReadonlySet<SpaceId>;
+  /** The space marked as chosen. */
+  selectedSpace?: SpaceId;
 }>();
 
 const emit = defineEmits<{
@@ -98,38 +96,8 @@ function nameOf(space: SpaceModel): string {
 .off-board-target {
   position: absolute;
   z-index: 2;
-  inset: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.off-board-target:focus-visible {
-  outline: 3px solid #fff;
-}
-
-.off-board-target-hex {
-  display: block;
-  width: 64px;
-  height: 74px;
-  margin: 0 auto auto;
-  overflow: visible;
-  fill: var(--acc);
-  stroke: #fff;
-  stroke-width: 2;
-  animation: off-board-pulse 1.2s ease-in-out infinite alternate;
-}
-
-@keyframes off-board-pulse {
-  to {
-    opacity: .5;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .off-board-target-hex {
-    animation: none;
-  }
+  top: 0;
+  left: 50%;
+  margin-left: -32px;
 }
 </style>

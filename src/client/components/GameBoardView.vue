@@ -1,20 +1,23 @@
 <!-- Common widgets between player and spectator views -->
 <template>
   <a name="board" class="player-home-anchor hotkey-target"></a>
-  <Board
-    :spaces="game.spaces"
-    :expansions="game.gameOptions.expansions"
-    :venusScaleLevel="game.venusScaleLevel"
-    :boardName="game.gameOptions.boardName"
-    :oceans_count="game.oceans"
-    :oxygen_level="game.oxygenLevel"
-    :temperature="game.temperature"
-    :altVenusBoard="game.gameOptions.altVenusBoard"
-    :aresData="game.aresData"
-    :tileView="tileView"
-    @toggleTileView="$emit('toggleTileView')"
-    id="shortkey-board"
-  />
+  <!-- For a screen with its own map of Mars. -->
+  <slot name="mars">
+    <Board
+      :spaces="game.spaces"
+      :expansions="game.gameOptions.expansions"
+      :venusScaleLevel="game.venusScaleLevel"
+      :boardName="game.gameOptions.boardName"
+      :oceans_count="game.oceans"
+      :oxygen_level="game.oxygenLevel"
+      :temperature="game.temperature"
+      :altVenusBoard="game.gameOptions.altVenusBoard"
+      :aresData="game.aresData"
+      :tileView="tileView"
+      @toggleTileView="$emit('toggleTileView')"
+      id="shortkey-board"
+    />
+  </slot>
 
   <template v-if="game.turmoil && !boardsOnly">
     <a class="hotkey-target"></a>

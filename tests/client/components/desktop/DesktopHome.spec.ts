@@ -2,7 +2,7 @@ import {flushPromises, mount, VueWrapper} from '@vue/test-utils';
 import {expect} from 'chai';
 import {afterEach, vi} from 'vitest';
 import Awards from '@/client/components/Awards.vue';
-import GameBoardView from '@/client/components/GameBoardView.vue';
+import Board from '@/client/components/Board.vue';
 import Milestones from '@/client/components/Milestones.vue';
 import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
 import SelectSpace from '@/client/components/SelectSpace.vue';
@@ -13,6 +13,7 @@ import Colony from '@/client/components/colonies/Colony.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
+import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
@@ -21,10 +22,15 @@ import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
 import Turmoil from '@/client/components/turmoil/Turmoil.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
+import {SpaceType} from '@/common/boards/SpaceType';
 import {CardName} from '@/common/cards/CardName';
 import {GameModel} from '@/common/models/GameModel';
+import {MoonModel} from '@/common/models/MoonModel';
 import {PlayerInputModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
+import {SpaceModel} from '@/common/models/SpaceModel';
+import {SpaceId} from '@/common/Types';
+import {range} from '@/common/utils/utils';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
 import {fakeGameModel, fakeGameOptionsModel, fakePlayerViewModel, fakePublicPlayerModel} from '../testHelpers';
@@ -42,6 +48,11 @@ describe('DesktopHome', () => {
 
   beforeEach(() => {
     PreferencesManager.resetForTest();
+    // jsdom has no layout, so it has no `ResizeObserver` either.
+    vi.stubGlobal('ResizeObserver', class {
+      public observe() {}
+      public disconnect() {}
+    });
   });
   afterEach(() => {
     global.localStorage.clear();
@@ -98,6 +109,23 @@ describe('DesktopHome', () => {
 
   function isPanelVisible(wrapper: Wrapper): boolean {
     return wrapper.find<HTMLElement>('aside').element.style.display !== 'none';
+  }
+
+  /** Presses the focused button. In a browser, Enter and Space do that. */
+  async function activateFocused() {
+    const focused = document.activeElement;
+    expect(focused).is.instanceOf(HTMLButtonElement);
+    (focused as HTMLButtonElement).click();
+    await flushPromises();
+  }
+
+  function moonModel(): MoonModel {
+    const spaces = range(37).map((index): SpaceModel => ({
+      id: `m${String(index + 1).padStart(2, '0')}` as SpaceId,
+      spaceType: [0, 36].includes(index) ? SpaceType.COLONY : SpaceType.LAND,
+      bonus: [],
+    }));
+    return {spaces, habitatRate: 0, miningRate: 0, logisticRate: 0};
   }
 
   it('shows the game name in the document title', () => {
@@ -291,7 +319,8 @@ describe('DesktopHome', () => {
       const {wrapper} = createGame(run.fixture);
       const {game, thisPlayer, cardsInHand} = run.fixture;
 
-      expect(wrapper.find('.desktop-map').findComponent(GameBoardView).exists()).to.be.true;
+      expect(wrapper.find('.desktop-map').findComponent(MarsMap).props('game')).deep.eq(game);
+      expect(wrapper.findComponent(Board).exists()).to.be.false;
       expect(wrapper.find('.desktop-resources').findComponent(ResourceColumn).props('player')).deep.eq(thisPlayer);
       expect(wrapper.find('.desktop-hand').findAllComponents(Card)).to.have.length(cardsInHand.length);
 
@@ -324,17 +353,31 @@ describe('DesktopHome', () => {
   ]) {
     it('places a tile when ' + run.name, async () => {
       const {wrapper, requests} = createGame(placement);
+      await wrapper.vm.$nextTick();
       if (run.hide !== undefined) {
         await wrapper.find(run.hide).trigger('click');
       }
 
-      await wrapper.find('#main_board [data_space_id="16"]').trigger('click');
       // The confirmation dialog is inside the prompt, so it shows only if the prompt does.
-      expect(isPanelVisible(wrapper)).to.be.true;
-      expect(selectedTab(wrapper)).eq('now');
+      const isPromptVisible: Array<boolean> = [];
+      const dialog = wrapper.findComponent(SelectSpace).find<HTMLDialogElement>('dialog');
+      // jsdom does not implement this. Browsers focus the first control.
+      dialog.element.showModal = () => {
+        isPromptVisible.push(isPanelVisible(wrapper) && selectedTab(wrapper) === 'now');
+        dialog.element.open = true;
+        dialog.find('button').element.focus();
+      };
 
-      await wrapper.findComponent(SelectSpace).find('dialog .btn-primary').trigger('click');
-      await flushPromises();
+      // The keyboard is enough: every control is a button that has the focus when it is needed.
+      const target = wrapper.find<HTMLElement>('[aria-label="Select space C3"]');
+      target.element.focus();
+      await activateFocused();
+      expect(isPromptVisible).deep.eq([true]);
+      expect(target.attributes('aria-pressed')).eq('true');
+      expect(requests).is.empty;
+
+      expect(document.activeElement?.textContent).eq('Yes');
+      await activateFocused();
       expect(requests).deep.eq([{
         url: 'player/input?id=' + placement.id,
         body: {requestId: placement.requestId, type: 'space', spaceId: '16'},
@@ -342,24 +385,33 @@ describe('DesktopHome', () => {
     });
   }
 
-  it('leaves the panel alone when the clicked space is not offered', async () => {
-    const {wrapper, requests} = createGame(placement);
-    await wrapper.find('nav [data-test=cards]').trigger('click');
+  it('offers only the legal spaces, and only during the choice', async () => {
+    const {wrapper} = createGame(placement);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('.desktop-map').findAll('[data-test=target]')).has.length(placement.waitingFor.spaces.length);
 
-    await wrapper.find('#main_board [data_space_id="03"]').trigger('click');
+    await wrapper.setProps({playerView: structuredClone(rivalsTurn) as unknown as PlayerViewModel});
 
-    expect(selectedTab(wrapper)).eq('cards');
-    expect(requests).is.empty;
+    expect(wrapper.find('.desktop-map').find('[data-test=target]').exists()).to.be.false;
   });
 
-  it('cycles the tile view', async () => {
-    const wrapper = createWrapper();
-    const board = wrapper.findComponent(GameBoardView);
-    expect(board.props('tileView')).eq('show');
+  it('shows the prompt when a space of the Moon is chosen', async () => {
+    const {wrapper, requests} = createGame({
+      ...placement,
+      game: {...placement.game, moon: moonModel()},
+      waitingFor: {...placement.waitingFor, spaces: ['m05']},
+    });
+    await wrapper.find('nav [data-test=cards]').trigger('click');
 
-    await wrapper.find('[data-test=hide-tiles-button]').trigger('click');
+    await wrapper.find('#moon_board [data_space_id="m06"]').trigger('click');
+    expect(selectedTab(wrapper)).eq('cards');
 
-    expect(board.props('tileView')).eq('hide');
+    await wrapper.find('#moon_board [data_space_id="m05"]').trigger('click');
+    expect(selectedTab(wrapper)).eq('now');
+
+    await wrapper.findComponent(SelectSpace).find('dialog .btn-primary').trigger('click');
+    await flushPromises();
+    expect(requests.map(({body}) => body)).deep.eq([{requestId: placement.requestId, type: 'space', spaceId: 'm05'}]);
   });
 
   it('highlights a space from the log on the map', async () => {
@@ -369,8 +421,9 @@ describe('DesktopHome', () => {
     await wrapper.find('nav [data-test=players]').trigger('click');
 
     wrapper.findComponent(LogPanel).vm.$emit('spaceClicked', '16');
+    await wrapper.vm.$nextTick();
 
-    expect(wrapper.find('[data_log_highlight_id="16"]').classes()).to.contain('highlight');
+    expect(wrapper.find('.desktop-map').findAll('[data-test=highlight]')).has.length(1);
   });
 
   it('shows the own cards from the player overview', async () => {

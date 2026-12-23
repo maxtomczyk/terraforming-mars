@@ -6,6 +6,7 @@
       ref="confirmation"
       @accept="confirmPlacement"
       @dismiss="cancelPlacement"
+      @cancel="onDialogCancel"
       @hide="hideDialog" />
     <div v-if="showtitle" class="wf-select-space">
       {{ $t(playerinput.title) }}
@@ -19,12 +20,13 @@
 </template>
 
 <script lang="ts">
-import {defineComponent} from 'vue';
+import {defineComponent, inject} from 'vue';
 import {SelectSpaceModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {getPreferences, PreferencesManager} from '@/client/utils/PreferencesManager';
 import {SelectSpaceResponse} from '@/common/inputs/InputResponse';
 import ConfirmDialog from '@/client/components/common/ConfirmDialog.vue';
+import {MapSelection} from '@/client/components/desktop/MapSelection';
 import GoToMap from '@/client/components/waitingFor/GoToMap.vue';
 import {SpaceId} from '@/common/Types';
 
@@ -38,6 +40,8 @@ type DataModel = {
   selectedTile: HTMLElement | undefined,
   spaceId: SpaceId | undefined;
   warning: string | undefined;
+  /** Takes the spaces off the desktop map. `undefined` in the old view. */
+  withdraw: (() => void) | undefined;
 };
 
 export default defineComponent({
@@ -64,12 +68,19 @@ export default defineComponent({
       required: true,
     },
   },
+  setup() {
+    return {
+      /** The choice on the desktop map. `undefined` in the old view. */
+      mapSelection: inject(MapSelection.KEY, undefined),
+    };
+  },
   data(): DataModel {
     return {
       spaces: new Set(this.playerinput.spaces),
       selectedTile: undefined,
       spaceId: undefined,
       warning: undefined,
+      withdraw: undefined,
     };
   },
   components: {
@@ -98,6 +109,10 @@ export default defineComponent({
       });
     },
     cancelPlacement() {
+      if (this.mapSelection !== undefined && this.selectedTile === undefined) {
+        this.mapSelection.selected = this.spaceId;
+        return;
+      }
       if (this.selectedTile === undefined) {
         throw new Error('unexpected, no tile selected!');
       }
@@ -105,6 +120,12 @@ export default defineComponent({
       this.animateSpaces(this.getSelectableSpaces());
     },
     confirmPlacement() {
+      if (this.mapSelection?.selected !== undefined) {
+        // The spaces stay on offer, so the player can choose again if the server rejects this one.
+        this.spaceId = this.mapSelection.selected;
+        this.saveData();
+        return;
+      }
       const tiles = this.getSelectableSpaces();
       tiles.forEach((tile) => {
         tile.onclick = null;
@@ -146,11 +167,29 @@ export default defineComponent({
     hideDialog(hide: boolean) {
       PreferencesManager.INSTANCE.set('hide_tile_confirmation', hide);
     },
+    /** Undoes the choice when Esc closes the dialog. The old view has never done that. */
+    onDialogCancel() {
+      if (this.mapSelection !== undefined) {
+        this.cancelPlacement();
+      }
+    },
+    /** Continues with the space that is now `mapSelection.selected`. */
+    onMapSpaceSelected() {
+      this.selectedTile = undefined;
+      this.maybeConfirm();
+    },
     onTileSelected(tile: HTMLElement) {
       this.selectedTile = tile;
+      if (this.mapSelection !== undefined) {
+        this.mapSelection.selected = undefined;
+      }
       this.disableAnimation();
       this.animateSpace(tile, true);
       tile.classList.remove('board-space--available');
+      this.maybeConfirm();
+    },
+    /** Asks for confirmation, unless the player turned that off. */
+    maybeConfirm() {
       const hideTileConfirmation = getPreferences().hide_tile_confirmation;
       if (hideTileConfirmation) {
         this.confirmPlacement();
@@ -167,6 +206,9 @@ export default defineComponent({
     },
   },
   mounted() {
+    this.withdraw = this.mapSelection?.offer(this.playerinput.spaces, () => this.onMapSpaceSelected());
+
+    // Not only for the old view: the desktop screen has the old Moon board next to its own map.
     this.disableAnimation();
     const tiles = this.getSelectableSpaces();
     this.animateSpaces(tiles);
@@ -182,6 +224,7 @@ export default defineComponent({
     }
   },
   beforeUnmount() {
+    this.withdraw?.();
     this.disableAnimation();
     for (const tile of this.getSelectableSpaces()) {
       tile.onclick = null;
