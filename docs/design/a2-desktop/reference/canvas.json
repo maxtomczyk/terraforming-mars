@@ -1,0 +1,243 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "A. Zmierzch, komputer",
+      "expand": "fill",
+      "page": "kierunki",
+      "is_interactive": true
+    },
+    {
+      "file": "A-telefon.dc.html",
+      "x": 1520,
+      "y": 28,
+      "w": 390,
+      "h": 844,
+      "title": "A. Zmierzch, telefon",
+      "page": "kierunki",
+      "is_interactive": true
+    },
+    {
+      "file": "B-komputer.dc.html",
+      "x": 0,
+      "y": 1300,
+      "w": 1440,
+      "h": 900,
+      "title": "B. Atlas, komputer",
+      "expand": "fill",
+      "page": "kierunki",
+      "is_interactive": true
+    },
+    {
+      "file": "B-telefon.dc.html",
+      "x": 1520,
+      "y": 1328,
+      "w": 390,
+      "h": 844,
+      "title": "B. Atlas, telefon",
+      "page": "kierunki",
+      "is_interactive": true
+    },
+    {
+      "file": "C-komputer.dc.html",
+      "x": 0,
+      "y": 2600,
+      "w": 1440,
+      "h": 900,
+      "title": "C. Kabina, komputer",
+      "expand": "fill",
+      "page": "kierunki",
+      "is_interactive": true
+    },
+    {
+      "file": "C-telefon.dc.html",
+      "x": 1520,
+      "y": 2628,
+      "w": 390,
+      "h": 844,
+      "title": "C. Kabina, telefon",
+      "page": "kierunki",
+      "is_interactive": true
+    },
+    {
+      "file": "S-nowa-komputer.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1. Nowa gra, komputer",
+      "expand": "fill",
+      "page": "start",
+      "is_interactive": true
+    },
+    {
+      "file": "S-nowa-telefon.dc.html",
+      "x": 0,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "1. Nowa gra, telefon",
+      "page": "start",
+      "is_interactive": true
+    },
+    {
+      "file": "S-poczekalnia-komputer.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2. Poczekalnia, komputer",
+      "expand": "fill",
+      "page": "start",
+      "is_interactive": true
+    },
+    {
+      "file": "S-poczekalnia-telefon.dc.html",
+      "x": 1520,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "2. Poczekalnia, telefon",
+      "page": "start",
+      "is_interactive": true
+    },
+    {
+      "file": "S-wybor-komputer.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3. Wybór startowy, komputer",
+      "expand": "fill",
+      "page": "start",
+      "is_interactive": true
+    },
+    {
+      "file": "S-wybor-telefon.dc.html",
+      "x": 3040,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "3. Wybór startowy, telefon",
+      "page": "start",
+      "is_interactive": true
+    },
+    {
+      "file": "S-koniec-komputer.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "4. Koniec gry, komputer",
+      "expand": "fill",
+      "page": "start",
+      "is_interactive": true
+    },
+    {
+      "file": "S-koniec-telefon.dc.html",
+      "x": 4560,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "4. Koniec gry, telefon",
+      "page": "start",
+      "is_interactive": true
+    },
+    {
+      "file": "A2-komputer.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Gra, 4 graczy, komputer",
+      "expand": "fill",
+      "page": "gra",
+      "is_interactive": true
+    },
+    {
+      "file": "A2-telefon.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Gra, 4 graczy, telefon",
+      "page": "gra",
+      "is_interactive": true
+    },
+    {
+      "file": "A2-komputer-5.dc.html",
+      "x": 0,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Gra, 5 graczy, komputer",
+      "expand": "fill",
+      "page": "gra",
+      "is_interactive": true
+    },
+    {
+      "file": "A2-telefon-5.dc.html",
+      "x": 1520,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "Gra, 5 graczy, telefon",
+      "page": "gra",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "ta",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1910,
+      "text": "A. Zmierzch: mapa na środku, jeden wysuwany panel",
+      "kind": "title1",
+      "page": "kierunki"
+    },
+    {
+      "id": "tb",
+      "x": 0,
+      "y": 1040,
+      "w": 240,
+      "maxW": 1910,
+      "text": "B. Atlas: mapa zawsze widoczna, obok notatnik z zakładkami",
+      "kind": "title1",
+      "page": "kierunki"
+    },
+    {
+      "id": "tc",
+      "x": 0,
+      "y": 2340,
+      "w": 240,
+      "maxW": 1910,
+      "text": "C. Kabina: jeden duży ekran i klawisze stanowisk",
+      "kind": "title1",
+      "page": "kierunki"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "gra"
+  },
+  "pages": [
+    {
+      "id": "gra",
+      "name": "A. Pełny widok gry"
+    },
+    {
+      "id": "start",
+      "name": "A. Początek i koniec gry"
+    },
+    {
+      "id": "kierunki",
+      "name": "Trzy kierunki"
+    }
+  ]
+}

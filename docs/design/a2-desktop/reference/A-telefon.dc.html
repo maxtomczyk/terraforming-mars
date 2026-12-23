@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Zmierzch, telefon</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.r{--ink:#ffeae0;--mut:#d9b3a8;--panel:#2c1421;--cell:#432030;--line:#6b3a47;--acc:#a9dbf5;--on:#10222e;--me:#ff6a4d;--op:#7ddc8b;--mc:#ffd166;--st:#d9a07c;--ti:#d5dbe6;--pl:#8fd97f;--en:#cf9bff;--he:#ff8a66;--a0:#5a2634;--a1:#a9dbf5;--a2:#d9735a;--a3:#ffd9c4;--a4:#8fd97f;--cols:1;font-family:Saira,sans-serif;color:var(--ink);--inv:#2c1421;--cost:var(--mc)}
+.r{box-sizing:border-box}
+.r *{box-sizing:border-box}
+.r button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.r button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.r .go{background:var(--acc);color:var(--on);font-weight:600;min-height:44px;padding:0 14px;border-radius:8px;white-space:nowrap}
+.r .go:disabled{background:none!important;color:var(--mut)!important;box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.r .seg{display:flex;gap:4px;flex:1}.r .seg button{min-height:44px;padding:0 10px;border-radius:8px;font-size:15px;font-weight:600;white-space:nowrap;color:var(--mut)}.r .seg button[aria-pressed=true]{background:var(--cell);color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.r .st{display:flex;align-items:center;gap:8px;font-size:16px}.r .st button{width:44px;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--mut);font-size:22px}
+.r .lt{min-height:44px;padding:0 14px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.r .rows{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px}
+.r .row{display:flex;align-items:center;gap:12px;background:var(--cell);border-radius:10px;padding:10px 12px;min-height:72px}
+.r .hx{animation:hx 1.2s ease-in-out infinite alternate}@keyframes hx{to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.r .hx{animation:none}}
+
+</style>
+</helmet>
+<div class="r" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #6d3036; display: flex; flex-direction: column">
+<!--D--><svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<symbol id="i-mc" viewBox="0 0 24 24"><path d="M12 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.700z" fill="var(--mc)"></path><path d="M7.500 16V8.500l4.500 4.500 4.500-4.500V16" fill="none" stroke="#3a2408" stroke-width="2.200"></path></symbol>
+<symbol id="i-st" viewBox="0 0 24 24"><path d="M6 6h12l4 12H2z" fill="var(--st)"></path><path d="M6 6h12l1.300 4H4.700z" fill="#fff" opacity=".35"></path></symbol>
+<symbol id="i-ti" viewBox="0 0 24 24"><path d="M12 1l3.200 7.800L23 12l-7.800 3.200L12 23l-3.200-7.800L1 12l7.800-3.200z" fill="var(--ti)"></path></symbol>
+<symbol id="i-pl" viewBox="0 0 24 24"><path d="M3 21C2 9 9 3 21 3c1 12-5 18-14 15" fill="var(--pl)"></path><path d="M3 22C6 15 10 11 16 8" fill="none" stroke="#173818" stroke-width="1.800"></path></symbol>
+<symbol id="i-en" viewBox="0 0 24 24"><path d="M14 1L4 14h6l-1 9 11-14h-7z" fill="var(--en)"></path></symbol>
+<symbol id="i-he" viewBox="0 0 24 24"><path d="M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-3 1.500-5 3-6 0 2 1 3 2 3 1-3 0-7 2-11z" fill="var(--he)"></path></symbol>
+<symbol id="i-kt" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="17" rx="2" transform="rotate(-8 9 12)" fill="currentColor" opacity=".5"></rect><rect x="9" y="3" width="12" height="17" rx="2" transform="rotate(6 15 12)" fill="currentColor"></rect></symbol>
+<symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 1 6 0v9.500a5.500 5.500 0 1 1-6 0z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M12 8v10" stroke="var(--he)" stroke-width="3.500" stroke-linecap="round"></path></symbol>
+<symbol id="i-o2" viewBox="0 0 24 24"><circle cx="9" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.400"></circle><circle cx="17.500" cy="17" r="3.600" fill="none" stroke="currentColor" stroke-width="2.400"></circle></symbol>
+<symbol id="i-oc" viewBox="0 0 24 24"><path d="M12 2c5 6 7 9 7 13a7 7 0 0 1-14 0c0-4 2-7 7-13z" fill="var(--a1)"></path></symbol>
+<symbol id="i-ven" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="5.500" fill="none" stroke="currentColor" stroke-width="2.400"></circle><path d="M12 14v9M8 19h8" stroke="currentColor" stroke-width="2.400"></path></symbol>
+<symbol id="i-akcje" viewBox="0 0 24 24"><path d="M3 21l9-10M8 4l9 0 4 6-4 1-3-3-3 4-4-4z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"></path></symbol>
+<symbol id="i-kolonie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.500" fill="currentColor"></circle><ellipse cx="12" cy="12" rx="11" ry="3.600" transform="rotate(-24 12 12)" fill="none" stroke="currentColor" stroke-width="1.800"></ellipse></symbol>
+<symbol id="i-polityka" viewBox="0 0 24 24"><path d="M2 9l10-6 10 6zM3 21h18M6 11v8M12 11v8M18 11v8" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"></path></symbol>
+<symbol id="i-cele" viewBox="0 0 24 24"><path d="M5 22V3h13l-3 5 3 5H5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"></path></symbol>
+<symbol id="i-gracze" viewBox="0 0 24 24"><circle cx="8.500" cy="8" r="4" fill="currentColor"></circle><path d="M1 21c0-9 15-9 15 0z" fill="currentColor"></path><path d="M15 4.500a4 4 0 0 1 0 7M18 14c3 1 5 3.500 5 7" fill="none" stroke="currentColor" stroke-width="2"></path></symbol>
+<symbol id="i-ev" viewBox="0 0 24 24"><path d="M12 3v14M5 11l7 8 7-8" fill="none" stroke="currentColor" stroke-width="3"></path></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--a3)" stroke="var(--a2)" stroke-width="1.500"></circle><path d="M12 2a10 10 0 0 1 0 20c5-5 5-15 0-20z" fill="var(--a2)"></path><circle cx="8" cy="9" r="2" fill="var(--a2)"></circle><circle cx="9" cy="16" r="1.400" fill="var(--a2)"></circle></symbol>
+<symbol id="i-sci" viewBox="0 0 24 24"><path d="M9 2h6M10 2v7L4 20c-.6 1.200 0 2 1 2h14c1 0 1.600-.8 1-2L14 9V2" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"></path><path d="M7.500 15h9l2.500 5H5z" fill="var(--a1)"></path></symbol>
+<symbol id="i-ear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2f86c4"></circle><path d="M5 6c4-3 8-2 8 1s-5 2-5 5-5 1-5-1zM13 13c4-2 7-1 7 2s-4 6-6 5-3-6-1-7z" fill="#7fce7a"></path></symbol>
+<symbol id="i-jov" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8b27a"></circle><path d="M3 8c6 2 12-1 18 0M2 13c7 2 13-1 20 1M5 18c5 1 9-1 14 0" stroke="#a8552f" stroke-width="2.200" fill="none"></path></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M5 9c2-6 12-6 14 0s0 11-7 11S3 15 5 9z" fill="#c9d34f"></path><circle cx="10" cy="11" r="2.200" fill="#4d5312"></circle><circle cx="15" cy="14" r="1.600" fill="#4d5312"></circle><path d="M5 5L3 2M19 5l2-3M12 20v3" stroke="#c9d34f" stroke-width="2"></path></symbol>
+<symbol id="i-ani" viewBox="0 0 24 24"><path d="M2 12c4-7 11-7 15-1l5-4v10l-5-4c-4 6-11 6-15-1z" fill="#6fb7a8"></path><circle cx="7" cy="11" r="1.400" fill="#12302b"></circle></symbol>
+<symbol id="i-city" viewBox="0 0 24 24"><path d="M2 19a10 11 0 0 1 20 0z" fill="var(--ti)"></path><path d="M12 8v11M7 10.500V19M17 10.500V19" stroke="#2b2140" stroke-width="1.600"></path><path d="M1 21h22" stroke="currentColor" stroke-width="2.200"></path></symbol>
+<symbol id="c-0" viewBox="0 0 300 140"><rect width="300" height="140" fill="var(--a0)"></rect><path d="M300 0L120 78l30 26z" fill="var(--a1)" opacity=".45"></path><path d="M300 20L128 84l16 16z" fill="var(--a1)"></path><circle cx="120" cy="94" r="24" fill="var(--a3)"></circle><path d="M100 107a24 24 0 0 0 42-22c-6 14-22 24-42 22z" fill="var(--a1)"></path><path d="M0 140c60-22 220-22 300 0z" fill="var(--a2)"></path></symbol>
+<symbol id="c-1" viewBox="0 0 300 140"><rect width="300" height="140" fill="var(--a2)"></rect><path d="M0 0h70l24 90-30 50H0zM300 0h-60l-26 80 36 60h50z" fill="var(--a0)"></path><path d="M84 118a66 58 0 0 1 132 0z" fill="var(--a1)"></path><path d="M150 60v58M112 74c10 12 12 28 12 44M188 74c-10 12-12 28-12 44" stroke="var(--a0)" stroke-width="3" fill="none"></path><path d="M100 118c4-20 16-20 20 0 6-28 20-28 26 0 6-22 18-22 24 0 6-16 18-16 24 0z" fill="var(--a4)"></path><rect x="74" y="118" width="152" height="8" fill="var(--a3)"></rect></symbol>
+<symbol id="c-2" viewBox="0 0 300 140"><rect width="300" height="140" fill="var(--a3)"></rect><path d="M0 60l70-24 80 30 90-36 60 26v84H0z" fill="var(--a2)"></path><path d="M60 140l30-46h120l30 46z" fill="var(--a0)"></path><path d="M150 18v84M150 18l64 30M150 18l-40 22" stroke="var(--a0)" stroke-width="6"></path><rect x="204" y="48" width="22" height="26" fill="var(--a1)"></rect><path d="M100 132h100M108 120h84M116 108h68" stroke="var(--a2)" stroke-width="4"></path></symbol>
+<symbol id="c-3" viewBox="0 0 300 140"><rect width="300" height="140" fill="var(--a1)"></rect><path d="M0 100c60-50 120-40 160-10s90 10 140-20v70H0z" fill="var(--a0)"></path><path d="M20 98c20-34 60-40 84-26 20 10 18 22 34 26-30 14-80 14-118 0zM170 104c16-26 50-34 80-22 16 8 20 14 34 16-30 16-80 18-114 6z" fill="var(--a4)"></path><path d="M60 74V44M78 70V34M212 82V50M232 82V60" stroke="var(--a0)" stroke-width="4"></path><circle cx="60" cy="42" r="6" fill="var(--a2)"></circle><circle cx="78" cy="32" r="7" fill="var(--a2)"></circle><circle cx="212" cy="48" r="7" fill="var(--a2)"></circle></symbol>
+<symbol id="c-4" viewBox="0 0 300 140"><rect width="300" height="140" fill="var(--a0)"></rect><circle cx="150" cy="220" r="140" fill="var(--a2)"></circle><rect x="60" y="52" width="70" height="18" fill="var(--a1)"></rect><rect x="170" y="52" width="70" height="18" fill="var(--a1)"></rect><circle cx="150" cy="61" r="28" fill="none" stroke="var(--a3)" stroke-width="10"></circle><rect x="140" y="26" width="20" height="70" fill="var(--a3)"></rect></symbol>
+<symbol id="c-5" viewBox="0 0 300 140"><rect width="300" height="140" fill="var(--a2)"></rect><path d="M0 104h300v36H0z" fill="var(--a0)"></path><path d="M96 112c18-34 14-50 6-80h50c-8 30-12 46 6 80zM176 112c12-24 10-36 4-56h38c-6 20-8 32 4 56z" fill="var(--a3)"></path><path d="M128 32c18 34 12 50 30 80h-30z" fill="var(--a1)"></path><path d="M106 24c-8-22 20-18 24-24h40c4 18-30 8-32 24z" fill="var(--a3)" opacity=".7"></path></symbol>
+<symbol id="c-6" viewBox="0 0 300 140"><rect width="300" height="140" fill="var(--a3)"></rect><path d="M0 96c80-30 200 10 300-16v60H0z" fill="var(--a2)"></path><path d="M96 56h96l24 34H84z" fill="var(--a0)"></path><path d="M170 56V26h28v18h-20v12z" fill="var(--a1)"></path><circle cx="98" cy="100" r="17" fill="var(--a0)"></circle><circle cx="150" cy="100" r="17" fill="var(--a0)"></circle><circle cx="202" cy="100" r="17" fill="var(--a0)"></circle><circle cx="98" cy="100" r="7" fill="var(--a1)"></circle><circle cx="150" cy="100" r="7" fill="var(--a1)"></circle><circle cx="202" cy="100" r="7" fill="var(--a1)"></circle></symbol>
+<symbol id="c-7" viewBox="0 0 300 140"><rect width="300" height="140" fill="var(--a2)"></rect><path d="M40 140l20-80 70-34 70 20 50 60 10 34z" fill="var(--a0)"></path><path d="M130 26l-20 60 50 54h40l0-94z" fill="var(--a3)" opacity=".25"></path><circle cx="98" cy="78" r="20" fill="var(--a4)"></circle><circle cx="98" cy="78" r="10" fill="var(--a2)"></circle><circle cx="160" cy="70" r="14" fill="var(--a4)"></circle><circle cx="184" cy="104" r="24" fill="var(--a4)"></circle><circle cx="184" cy="104" r="13" fill="var(--a1)"></circle></symbol>
+</defs></svg><!--/D-->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<symbol id="t-e" viewBox="-40 -40 80 80" overflow="visible"><path d="M0-37l32 18.500v37L0 37l-32-18.500v-37z" fill="#ffd9c4" fill-opacity=".1" stroke="#ffd9c4" stroke-opacity=".6" stroke-width="1.500"></path></symbol>
+<symbol id="t-o" viewBox="-40 -40 80 80" overflow="visible"><path d="M0-37l32 18.500v37L0 37l-32-18.500v-37z" fill="#4c8db3" fill-opacity=".35" stroke="#a9dbf5" stroke-width="2" stroke-dasharray="6 4"></path></symbol>
+<symbol id="t-v" viewBox="-40 -40 80 80" overflow="visible"><path d="M0-37l32 18.500v37L0 37l-32-18.500v-37z" fill="#ffd9c4" fill-opacity=".1" stroke="#ffd9c4" stroke-opacity=".6" stroke-width="1.500"></path><path d="M-28 18L-9-12c4 4 14 4 18 0l19 30c-16 8-40 8-56 0z" fill="#4d1f28"></path><path d="M9-12l19 30c-8 4-16 6-24 6z" fill="#3a1520"></path><ellipse cy="-12" rx="9" ry="3.500" fill="#ff8a66"></ellipse></symbol>
+<symbol id="t-O" viewBox="-40 -40 80 80" overflow="visible"><path d="M0-34l32 18.500v37L0 40l-32-18.500v-37z" fill="#1c3c55"></path><path d="M0-39l32 18.500v37L0 35l-32-18.500v-37z" fill="#5fb0d8"></path><path d="M-32 0c12-8 20 6 32 0s20-6 32 0v16.500L0 35l-32-18.500z" fill="#3f8cb8"></path><path d="M-20-14c6-4 10 3 16 0M4-20c6-4 10 3 16 0M-10 14c6-4 10 3 16 0" stroke="#d9f2ff" stroke-width="2.500" fill="none" stroke-linecap="round"></path></symbol>
+<symbol id="t-G" viewBox="-40 -40 80 80" overflow="visible"><path d="M0-34l32 18.500v37L0 40l-32-18.500v-37z" fill="#24451f"></path><path d="M0-39l32 18.500v37L0 35l-32-18.500v-37z" fill="#6fb35a"></path><path d="M-20 12l10-26L0 12zM-4 20L9-18l13 38z" fill="#2f6b34"></path><path d="M-10-14L0 12h-10zM9-18l13 38H9z" fill="#205027"></path></symbol>
+<symbol id="t-C" viewBox="-40 -40 80 80" overflow="visible"><path d="M0-34l32 18.500v37L0 40l-32-18.500v-37z" fill="#4a3a48"></path><path d="M0-39l32 18.500v37L0 35l-32-18.500v-37z" fill="#cdbfc6"></path><path d="M-24 12a16 18 0 0 1 32 0zM4 18a11 12 0 0 1 22 0z" fill="#f7fbff"></path><path d="M-8-6a16 18 0 0 1 16 18H-4zM15 6a11 12 0 0 1 11 12h-9z" fill="#8fb3c9"></path><path d="M6-20v26h8v-34z" fill="#6d5566"></path></symbol>
+</defs></svg>
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2436"></stop><stop offset="1" stop-color="#b8776f"></stop></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5523f"></stop><stop offset="1" stop-color="#5a2430"></stop></linearGradient><radialGradient id="sun"><stop offset="0" stop-color="#eaf8ff"></stop><stop offset=".12" stop-color="#bfe6fa"></stop><stop offset="1" stop-color="#8fc4e3" stop-opacity="0"></stop></radialGradient></defs>
+<rect width="1440" height="330" fill="url(#sky)"></rect><circle cx="300" cy="196" r="250" fill="url(#sun)"></circle><circle cx="300" cy="196" r="17" fill="#fff"></circle>
+<path d="M0 226l130-46 90 34 120-20 150 38 170-60 130 40 190-34 160 40 140-26 160 50v120H0z" fill="#8f4a4a"></path>
+<path d="M0 270C360 196 1080 196 1440 270v630H0z" fill="url(#gr)"></path>
+<path d="M0 420c300-60 420 30 700-10s500-40 740 20v60c-260-60-460-20-740 10S260 440 0 500zM0 640c260-40 520 40 800 0s460-20 640 20v70c-260-50-420-10-700 10S240 680 0 720z" fill="#7a3538" opacity=".55"></path>
+<g fill="#6b2c33"><ellipse cx="190" cy="600" rx="90" ry="34"></ellipse><ellipse cx="1250" cy="410" rx="110" ry="36"></ellipse><ellipse cx="1130" cy="720" rx="60" ry="20"></ellipse></g>
+<g fill="none" stroke="#d58468" stroke-width="4" opacity=".7"><path d="M100 604c10 40 170 40 180 0M1140 414c14 42 206 42 220 0M1070 722c8 24 112 24 120 0"></path></g>
+</svg>
+<header style="position: relative; background: var(--panel); padding: 10px 14px 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 18px; line-height: 1.2">Rdza</h1><span style="font-size: 14px; color: var(--mut); flex: 1">Gen. {{gen}}, {{turnTxt}}</span><sc-for list="{{players}}" as="p" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 5px; font-size: 14px; white-space: nowrap"><svg width="13" height="13" viewBox="-8 -8 16 16" aria-hidden="true"><path d="{{p.mark}}" fill="{{p.c}}"></path></svg><b>{{p.wt}}</b></span></sc-for><span style="font-size: 13px; color: var(--mut)">WT</span></div>
+<section aria-label="Parametry planety" style="display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; "><sc-for list="{{params}}" as="p" hint-placeholder-count="4"><div><div style="display: flex; align-items: center; gap: 4px"><svg width="16" height="16" style="flex: none" aria-hidden="true"><use href="{{p.ico}}"></use></svg><b style="font-size: 15px; line-height: 1.3; white-space: nowrap">{{p.val}}</b></div><div style="height: 5px; background: var(--line); border-radius: 2px; margin-top: 3px"><div style="height: 5px; border-radius: 2px; background: var(--acc); width: {{p.pct}}"></div></div></div></sc-for></section>
+</header>
+<main style="position: relative; flex: 1; min-height: 0; padding: 12px 8px 0"><div style="position: relative; width: 100%; aspect-ratio: 624 / 560">
+<svg viewBox="0 0 624 560" style="width: 100%; height: 100%; display: block; overflow: visible" role="img" aria-label="Plansza: 4 oceany, 5 pól zieleni, 2 miasta">
+<sc-for list="{{hexes}}" as="h" hint-placeholder-count="61"><g transform="{{h.tr}}"><use href="{{h.ref}}" x="-40" y="-40" width="80" height="80"></use><sc-for list="{{h.bonus}}" as="b" hint-placeholder-count="0"><use href="{{b.ref}}" x="{{b.x}}" y="-9" width="18" height="18"></use></sc-for><path d="{{h.mark}}" transform="translate(0 25)" fill="{{h.mc}}" stroke="#1c0c14" stroke-width="1.500"></path></g></sc-for>
+<sc-for list="{{off}}" as="o" hint-placeholder-count="2"><g transform="{{o.tr}}"><path d="M0-30l26 15v30L0 30l-26-15v-30z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"></path><use href="#i-city" x="-14" y="-15" width="28" height="28" opacity=".5"></use><text y="{{o.y}}" text-anchor="middle" fill="currentColor" font-weight="600" font-size="{{o.fs}}">{{o.name}}</text></g></sc-for>
+</svg>
+<button type="button" onClick="{{eye}}" aria-pressed="{{bare}}" aria-label="{{eyeTxt}}" title="{{eyeTxt}}" style="position: absolute; left: 0; top: {{eyeTop}}; width: 44px; height: 44px; border-radius: 8px; background: {{eyeBg}}; color: {{eyeFg}}"><svg width="24" height="24" viewBox="0 0 24 24" style="display: block; margin: auto" aria-hidden="true"><path d="M1 12c5-9 17-9 22 0-5 9-17 9-22 0z" fill="none" stroke="currentColor" stroke-width="2.200"></path><circle cx="12" cy="12" r="3.500" fill="currentColor"></circle></svg></button>
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="0"><button class="hx" type="button" aria-label="{{s.label}}" onClick="{{s.go}}" style="position: absolute; left: {{s.l}}; top: {{s.t}}; width: 10.6%; height: 13.600%; transform: translate(-50%,-50%); background: var(--acc); clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)"></button></sc-for>
+</div><sc-if value="{{msg}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); pointer-events: none; background: var(--ink); color: var(--inv); font-size: 15px; font-weight: 500; padding: 7px 14px; border-radius: 6px; white-space: nowrap">{{msg}}</div></sc-if></main>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}"><aside style="position: absolute; left: 0; right: 0; bottom: 186px; background: var(--panel); border-radius: 18px 18px 0 0; padding: 16px 14px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line)"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><sc-if value="{{noSegs}}" hint-placeholder-val="{{ true }}"><h2 style="margin: 0; font-size: 21px; line-height: 1.2">{{title}}</h2></sc-if><sc-if value="{{hasSegs}}" hint-placeholder-val="{{ false }}"><div class="seg"><sc-for list="{{segs}}" as="e" hint-placeholder-count="2"><button type="button" onClick="{{e.go}}" aria-pressed="{{e.on}}">{{e.name}}</button></sc-for></div></sc-if><sc-if value="{{closable}}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Zamknij panel" onClick="{{close}}" style="width: 44px; height: 44px; margin: -10px; flex: none"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.500"></path></svg></button></sc-if></div>
+<sc-if value="{{lead}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; line-height: 1.4; color: var(--mut)">{{lead}}</p></sc-if>
+<sc-if value="{{isTags}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px"><sc-for list="{{tagRows}}" as="k" hint-placeholder-count="10"><div style="height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--cell); border-radius: 6px; font-size: 15px"><svg width="22" height="22" style="flex: none" aria-hidden="true"><use href="{{k.ico}}"></use></svg><span style="flex: 1">{{k.name}}</span><b style="font-size: 18px; color: var(--me)">{{k.a}}</b><b style="font-size: 18px; color: var(--op)">{{k.b}}</b></div></sc-for></div></sc-if>
+<sc-if value="{{isLog}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column"><sc-for list="{{logs}}" as="l" hint-placeholder-count="6"><div style="height: 40px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.15"><span style="width: 48px; flex: none; white-space: nowrap; color: var(--mut)">Gen. {{l.g}}</span><svg width="13" height="13" viewBox="-8 -8 16 16" style="flex: none" aria-hidden="true"><path d="{{l.d}}" fill="{{l.c}}"></path></svg><span>{{l.t}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{showHand}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px">
+<sc-for list="{{hand}}" as="c" hint-placeholder-count="6"><button type="button" onClick="{{c.pick}}" style="height: 90px; text-align: left; background: var(--cell); border-radius: 8px; padding: 9px 11px; display: flex; flex-direction: column">
+<span style="display: flex; align-items: center; gap: 4px; width: 100%"><b style="font-size: 20px; line-height: 1; color: var(--cost)">{{c.cost}}</b><sc-if value="{{c.old}}" hint-placeholder-val="{{ false }}"><s style="font-size: 14px; color: var(--mut)">{{c.old}}</s></sc-if><span style="margin-left: auto; display: flex; gap: 4px"><sc-for list="{{c.tags}}" as="g" hint-placeholder-count="1"><svg width="17" height="17" aria-hidden="true"><use href="{{g.ref}}"></use></svg></sc-for></span></span>
+<span style="font-size: 15px; font-weight: 600; line-height: 1.15; margin-top: 5px">{{c.name}}</span><span style="margin-top: auto; font-size: 13px; color: {{c.stc}}">{{c.stat}}</span></button></sc-for></div></sc-if><sc-if value="{{hasRows}}" hint-placeholder-val="{{ false }}"><div class="rows">
+<sc-for list="{{rows}}" as="w" hint-placeholder-count="6"><div class="row"><svg width="26" height="26" style="flex: none" aria-hidden="true"><use href="{{w.ico}}"></use></svg><div style="flex: 1; min-width: 0"><div style="font-size: 16px; font-weight: 600; line-height: 1.2">{{w.t}}</div><div style="font-size: 13px; line-height: 1.3; color: var(--mut)">{{w.s}}</div>
+<sc-if value="{{w.pips}}" hint-placeholder-val="{{ false }}"><svg width="120" height="14" viewBox="0 0 120 14" style="display: block; margin-top: 4px" aria-hidden="true"><sc-for list="{{w.pips}}" as="q" hint-placeholder-count="3"><path d="{{q.d}}" transform="{{q.tr}}" fill="{{q.c}}" stroke="{{q.k}}"></path></sc-for></svg></sc-if>
+<sc-if value="{{w.bar}}" hint-placeholder-val="{{ false }}"><div style="height: 6px; border-radius: 3px; margin-top: 6px; background: {{w.barbg}}"><div style="height: 6px; border-radius: 3px; background: {{w.barc}}; width: {{w.bar}}"></div></div></sc-if></div>
+<sc-if value="{{w.btn}}" hint-placeholder-val="{{ true }}"><button class="go" type="button" disabled="{{w.off}}" onClick="{{w.go}}" style="font-size: 14px">{{w.btn}}</button></sc-if></div></sc-for>
+</div></sc-if>
+<sc-if value="{{card}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 12px; min-height: 0">
+<svg viewBox="0 18 300 104" style="width: 100%; border-radius: 10px; display: block" aria-hidden="true"><use href="{{card.art}}" width="300" height="140"></use></svg>
+<div style="font-size: 14px; color: var(--mut)">{{card.tagTxt}}</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.4">{{card.txt}}</p>
+<div style="font-size: 15px; line-height: 1.4; color: var(--mut)">{{card.req}} {{card.pay}}</div>
+<sc-if value="{{card.step}}" hint-placeholder-val="{{ false }}"><div class="st"><svg width="24" height="24" aria-hidden="true"><use href="{{card.sico}}"></use></svg><span>{{card.sname}}</span><button type="button" aria-label="Mniej" onClick="{{card.less}}">−</button><b style="min-width: 18px; text-align: center; font-size: 19px">{{card.u}}</b><button type="button" aria-label="Więcej" onClick="{{card.more}}">+</button><span style="margin-left: auto">i <b style="font-size: 19px">{{card.m}} M€</b></span></div></sc-if>
+<button class="go" type="button" disabled="{{card.off}}" onClick="{{card.go}}" style="min-height: 52px; font-size: 17px">{{card.cta}}</button>
+</div></sc-if>
+<sc-if value="{{foot}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; font-size: 14px"><sc-if value="{{paged}}" hint-placeholder-val="{{ false }}"><button class="lt" type="button" onClick="{{prev}}">Wstecz</button><span style="white-space: nowrap">{{pageTxt}}</span></sc-if><sc-if value="{{tool}}" hint-placeholder-val="{{ false }}"><button class="lt" type="button" disabled="{{toolOff}}" onClick="{{toolGo}}">{{tool}}</button></sc-if><sc-if value="{{paged}}" hint-placeholder-val="{{ false }}"><button class="lt" type="button" onClick="{{next}}">Dalej</button></sc-if></div></sc-if></aside></sc-if>
+<footer style="position: relative; background: var(--panel); height: 186px; flex: none">
+<section aria-label="Zasoby" style="display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); height: 54px; padding: 0 8px"><sc-for list="{{res}}" as="x" hint-placeholder-count="6"><div style="text-align: center; padding: 6px 0; display: flex; flex-direction: column; align-items: center"><span style="display: flex; align-items: center; gap: 4px"><svg width="18" height="18" style="flex: none" aria-hidden="true"><use href="{{x.ico}}"></use></svg><b style="font-size: 19px; line-height: 1.1">{{x.n}}</b></span><span style="font-size: 13px; line-height: 1.3; color: var(--mut)">{{x.prod}}</span></div></sc-for></section>
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 60px"><span style="flex: 1; font-size: 15px">{{oneAct}}</span><button class="lt" type="button" onClick="{{undo}}">Cofnij</button><button class="go" type="button" disabled="{{waiting}}" onClick="{{end}}" style="background: var(--me); color: #2a0b08">Zakończ turę</button></div>
+<nav aria-label="Panele" style="display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; padding: 4px 6px; height: 68px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button class="" type="button" onClick="{{t.go}}" aria-pressed="{{t.on}}" style="border-radius: 10px; background: {{t.bg}}; color: {{t.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 500"><svg width="22" height="22" style="flex: none" aria-hidden="true"><use href="{{t.ico}}"></use></svg>{{t.name}}</button></sc-for></nav>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const CFG = { rows: 4, log: 8, phone: true, hand: 6, tab: 'karty', sel: null, cardPanel: false, closable: true, back: true, sheet: true };
+const ROWS = ['.soo.', 's.v..k', '.v.pG.t', 'k.pGCOp.', 'p.OOGppOs', '.gcpop.o', 'sg..k..', '..t.os', 't..s.'];
+const YOU = 'M0-7L7 0 0 7-7 0z', OPP = 'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0z';
+const CARDS = [
+  { n: 'Lodowa kometa', c: 23, tg: ['ti', 'ev'], tt: 'Kosmos, wydarzenie', x: 'Umieść ocean i podnieś temperaturę o 2°C.', f: (g) => { heat(g); }, tile: 'O' },
+  { n: 'Szklarnie w kanionie', c: 14, tg: ['st', 'pl'], tt: 'Budynek, roślina', x: 'Zwiększ produkcję roślin o 2.', o2: 4, f: (g) => { g.p.pl += 2; } },
+  { n: 'Kopalnia regolitu', c: 11, tg: ['st'], tt: 'Budynek', x: 'Zwiększ produkcję stali o 1. Weź 2 stali.', f: (g) => { g.p.st += 1; g.st += 2; } },
+  { n: 'Mchy pionierskie', c: 8, tg: ['pl'], tt: 'Roślina', x: 'Zwiększ produkcję roślin o 1. Weź 3 rośliny.', t: -12, f: (g) => { g.p.pl += 1; g.pl += 3; } },
+  { n: 'Stacja przeładunkowa', c: 17, tg: ['ti'], tt: 'Kosmos', x: 'Zwiększ produkcję tytanu o 1 i M€ o 2.', f: (g) => { g.p.ti += 1; g.p.mc += 2; } },
+  { n: 'Kominy cieplne', c: 20, tg: ['st', 'en'], tt: 'Budynek, energia', x: 'Zwiększ produkcję energii o 2 i ciepła o 2.', f: (g) => { g.p.en += 2; g.p.he += 2; } },
+  { n: 'Tabor łazików', c: 9, tg: ['st'], tt: 'Budynek', x: 'Zwiększ produkcję M€ o 2.', f: (g) => { g.p.mc += 2; } },
+  { n: 'Porosty skalne', c: 6, tg: ['pl'], tt: 'Roślina', x: 'Zwiększ produkcję roślin o 1.', o2: 6, f: (g) => { g.p.pl += 1; } }
+];
+const RES = [['mc', 'M€'], ['st', 'Stal'], ['ti', 'Tytan'], ['pl', 'Rośliny'], ['en', 'Energia'], ['he', 'Ciepło']];
+const COL = [['Ceres', 'st', 3, '3 stali', 'zz'], ['Ganimedes', 'pl', 4, '4 rośliny', 'y'], ['Io', 'he', 6, '6 ciepła', 'yz'], ['Kallisto', 'en', 5, '5 energii', '']];
+const PAR = [['Ogrodnicy', 'Rządzą. 4 M€ za każdą zieleń', 'zzn'], ['Badacze', '1 M€ za znacznik nauki', 'y'], ['Osadnicy', '1 M€ za budynek', 'yyz'], ['Unia Orbitalna', '1 M€ za znacznik kosmosu', 'n'], ['Cieplarze', '1 M€ za produkcję ciepła', 'yn'], ['Strażnicy', 'Terraformacja kosztuje 3 M€ więcej', 'zn']];
+const TABS = [['karty', 'Karty', '#i-kt'], ['akcje', 'Akcje', '#i-akcje'], ['kolonie', 'Kolonie', '#i-kolonie'], ['polityka', 'Polityka', '#i-polityka'], ['cele', 'Cele', '#i-cele'], ['gracze', 'Gracze', '#i-gracze']];
+const PLAYED = [
+  { n: 'Spółdzielnia Halna', k: 'k', s: 'Korporacja. Budynki tańsze o 1 M€', tg: ['st'] },
+  { n: 'Laboratorium gruntu', k: 'a', s: 'Akcja: 1 roślina daje 3 M€', tg: ['sci', 'st'], a: ['pl', 1, 'mc', 3, '3 M€'] },
+  { n: 'Hodowla glonów', k: 'a', s: 'Akcja: weź 1 roślinę', tg: ['mic', 'pl'], a: ['', 0, 'pl', 1, '1 roślina'] },
+  { n: 'Ośrodek obliczeniowy', k: 'a', s: 'Akcja: 1 energia daje 4 M€', tg: ['sci', 'st'], a: ['en', 1, 'mc', 4, '4 M€'] },
+  { n: 'Sonda jowiszowa', k: 'n', s: 'Produkcja tytanu +1', tg: ['jov', 'ti'] },
+  { n: 'Winda ładunkowa', k: 'n', s: 'Produkcja M€ +3', tg: ['ear', 'ti', 'st'] },
+  { n: 'Osiedle w kraterze', k: 'n', s: 'Miasto, produkcja M€ +2', tg: ['city', 'st'] },
+  { n: 'Farma wiatrowa', k: 'n', s: 'Produkcja energii +1', tg: ['en', 'st'] },
+  { n: 'Deszcz meteorów', k: 'e', s: 'Wydarzenie: temperatura +4°C', tg: ['ti', 'ev'] }
+];
+const TAGN = [['st', 'Budynek', 4], ['ti', 'Kosmos', 5], ['sci', 'Nauka', 1], ['en', 'Energia', 3], ['pl', 'Roślina', 4], ['mic', 'Mikrob', 2], ['ani', 'Zwierzę', 1], ['ear', 'Ziemia', 2], ['jov', 'Jowisz', 0], ['city', 'Miasto', 1]];
+const LOG = [[6, 'z', 'Zielony postawił miasto.'], [6, 'y', 'Zagrano: Farma wiatrowa.'], [6, 'n', 'Dochód: Ty 38 M€, Zielony 40 M€.'], [5, 'z', 'Zielony spasował.'], [5, 'y', 'Nowa zieleń. Tlen rośnie o 1%.'], [5, 'y', 'Zagrano: Deszcz meteorów.'], [5, 'z', 'Zielony wysłał delegata do Ogrodników.'], [5, 'z', 'Zielony położył ocean.'], [4, 'y', 'Zagrano: Osiedle w kraterze.'], [4, 'y', 'Zagrano: Winda ładunkowa.'], [4, 'z', 'Zielony zasadził zieleń.'], [3, 'y', 'Zagrano: Hodowla glonów.'], [2, 'y', 'Zagrano: Laboratorium gruntu.'], [1, 'y', 'Korporacja: Spółdzielnia Halna.']];
+const GROUPS = [[['karty', 'W ręce'], ['zagrane', 'Zagrane']], [['akcje', 'Projekty'], ['zkart', 'Z kart'], ['sprzedaz', 'Sprzedaj']], [['gracze', 'Wynik'], ['znaczniki', 'Znaczniki'], ['log', 'Dziennik']]];
+const SORT = ['Sortuj', 'Wg kosztu', 'Grywalne'], KIND = [['', 'Wszystkie'], ['a', 'Z akcją'], ['n', 'Stałe'], ['e', 'Wydarzenia']];
+const UNDER = { '2,4': '.', '3,3': 'p', '3,4': '.', '3,5': 'o', '4,2': 'o', '4,3': 'o', '4,4': 'p', '4,7': 'o', '5,1': '.', '5,2': 's', '6,1': 'p' };
+function heat(g) { if (g.temp < 8) { g.temp += 2; g.wt += 1; } }
+function minus(n) { return String(n).replace('-', '\u2212'); }
+class Component extends DCLogic {
+  state = { tab: CFG.tab, sel: CFG.sel, page: 0, pend: null, msg: '', turn: 'y', pu: null, sort: 0, kind: 0, sell: [], conf: false, bare: false, hist: [], g: { mc: 34, st: 3, ti: 2, pl: 6, en: 1, he: 9, p: { mc: 12, st: 2, ti: 1, pl: 3, en: 1, he: 4 }, temp: -14, o2: 5, ven: 8, wt: 27, acts: 2, hand: [0, 1, 2, 3, 4, 5, 6, 7], map: ROWS, played: PLAYED, used: [], log: LOG, gen: 6, traded: '', del: PAR.map((p) => p[2]), mil: [] } };
+  componentWillUnmount() { clearTimeout(this.tm); }
+  copy() { return JSON.parse(JSON.stringify(this.state.g)); }
+  act(fn, msg, tile) {
+    const g = this.copy(); fn(g); g.acts -= 1; if (msg) g.log.unshift([g.gen, 'y', msg]);
+    this.setState({ g, hist: this.state.hist.concat({ g: this.state.g, sel: this.state.sel, tab: this.state.tab }), sel: null, pu: null, sell: [], conf: false, tab: tile && CFG.stage ? 'mapa' : this.state.tab, pend: tile || null, msg: tile ? { O: 'Wskaż pole na ocean', G: 'Wskaż pole na zieleń', C: 'Wskaż pole na miasto' }[tile] : msg });
+  }
+  cells() {
+    const out = [];
+    this.state.g.map.forEach((row, r) => row.split('').forEach((k, i) => out.push({ k, r, i, x: 312 + (i - (row.length - 1) / 2) * 69.3, y: 40 + r * 60 })));
+    return out;
+  }
+  place(c) {
+    const g = this.copy(), k = this.state.pend;
+    g.map = g.map.map((row, r) => r === c.r ? row.slice(0, c.i) + k + row.slice(c.i + 1) : row);
+    const b = { s: 'st', t: 'ti', p: 'pl' }[c.k]; if (b) g[b] += 1;
+    if (k === 'O') g.wt += 1;
+    if (k === 'G' && g.o2 < 14) { g.o2 += 1; g.wt += 1; }
+    const msg = { O: 'Nowy ocean. WT rośnie o 1.', G: 'Nowa zieleń. Tlen rośnie o 1%.', C: 'Miasto założone.' }[k]; g.log.unshift([g.gen, 'y', msg]);
+    this.setState({ g, pend: null, msg });
+  }
+  pass() {
+    if (!this.state.conf) { this.setState({ conf: true }); return; }
+    const g = this.copy(), inc = g.wt + g.p.mc; g.he += g.en; g.en = 0; g.mc += g.wt; Object.keys(g.p).forEach((k) => { g[k] += g.p[k]; });
+    g.log.unshift([g.gen, 'y', 'Pasujesz.']); g.gen += 1; g.acts = 2; g.used = []; g.traded = ''; const msg = 'Generacja ' + g.gen + '. Dochód: ' + inc + ' M€.'; g.log.unshift([g.gen, 'n', msg]);
+    this.setState({ g, conf: false, hist: [], sel: null, msg });
+  }
+  need(c, g) { if (c.t !== undefined && g.temp < c.t) return 'Brakuje ' + (c.t - g.temp) + '°C'; if (c.o2 && g.o2 < c.o2) return 'Brakuje ' + (c.o2 - g.o2) + '% tlenu'; return ''; }
+  pay(c, g) { const k = c.tg.includes('st') ? 'st' : c.tg.includes('ti') ? 'ti' : null, v = k === 'st' ? 2 : 3, cost = c.c - (c.tg.includes('st') ? 1 : 0), max = k ? Math.min(g[k], Math.floor(cost / v)) : 0, u = CARDS[this.state.sel] === c && this.state.pu !== null ? Math.max(0, Math.min(max, this.state.pu)) : max; return { k, u, max, cost, m: cost - u * v }; }
+  allRows(tab, g, can) {
+    const pip = (q, i) => ({ d: q === 'z' ? OPP : YOU, tr: 'translate(' + (8 + i * 18) + ' 7) scale(.85)', c: q === 'y' ? 'var(--me)' : q === 'z' ? 'var(--op)' : q === 'n' ? 'var(--mut)' : 'none', k: q ? 'none' : 'var(--mut)' });
+    const cnt = (k) => g.map.join('').split(k).length - 1;
+    if (tab === 'akcje') {
+      const a = (ico, t, s, btn, ok, fn, msg, tile) => ({ ico, t, s, btn, off: !can || !ok, go: () => this.act(fn, msg, tile) });
+      return [
+        a('#i-he', 'Ogrzej planetę', 'Temperatura +2°C, WT +1', '8 ciepła', g.he >= 8, (x) => { x.he -= 8; heat(x); }, 'Temperatura rośnie o 2°C.'),
+        a('#i-pl', 'Zasadź zieleń', 'Tlen +1%, WT +1', '8 roślin', g.pl >= 8, (x) => { x.pl -= 8; }, '', 'G'),
+        a('#i-en', 'Elektrownia', 'Produkcja energii +1', '11 M€', g.mc >= 11, (x) => { x.mc -= 11; x.p.en += 1; }, 'Produkcja energii rośnie o 1.'),
+        a('#i-ti', 'Asteroida', 'Temperatura +2°C, WT +1', '14 M€', g.mc >= 14, (x) => { x.mc -= 14; heat(x); }, 'Temperatura rośnie o 2°C.'),
+        a('#i-oc', 'Warstwa wodonośna', 'Połóż ocean, WT +1', '18 M€', g.mc >= 18 && cnt('o') > 0, (x) => { x.mc -= 18; }, '', 'O'),
+        a('#i-pl', 'Park', 'Połóż zieleń', '23 M€', g.mc >= 23, (x) => { x.mc -= 23; }, '', 'G'),
+        a('#i-st', 'Miasto', 'Produkcja M€ +1', '25 M€', g.mc >= 25, (x) => { x.mc -= 25; x.p.mc += 1; }, '', 'C'),
+        { ico: '#i-gracze', t: 'Spasuj', s: 'Kończysz tę generację', btn: this.state.conf ? 'Na pewno?' : 'Pasuj', off: this.state.turn !== 'y' || !!this.state.pend, go: () => this.pass() }
+      ];
+    }
+    if (tab === 'zkart') return g.played.filter((p) => p.a).map((p) => ({ ico: '#i-' + p.tg[0], t: p.n, s: p.s.replace('Akcja: w', 'W').replace('Akcja: ', ''), btn: g.used.includes(p.n) ? 'Użyta' : 'Użyj', off: !can || g.used.includes(p.n) || (p.a[0] && g[p.a[0]] < p.a[1]), go: () => this.act((x) => { if (p.a[0]) x[p.a[0]] -= p.a[1]; x[p.a[2]] += p.a[3]; x.used.push(p.n); }, p.n + ': +' + p.a[4] + '.') }));
+    if (tab === 'sprzedaz') return g.hand.map((h) => { const on = this.state.sell.includes(h); return { ico: '#i-' + CARDS[h].tg[0], t: CARDS[h].n, s: 'Koszt ' + CARDS[h].c + ' M€', btn: on ? 'Wybrana' : 'Wybierz', off: !can, go: () => this.setState({ sell: on ? this.state.sell.filter((q) => q !== h) : this.state.sell.concat(h) }) }; });
+    if (tab === 'zagrane') return g.played.filter((p) => !this.state.kind || p.k === KIND[this.state.kind][0]).map((p) => ({ ico: '#i-' + p.tg[0], t: p.n, s: p.s, btn: '' }));
+    if (tab === 'kolonie') return COL.map((c) => ({ ico: '#i-moon', t: c[0], s: 'Handel da ' + c[3], pips: [0, 1, 2].map((i) => pip(c[4][i], i)), btn: g.traded === c[0] ? 'Statek tu jest' : 'Handluj', off: !can || !!g.traded || g.mc < 9, go: () => this.act((x) => { x.mc -= 9; x[c[1]] += c[2]; x.traded = c[0]; }, 'Statek przywiózł ' + c[3] + '.') }));
+    if (tab === 'polityka') return PAR.map((p, j) => ({ ico: '#i-polityka', t: p[0], s: p[1], pips: g.del[j].split('').map(pip), btn: 'Wyślij', off: !can || g.mc < 5 || g.del[j].length > 5, go: () => this.act((x) => { x.mc -= 5; x.del[j] += 'y'; }, 'Twój delegat jest w partii ' + p[0] + '.') }));
+    if (tab === 'cele') return [['Burmistrz', 'miasta', cnt('C'), 3], ['Ogrodnik', 'pola zieleni', cnt('G'), 3], ['Budowniczy', 'budynki', g.played.filter((p) => p.tg.includes('st')).length, 8], ['Planista', 'karty w ręce', g.hand.length, 16], ['Terraformer', 'WT', g.wt, 35], ['Kolonizator', 'kolonie', 2, 3]].map((m) => ({ ico: '#i-cele', t: m[0], s: m[2] + ' z ' + m[3] + ', ' + m[1], bar: Math.min(100, m[2] / m[3] * 100) + '%', barbg: 'var(--line)', barc: 'var(--acc)', btn: g.mil.includes(m[0]) ? 'Twój' : m[2] >= m[3] ? '8 M€' : '', off: !can || g.mc < 8 || g.mil.includes(m[0]), go: () => this.act((x) => { x.mc -= 8; x.mil.push(m[0]); }, 'Tytuł zdobyty: ' + m[0] + '.') }));
+    if (tab === 'gracze') return [['#i-temp', 'WT', g.wt, 25], ['#i-cele', 'Punkty', g.wt + cnt('G') + cnt('C') * 2 + g.mil.length * 5, 30], ['#i-mc', 'Produkcja M€', g.p.mc, 15], ['#i-st', 'Miasta', cnt('C'), 1], ['#i-pl', 'Zieleń', cnt('G'), 2], ['#i-kt', 'Karty w ręce', g.hand.length, 6], ['#i-kolonie', 'Kolonie', 2, 3]].map((v) => ({ ico: v[0], t: v[1], s: 'Ty ' + v[2] + ', Zielony ' + v[3], bar: v[2] / (v[2] + v[3]) * 100 + '%', barbg: 'var(--op)', barc: 'var(--me)', btn: '' }));
+    return [];
+  }
+  renderVals() {
+    const s = this.state, g = s.g, can = s.turn === 'y' && g.acts > 0 && !s.pend, cells = this.cells();
+    const near = (a, ks) => cells.some((b) => ks.includes(b.k) && b !== a && Math.hypot(a.x - b.x, a.y - b.y) < 75);
+    const free = (c) => '.stpk'.includes(c.k);
+    const slots = !s.pend ? [] : cells.filter((c) => s.pend === 'O' ? c.k === 'o' : s.pend === 'G' ? free(c) && near(c, 'GC') : free(c) && !near(c, 'Cc'));
+    const hexes = cells.map((c0) => {
+      const uk = UNDER[c0.r + ',' + c0.i], c = s.bare && 'OGCgc'.includes(c0.k) ? { ...c0, k: uk || (c0.k === 'O' ? 'o' : '.') } : c0;
+      const b = { s: '#i-st', t: '#i-ti', p: '#i-pl', k: '#i-kt' }[c.k], own = 'GC'.includes(c.k) ? 'y' : 'gc'.includes(c.k) ? 'z' : '';
+      return { tr: 'translate(' + c.x + ' ' + c.y + ')', ref: '#t-' + ('.stpk'.includes(c.k) ? 'e' : c.k === 'g' ? 'G' : c.k === 'c' ? 'C' : c.k), bonus: b ? [{ ref: b, x: -9 }] : [], mark: own === 'y' ? YOU : own === 'z' ? OPP : 'M0 0', mc: own === 'y' ? 'var(--me)' : 'var(--op)' };
+    });
+    const oc = g.map.join('').split('O').length - 1;
+    const seg = (n, on, marks) => Array.from({ length: n }, (_, i) => ({ c: i < on ? 'var(--acc)' : marks.includes(i) ? 'var(--he)' : 'var(--line)', on: i < on, mark: marks.includes(i), h: marks.includes(i) ? '16px' : '10px' }));
+    const P = (ico, name, val, n, on, marks, short) => ({ ico, name, val, short: short || name, seg: seg(n, on, marks), pct: on / n * 100 + '%', rot: 'rotate(' + (-120 + on / n * 240) + ' 50 50)', dash: on / n * 66.7 + ' 100' });
+    const params = [P('#i-temp', 'Temperatura', minus(g.temp) + '°C', 19, (g.temp + 30) / 2, [2, 4, 14]), P('#i-o2', 'Tlen', g.o2 + '%', 14, g.o2, [7]), P('#i-oc', 'Oceany', oc + ' z 9', 9, oc, []), P('#i-ven', 'Wenus', g.ven + '%', 15, g.ven / 2, [3, 7])];
+    const inf = (i) => {
+      const c = CARDS[i], nd = this.need(c, g), y = this.pay(c, g), low = y.m > g.mc, ok = can && !nd && !low;
+      const stat = nd || (low ? 'Brakuje ' + (y.m - g.mc) + ' M€' : 'Do zagrania'), on = s.sel === i;
+      return { name: c.n, cost: y.cost, old: y.cost < c.c ? c.c : 0, step: y.max > 0, sico: '#i-' + y.k, sname: y.k === 'st' ? 'Stal' : 'Tytan', u: y.u, m: y.m, less: () => this.setState({ pu: Math.max(0, y.u - 1) }), more: () => this.setState({ pu: Math.min(y.max, y.u + 1) }), tags: c.tg.map((t) => ({ ref: '#i-' + t })), stat, stc: nd || low ? 'var(--mut)' : 'var(--acc)', okk: !nd && !low, on, ring: on ? 'var(--acc)' : 'transparent', bg: on ? 'var(--sel)' : 'transparent', up: on ? '-10px' : '0px', art: '#c-' + i, tagTxt: c.tt, txt: c.x, req: c.t !== undefined ? 'Wymaga ' + minus(c.t) + '°C, teraz jest ' + minus(g.temp) + '°C.' : c.o2 ? 'Wymaga ' + c.o2 + '% tlenu, teraz jest ' + g.o2 + '%.' : 'Bez wymagań.', pay: y.max ? '' : 'Zapłacisz ' + y.m + ' M€.', off: !ok, cta: nd || low ? stat : can ? 'Zagraj kartę' : 'Czekaj na swoją turę',
+        pick: () => this.setState(CFG.cardPanel ? { pu: null, sel: on ? null : i, tab: on ? null : 'karta', msg: '' } : { pu: null, sel: on && CFG.toggle ? null : i, msg: '' }),
+        go: () => this.act((x) => { if (y.k) x[y.k] -= y.u; x.mc -= y.m; x.hand = x.hand.filter((h) => h !== i); x.played.push({ n: c.n, k: c.tg.includes('ev') ? 'e' : 'n', s: c.x, tg: c.tg }); c.f(x); }, 'Zagrano: ' + c.n + '.', c.tile) };
+    };
+    const isHand = s.tab === 'karty', all = this.allRows(s.tab, g, can), isLog = s.tab === 'log', per = isHand ? CFG.hand : isLog ? CFG.log : all.length <= CFG.rows ? CFG.rows : CFG.rows - (CFG.step === undefined ? 1 : CFG.step), len = isHand ? g.hand.length : isLog ? g.log.length : all.length, pages = Math.max(1, Math.ceil(len / per)), pg = Math.min(s.page, pages - 1);
+    const hv = g.hand.slice(); if (s.sort === 1) hv.sort((a, b) => CARDS[a].c - CARDS[b].c); if (s.sort === 2) hv.sort((a, b) => inf(b).okk - inf(a).okk);
+    const card = s.sel !== null && g.hand.includes(s.sel) && (CFG.cardPanel ? s.tab === 'karta' : true) ? inf(s.sel) : null;
+    const playable = g.hand.filter((i) => inf(i).okk).length;
+    const mini = { mapa: '', karty: playable + ' do zagrania', akcje: g.he >= 8 ? 'Możesz ogrzać' : 'Projekty', kolonie: g.traded ? 'Statek w drodze' : 'Statek czeka', polityka: 'Rządzą Ogrodnicy', cele: this.allRows('cele', g, can).some((m) => m.btn === '8 M€') ? 'Tytuł do wzięcia' : 'W toku', gracze: 'WT ' + g.wt + ' do 25' };
+    const T = (CFG.tabs || TABS).map((t) => CFG.cardPanel && t[0] === 'karty' ? ['zagrane', 'Zagrane', t[2]] : t);
+    const inG = (k) => s.tab === k || GROUPS.some((e) => e[0][0] === k && !(CFG.cardPanel && k === 'karty') && e.some((t) => t[0] === s.tab));
+    const tabs = T.map((t) => ({ name: t[1], ico: t[2], sub: mini[t[0]], isMap: t[0] === 'mapa', notMap: t[0] !== 'mapa', on: inG(t[0]), bg: inG(t[0]) ? 'var(--tabon,var(--acc))' : t[3] || 'var(--tab,var(--panel))', fg: inG(t[0]) ? 'var(--tabonink,var(--on))' : 'var(--tabink,var(--ink))', go: () => this.setState({ tab: inG(t[0]) && CFG.closable ? null : t[0], page: 0, sel: CFG.keepSel ? s.sel : null }) }));
+    const grp = GROUPS.map((e) => CFG.cardPanel ? e.filter((t) => t[0] !== 'karty') : e).find((e) => e.length > 1 && e.some((t) => t[0] === s.tab)), sg = grp && !(card && CFG.back) ? grp : null;
+    const sellN = s.sell.filter((h) => g.hand.includes(h)), tool = card && CFG.back ? '' : isHand ? SORT[s.sort] : s.tab === 'zagrane' ? KIND[s.kind][1] : s.tab === 'sprzedaz' ? !sellN.length ? 'Wybierz karty' : 'Sprzedaj ' + sellN.length + ' za ' + sellN.length + ' M€' : '';
+    const sortGo = () => this.setState({ sort: (s.sort + 1) % 3, page: 0 });
+    const lead = CFG.nolead && sg ? '' : {zkart: 'Każdej karty użyjesz raz na generację.', sprzedaz: 'Każda karta daje 1 M€. Cała sprzedaż to jedna akcja.', zagrane: 'Talia: 182 karty, odrzucone: 24.', znaczniki: 'Twoje znaczniki i Zielonego. Budynki kosztują Cię 1 M€ mniej.',  akcje: 'Każda pozycja to jedna akcja.', kolonie: g.traded ? 'Statek wróci w następnej generacji.' : 'Jeden handel na generację, koszt 9 M€.', polityka: 'Następne zdarzenie: burza pyłowa, każdy traci 1 energię. Delegat kosztuje 5 M€.', cele: 'Tytuł kosztuje 8 M€ i daje 5 punktów. Zostały 3.', gracze: 'Kolejność tury: Ty, potem Zielony.' }[s.tab] || '';
+    return {
+      hexes, slots: slots.map((c) => ({ l: c.x / 6.24 + '%', t: c.y / 5.6 + '%', label: 'Połóż tutaj, rząd ' + (c.r + 1) + ', pole ' + (c.i + 1), go: () => this.place(c) })), params,
+      res: RES.map((r) => ({ ico: '#i-' + r[0], name: r[1], n: g[r[0]], prod: '+' + g.p[r[0]] })),
+      players: [{ name: 'Ty', wt: g.wt, c: 'var(--me)', mark: YOU, ring: s.turn === 'y' ? 'var(--me)' : 'transparent' }, { name: 'Zielony', wt: 25, c: 'var(--op)', mark: OPP, ring: s.turn === 'z' ? 'var(--op)' : 'transparent' }],
+      hand: (isHand || CFG.cardPanel ? hv.slice(CFG.cardPanel ? 0 : pg * per, CFG.cardPanel ? 99 : pg * per + per) : []).map(inf), isHand, isMap: s.tab === 'mapa', notMap: s.tab !== 'mapa',
+      tabs, open: !!s.tab && (s.tab !== 'karta' || !!card) && !(CFG.sheet && s.pend), closable: CFG.closable, title: card && (CFG.back || !isHand) ? card.name : ({ karty: 'Karty w ręce' }[s.tab] || (TABS.concat([['zagrane', 'Zagrane karty']]).find((t) => t[0] === s.tab) || ['', ''])[1]), lead: card ? '' : lead, rows: all.slice(pg * per, pg * per + per), hasRows: !card && all.length > 0, card, noCard: !card,
+      pT: params[0], pO: params[1], pC: params[2], pV: params[3], showHand: isHand && !card, oneAct: s.turn === 'y' ? 'Akcje: ' + g.acts : 'Gra Zielony',
+      segs: (sg || []).map((e) => ({ name: e[1], on: e[0] === s.tab, go: () => this.setState({ tab: e[0], page: 0, conf: false, msg: '', sel: CFG.keepSel ? s.sel : null }) })), hasSegs: !!sg, noSegs: !sg,
+      isTags: s.tab === 'znaczniki', isLog, tagRows: TAGN.map((t) => ({ ico: '#i-' + t[0], name: t[1], a: g.played.filter((p) => p.k !== 'e' && p.tg.includes(t[0])).length, b: t[2] })),
+      logs: isLog ? g.log.slice(pg * per, pg * per + per).map((l) => ({ g: l[0], d: l[1] === 'z' ? OPP : YOU, c: l[1] === 'y' ? 'var(--me)' : l[1] === 'z' ? 'var(--op)' : 'var(--mut)', t: l[2] })) : [],
+      tool, toolOff: s.tab === 'sprzedaz' && (!can || !sellN.length), foot: !!tool || (!card && pages > 1), sortGo, sortTxt: SORT[s.sort],
+      toolGo: isHand ? sortGo : s.tab === 'zagrane' ? () => this.setState({ kind: (s.kind + 1) % 4, page: 0 }) : () => this.act((x) => { x.mc += sellN.length; x.hand = x.hand.filter((h) => !sellN.includes(h)); }, 'Sprzedane karty: ' + sellN.length + '.'),
+      off: [['Fobos', 588, 40], ['Orbita', 588, 488]].map((o) => ({ name: o[0], tr: 'translate(' + o[1] + ' ' + o[2] + ')', fs: CFG.phone ? 24 : 15, y: CFG.phone ? 54 : 47 })), bare: s.bare, eye: () => this.setState({ bare: !s.bare }), eyeTxt: s.bare ? 'Pokaż kafelki' : 'Ukryj kafelki i pokaż premie', eyeTop: CFG.eye || '0', eyeBg: s.bare ? 'var(--acc)' : 'var(--panel)', eyeFg: s.bare ? 'var(--on)' : 'var(--ink)', noPend: !s.pend, pendTxt: s.pend ? s.msg : '', notHand: !isHand, notHM: !isHand && s.tab !== 'mapa', mapH: s.pend ? '440px' : '290px', mapW: s.pend ? '374px' : '308px',
+      paged: !card && pages > 1, pageTxt: pg + 1 + ' z ' + pages, prev: () => this.setState({ page: Math.max(0, pg - 1) }), next: () => this.setState({ page: Math.min(pages - 1, pg + 1) }),
+      close: () => this.setState({ tab: card && CFG.back ? 'karty' : null, sel: null }), unpick: () => this.setState({ sel: null }),
+      msg: s.msg, waiting: s.turn !== 'y' || !!s.pend, turnTxt: s.turn === 'y' ? 'twoja tura' : 'gra Zielony', gen: g.gen, actsTxt: s.turn !== 'y' ? 'Zielony wykonuje ruch.' : s.pend ? 'Wskaż pole na mapie.' : g.acts ? 'Pozostałe akcje: ' + g.acts : 'Brak akcji. Zakończ turę.', dots: [0, 1].map((i) => ({ c: s.turn === 'y' && i < g.acts ? 'var(--me)' : 'transparent' })),
+      undo: () => { const h = s.hist; if (h.length && s.turn === 'y') this.setState({ g: h[h.length - 1].g, sel: h[h.length - 1].sel, tab: h[h.length - 1].tab, hist: h.slice(0, -1), pend: null, msg: 'Cofnięto ostatnią akcję.' }); },
+      end: () => { this.setState({ turn: 'z', hist: [], msg: '', sel: null }); clearTimeout(this.tm); this.tm = setTimeout(() => { const n = this.copy(); n.acts = 2; n.log.unshift([n.gen, 'z', 'Zielony wykonał ruch.']); this.setState({ g: n, turn: 'y', msg: 'Zielony skończył. Twoja tura.' }); }, 1800); }
+    };
+  }
+}
+</script>
+</body>
+</html>
