@@ -535,7 +535,6 @@ describe('ActionsPanel', () => {
     const wrapper = await openSection(view(), 'other');
 
     expect(titles(wrapper)).deep.eq([
-      'Trade with a colony tile',
       'Send a delegate in an area (5 M€)',
       'All actions (list)',
     ]);

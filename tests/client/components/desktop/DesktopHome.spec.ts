@@ -6,9 +6,9 @@ import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
 import SelectSpace from '@/client/components/SelectSpace.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
-import Colony from '@/client/components/colonies/Colony.vue';
 import CardDetailPanel from '@/client/components/desktop/CardDetailPanel.vue';
 import CardsPanel from '@/client/components/desktop/CardsPanel.vue';
+import ColoniesPanel from '@/client/components/desktop/ColoniesPanel.vue';
 import CompactCard from '@/client/components/desktop/CompactCard.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
@@ -348,7 +348,7 @@ describe('DesktopHome', () => {
       expect(rows()).to.have.members(thisPlayer.tableau.map((card) => card.name));
 
       await wrapper.find('nav [data-test=colonies]').trigger('click');
-      expect(content().findAllComponents(Colony)).to.have.length(game.colonies.length);
+      expect(content().findComponent(ColoniesPanel).exists()).to.be.true;
 
       await wrapper.find('nav [data-test=politics]').trigger('click');
       expect(content().findComponent(Turmoil).exists()).to.be.true;
@@ -429,6 +429,32 @@ describe('DesktopHome', () => {
       body: {requestId: ownTurn.requestId, type: 'or', index, response: {type: 'or', index: 0, response: {type: 'option'}}},
     }]);
     expect(selectedTab(wrapper)).eq('goals');
+  });
+
+  it('trades with a colony through the prompt', async () => {
+    const {wrapper, requests} = createGame(ownTurn);
+    await wrapper.find('nav [data-test=colonies]').trigger('click');
+
+    await wrapper.find('[data-test=Pluto] [data-test=button]').trigger('click');
+    await flushPromises();
+
+    const index = ownTurn.waitingFor.options.findIndex(({title}) => title === 'Trade with a colony tile');
+    expect(requests).deep.eq([{
+      url: 'player/input?id=' + ownTurn.id,
+      body: {
+        requestId: ownTurn.requestId,
+        type: 'or',
+        index,
+        response: {
+          type: 'and',
+          responses: [
+            {type: 'or', index: 0, response: {type: 'option'}},
+            {type: 'colony', colonyName: 'Pluto'},
+          ],
+        },
+      },
+    }]);
+    expect(selectedTab(wrapper)).eq('colonies');
   });
 
   it('replaces the original action menu, and only that', async () => {

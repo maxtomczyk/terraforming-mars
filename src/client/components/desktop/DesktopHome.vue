@@ -84,14 +84,7 @@
           :order="handOrder"
           @select="toggleCard" />
         <ActionsPanel v-else-if="tab === 'actions'" :playerView="playerView" @respond="respond" />
-        <div v-else-if="tab === 'colonies'" class="desktop-colonies">
-          <div v-for="player in playerView.players" :key="player.color" class="colonies-player-fleets">
-            <div v-for="idx in range(Math.max(0, player.fleetSize - player.tradesThisGeneration))"
-              :key="idx"
-              :class="'colonies-fleet colonies-fleet-' + player.color"></div>
-          </div>
-          <Colony v-for="colony in game.colonies" :key="colony.name" :colony="colony" :active="colony.isActive" />
-        </div>
+        <ColoniesPanel v-else-if="tab === 'colonies'" :playerView="playerView" @respond="respond" />
         <div v-else-if="tab === 'politics'" class="desktop-wide">
           <Turmoil v-if="game.turmoil !== undefined" :turmoil="game.turmoil" />
         </div>
@@ -123,13 +116,13 @@ import {computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch} fro
 import GameBoardView from '@/client/components/GameBoardView.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
-import Colony from '@/client/components/colonies/Colony.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import ActionsPanel from '@/client/components/desktop/ActionsPanel.vue';
 import CardDetailPanel from '@/client/components/desktop/CardDetailPanel.vue';
 import CardsPanel from '@/client/components/desktop/CardsPanel.vue';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
+import ColoniesPanel from '@/client/components/desktop/ColoniesPanel.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
@@ -156,7 +149,6 @@ import {InputResponse} from '@/common/inputs/InputResponse';
 import {CardModel} from '@/common/models/CardModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {SpaceId} from '@/common/Types';
-import {range} from '@/common/utils/utils';
 
 /** Class on `html` that turns on the page-wide rules in `desktop.less`. */
 const PAGE_CLASS = 'desktop-ui';
@@ -333,9 +325,5 @@ onBeforeUnmount(() => {
 
 .desktop-wide {
   zoom: .55;
-}
-
-.desktop-colonies {
-  zoom: .7;
 }
 </style>
