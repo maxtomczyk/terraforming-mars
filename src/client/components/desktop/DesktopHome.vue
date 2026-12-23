@@ -94,7 +94,7 @@
         <GoalsPanel v-else-if="tab === 'goals'" :playerView="playerView" @respond="respond" />
         <PlayersPanel v-else-if="tab === 'players'" :playerView="playerView" :log="log" :start="start" @spaceClicked="highlightSpace" />
       </SidePanel>
-      <NavRail :tabs="tabs" :selected="visibleTab" @select="openTab" />
+      <NavRail :playerView="playerView" :tabs="tabs" :selected="visibleTab" @select="openTab" />
     </main>
     <footer class="desktop-footer">
       <HandBar :playerView="playerView"

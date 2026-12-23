@@ -15,12 +15,23 @@
       </span>
       <img v-else class="desktop-rail-icon" :class="'desktop-rail-icon--' + tab" :src="ICONS[tab]" alt="">
       {{ $t(PANEL_TAB_NAMES[tab]) }}
+      <span v-if="dots[tab] !== undefined && tab !== selected"
+        class="desktop-rail-dot"
+        role="img"
+        :aria-label="dots[tab]"
+        :title="dots[tab]"
+        data-test="dot"></span>
     </button>
   </nav>
 </template>
 
 <script setup lang="ts">
+import {computed} from 'vue';
+import {ActionMenu} from '@/client/components/desktop/ActionMenu';
+import {GoalSummary} from '@/client/components/desktop/GoalSummary';
 import {PANEL_TAB_NAMES, PanelTab} from '@/client/components/desktop/PanelTab';
+import {$t} from '@/client/directives/i18n';
+import {PlayerViewModel} from '@/common/models/PlayerModel';
 
 const ICONS: Readonly<Record<Exclude<PanelTab, 'players'>, string>> = {
   now: 'assets/misc/circle-checkmark.png',
@@ -31,7 +42,8 @@ const ICONS: Readonly<Record<Exclude<PanelTab, 'players'>, string>> = {
   goals: 'assets/ma/terraformer.png',
 };
 
-defineProps<{
+const props = defineProps<{
+  playerView: PlayerViewModel;
   tabs: ReadonlyArray<PanelTab>;
   /** The tab on screen. `undefined` while the panel is hidden. */
   selected: PanelTab | undefined;
@@ -40,6 +52,14 @@ defineProps<{
 const emit = defineEmits<{
   select: [tab: PanelTab];
 }>();
+
+/** What waits for this player in a tab, translated. Tabs where nothing waits are left out. */
+const dots = computed((): Readonly<Partial<Record<PanelTab, string>>> => ({
+  // Having a ship is not enough. The server offers a trade only when the player can pay and a colony is free.
+  colonies: ActionMenu.from(props.playerView.waitingFor)?.get('trade') === undefined ? undefined : $t('Trade ship waiting'),
+  // Unlike a trade, this also shows on a rival's turn and when the player can't pay yet.
+  goals: GoalSummary.claimable(props.playerView).length === 0 ? undefined : $t('Milestone to claim'),
+}));
 </script>
 
 <style scoped>
@@ -51,6 +71,7 @@ const emit = defineEmits<{
 }
 
 .desktop-rail-button {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -75,6 +96,16 @@ const emit = defineEmits<{
 .desktop-rail-button[aria-pressed="true"] {
   background: var(--acc);
   color: var(--on);
+}
+
+.desktop-rail-dot {
+  position: absolute;
+  top: .45rem;
+  right: .55rem;
+  width: .8rem;
+  height: .8rem;
+  border-radius: 50%;
+  background: var(--me);
 }
 
 .desktop-rail-icon {
