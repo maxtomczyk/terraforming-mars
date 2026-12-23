@@ -6,14 +6,15 @@ import Board from '@/client/components/Board.vue';
 import Milestones from '@/client/components/Milestones.vue';
 import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
 import SelectSpace from '@/client/components/SelectSpace.vue';
-import SortableCards from '@/client/components/SortableCards.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
+import CompactCard from '@/client/components/desktop/CompactCard.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
+import HandBar from '@/client/components/desktop/HandBar.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
@@ -327,7 +328,7 @@ describe('DesktopHome', () => {
       expect(wrapper.find('.desktop-map').findComponent(MarsMap).props('game')).deep.eq(game);
       expect(wrapper.findComponent(Board).exists()).to.be.false;
       expect(wrapper.find('.desktop-resources').findComponent(ResourceColumn).props('player')).deep.eq(thisPlayer);
-      expect(wrapper.find('.desktop-hand').findAllComponents(Card)).to.have.length(cardsInHand.length);
+      expect(wrapper.find('.desktop-hand').findAllComponents(CompactCard)).to.have.length(cardsInHand.length);
 
       const content = () => wrapper.find('[data-test=content]');
 
@@ -567,35 +568,51 @@ describe('DesktopHome', () => {
       cardsInHand: [{name: CardName.ANTS}],
     }));
 
-    expect(wrapper.find('[data-test=hand-count]').text()).eq('3');
-    expect(wrapper.findComponent(SortableCards).props('cards').map((card) => card.name))
+    expect(wrapper.findComponent(HandBar).props('cards').map((card) => card.name))
       .deep.eq([CardName.DONATION, CardName.HAL9000, CardName.ANTS]);
   });
 
-  it('sorts the hand', async () => {
-    const wrapper = createWrapper(view({cardsInHand: [{name: CardName.ANTS}, {name: CardName.ALGAE}]}));
+  it('shows the selected card in full until it is clicked again or leaves the hand', async () => {
+    const cardsInHand = [{name: CardName.ANTS}, {name: CardName.ALGAE}];
+    const wrapper = createWrapper(view({cardsInHand}));
+    const cards = () => wrapper.findAll('.desktop-hand-card');
+    const pressed = () => cards().map((card) => card.attributes('aria-pressed'));
+    const shown = () => wrapper.find('[data-test=selected-card]');
+    // jsdom has no layout, so it implements neither of these.
+    vi.stubGlobal('matchMedia', () => ({matches: false}));
+    for (const card of cards()) {
+      card.element.scrollIntoView = () => {};
+    }
+    await wrapper.find('[data-test=hide]').trigger('click');
 
-    await wrapper.find('[data-test=sort-by-cost]').trigger('click');
-    await wrapper.find('[data-test=sort-by-cost]').trigger('click');
+    await cards()[1].trigger('click');
+    expect(isPanelVisible(wrapper)).to.be.true;
+    expect(selectedTab(wrapper)).eq('cards');
+    expect(shown().findComponent(Card).props('card').name).eq(CardName.ALGAE);
+    expect(pressed()).deep.eq(['false', 'true']);
 
-    expect(wrapper.findComponent(SortableCards).props('sortOrder')).deep.eq({key: 'cost', reversed: true});
+    await cards()[1].trigger('click');
+    expect(shown().exists()).to.be.false;
+    expect(pressed()).deep.eq(['false', 'false']);
+
+    // While another tab covers the card, a click brings it back.
+    await cards()[0].trigger('click');
+    await wrapper.find('nav [data-test=goals]').trigger('click');
+    expect(pressed()).deep.eq(['false', 'false']);
+    await cards()[0].trigger('click');
+    expect(shown().findComponent(Card).props('card').name).eq(CardName.ANTS);
+
+    await wrapper.setProps({playerView: view({cardsInHand: [{name: CardName.ALGAE}]})});
+    expect(shown().exists()).to.be.false;
+    expect(selectedTab(wrapper)).eq('cards');
   });
 
-  it('remembers that the hand is hidden', async () => {
+  it('lays the turn box flat next to a hidden hand', async () => {
     const wrapper = createWrapper();
-    const hand = () => wrapper.findComponent(SortableCards).element as HTMLElement;
-    const toggle = wrapper.find('[data-test=toggle-hand]');
-    expect(toggle.attributes('aria-expanded')).eq('true');
-
-    await toggle.trigger('click');
-    expect(hand().style.display).eq('none');
-    expect(toggle.attributes('aria-expanded')).eq('false');
-    expect(wrapper.findComponent(TurnBox).props('compact')).to.be.true;
-    expect(PreferencesManager.INSTANCE.values().hide_hand).to.be.true;
-
-    await toggle.trigger('click');
-    expect(hand().style.display).eq('');
     expect(wrapper.findComponent(TurnBox).props('compact')).to.be.false;
-    expect(PreferencesManager.INSTANCE.values().hide_hand).to.be.false;
+
+    await wrapper.find('[data-test=toggle-hand]').trigger('click');
+
+    expect(wrapper.findComponent(TurnBox).props('compact')).to.be.true;
   });
 });

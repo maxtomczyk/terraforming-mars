@@ -74,6 +74,13 @@
           </div>
         </template>
         <template v-if="tab === 'cards'">
+          <!-- Compact cards leave out text. Until there is a panel for the details, this shows all of it. -->
+          <div v-if="selectedCard !== undefined" data-test="selected-card">
+            <DynamicTitle title="Selected card" :color="thisPlayer.color" />
+            <div class="cardbox">
+              <Card :card="selectedCard" />
+            </div>
+          </div>
           <DynamicTitle title="Played Cards" :color="thisPlayer.color" />
           <div v-for="card in playedCards.single" :key="card.name" class="cardbox">
             <Card :card="card" :actionUsed="isCardActivated(card, thisPlayer)" :cubeColor="thisPlayer.color" />
@@ -119,23 +126,10 @@
       <NavRail :tabs="tabs" :selected="visibleTab" @select="openTab" />
     </main>
     <footer class="desktop-footer">
-      <section class="desktop-hand" aria-labelledby="desktop-hand-title">
-        <div class="desktop-hand-head">
-          <h2 id="desktop-hand-title">{{ $t('Cards In Hand') }}</h2>
-          <span class="desktop-hand-count" data-test="hand-count">{{ cardsInHand.length }}</span>
-          <CardSortButtons v-model:sortOrder="handSortOrder" />
-          <button type="button"
-            class="btn btn-tiny"
-            :aria-expanded="handVisible"
-            data-test="toggle-hand"
-            @click="toggleHand">{{ $t(handVisible ? 'hide' : 'show') }}</button>
-        </div>
-        <SortableCards v-show="handVisible"
-          v-model:sortOrder="handSortOrder"
-          class="desktop-hand-cards"
-          :playerId="playerView.id"
-          :cards="cardsInHand" />
-      </section>
+      <HandBar :playerView="playerView"
+        :cards="cardsInHand"
+        :selected="visibleTab === 'cards' ? selectedCard?.name : undefined"
+        @select="toggleCard" />
       <TurnBox :playerView="playerView" :compact="!handVisible" @respond="respond" />
     </footer>
   </div>
@@ -145,10 +139,8 @@
 import {computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch} from 'vue';
 import {getCard} from '@/client/cards/ClientCardManifest';
 import Awards from '@/client/components/Awards.vue';
-import CardSortButtons from '@/client/components/CardSortButtons.vue';
 import GameBoardView from '@/client/components/GameBoardView.vue';
 import Milestones from '@/client/components/Milestones.vue';
-import SortableCards from '@/client/components/SortableCards.vue';
 import StackedCards from '@/client/components/StackedCards.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
@@ -159,6 +151,7 @@ import ActionsPanel from '@/client/components/desktop/ActionsPanel.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
+import HandBar from '@/client/components/desktop/HandBar.vue';
 import {MapSelection} from '@/client/components/desktop/MapSelection';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import NavRail from '@/client/components/desktop/NavRail.vue';
@@ -176,8 +169,8 @@ import UndergroundTokens from '@/client/components/underworld/UndergroundTokens.
 import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
 import {getCardsByType, isCardActivated} from '@/client/utils/CardUtils';
 import {setDocumentTitle} from '@/client/utils/documentTitle';
-import {getPreferences, PreferencesManager} from '@/client/utils/PreferencesManager';
-import {SortOrder} from '@/client/utils/SortOrder';
+import {getPreferences} from '@/client/utils/PreferencesManager';
+import {CardName} from '@/common/cards/CardName';
 import {CardType} from '@/common/cards/CardType';
 import {InputResponse} from '@/common/inputs/InputResponse';
 import {CardModel} from '@/common/models/CardModel';
@@ -194,8 +187,8 @@ const props = defineProps<{
 
 const tab = ref<PanelTab>('now');
 const panelOpen = ref(true);
-/** Current sort order of the hand. `undefined` before the player picks one and after they reorder by hand. */
-const handSortOrder = ref<SortOrder | undefined>(undefined);
+/** The card in the hand that the player chose. It may have left the hand since. */
+const selectedName = ref<CardName>();
 /** True while the boards show the bonuses under the tiles. */
 const tilesHidden = ref(false);
 const gameBoard = ref<InstanceType<typeof GameBoardView>>();
@@ -213,6 +206,9 @@ const cardsInHand = computed((): Array<CardModel> => {
   const {preludeCardsInHand, ceoCardsInHand, cardsInHand} = props.playerView;
   return [...preludeCardsInHand, ...ceoCardsInHand, ...cardsInHand];
 });
+
+/** The card to show in full. `undefined` when none is chosen, or when it is no longer in the hand. */
+const selectedCard = computed(() => cardsInHand.value.find((card) => card.name === selectedName.value));
 
 /** This player's tableau. Cards without an action or an ongoing effect are stacked. */
 const playedCards = computed(() => {
@@ -302,8 +298,14 @@ function highlightSpace(spaceId: SpaceId) {
   marsMap.value?.highlightSpace(spaceId);
 }
 
-function toggleHand() {
-  PreferencesManager.INSTANCE.set('hide_hand', handVisible.value);
+/** Shows a card of the hand in the panel, or closes it if it is on screen. */
+function toggleCard(name: CardName) {
+  if (visibleTab.value === 'cards' && selectedName.value === name) {
+    selectedName.value = undefined;
+    return;
+  }
+  selectedName.value = name;
+  openTab('cards');
 }
 
 // The server gives every prompt its own `requestId`, so other updates leave the panel alone.
@@ -371,41 +373,5 @@ onBeforeUnmount(() => {
 
 .desktop-colonies {
   zoom: .7;
-}
-
-.desktop-hand-head {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  min-height: 2.1rem;
-}
-
-.desktop-hand-head h2 {
-  font-size: 1.1rem;
-}
-
-.desktop-hand-count {
-  margin-right: auto;
-  padding: .15rem .7rem;
-  border-radius: 99px;
-  background: var(--acc);
-  color: var(--on);
-}
-
-.desktop-hand-cards {
-  position: relative;
-  isolation: isolate;
-  overflow: auto hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--mut) transparent;
-}
-
-.desktop-hand-cards :deep(.sortable-cards) {
-  display: flex;
-  zoom: .65;
-}
-
-.desktop-hand-cards :deep(.sortable-cards > div) {
-  flex: none;
 }
 </style>
