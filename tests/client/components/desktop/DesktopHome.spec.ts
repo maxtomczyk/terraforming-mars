@@ -11,6 +11,7 @@ import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
+import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
@@ -151,11 +152,13 @@ describe('DesktopHome', () => {
   it('honours the remove background preference', async () => {
     const wrapper = createWrapper();
     expect(wrapper.classes()).does.not.contain('desktop-home--plain');
+    expect(wrapper.findComponent(DustBackground).exists()).to.be.true;
 
     PreferencesManager.INSTANCE.set('remove_background', true);
     await wrapper.vm.$nextTick();
 
     expect(wrapper.classes()).to.contain('desktop-home--plain');
+    expect(wrapper.findComponent(DustBackground).exists()).to.be.false;
   });
 
   for (const component of [GameMenu, GameInfoBox, ParameterBar]) {

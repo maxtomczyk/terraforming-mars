@@ -74,6 +74,8 @@ html.desktop-ui {
   display: flex;
   flex-direction: column;
   position: relative;
+  // Keeps `DustBackground`, which is behind everything else, in front of the background below.
+  isolation: isolate;
   // The page scrolls only when the window is smaller than this minimum.
   min-width: 1024px;
   height: ~"max(100dvh, 600px)";

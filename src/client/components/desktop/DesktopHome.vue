@@ -1,5 +1,6 @@
 <template>
   <div id="desktop-home" :class="{'desktop-home--plain': getPreferences().remove_background, 'with-turmoil': game.turmoil !== undefined}">
+    <DustBackground v-if="!getPreferences().remove_background" />
     <header class="desktop-header">
       <div class="desktop-game-info">
         <GameMenu :playerView="playerView" />
@@ -145,6 +146,7 @@ import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
+import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import {MapSelection} from '@/client/components/desktop/MapSelection';
