@@ -1,0 +1,178 @@
+<template>
+  <div class="map-space">
+    <svg v-if="hex !== undefined" class="map-space-hex" viewBox="-32 -37 64 74" aria-hidden="true" data-test="hex">
+      <path d="M0-37l32 18.5v37L0 37l-32-18.5v-37z" :fill="hex.fill" :fill-opacity="hex.opacity" />
+      <image :href="hex.border" x="-34" y="-38.5" width="68" height="77" preserveAspectRatio="none" />
+      <template v-if="showSymbol">
+        <image v-if="hex.symbol === 'ocean'"
+          href="assets/tiles/ocean.png" x="-18" y="-21" width="36" height="42" opacity=".8" data-test="ocean" />
+        <!-- The volcano is one picture in a sheet of many. -->
+        <svg v-else-if="hex.symbol === 'volcano'"
+          x="-20" y="-23" width="40" height="46" viewBox="246 25 47 54" data-test="volcano">
+          <image href="assets/board_icons.png" width="630" height="150" />
+        </svg>
+      </template>
+    </svg>
+    <div class="map-space-content">
+      <BoardSpaceTile v-if="space.tileType !== undefined" class="map-space-tile" :space="space" :aresExtension="aresExtension" />
+      <Bonus v-if="showBonus" class="map-space-bonuses" :bonus="space.bonus" />
+      <div v-if="space.gagarin !== undefined" class="gagarin" :class="{visited: space.gagarin !== 0}" data-test="gagarin"></div>
+      <div v-if="space.cathedral" class="board-cube--cathedral" data-test="cathedral"></div>
+      <div v-if="space.nomads" class="board-cube--nomad" data-test="nomads"></div>
+      <BoardSpaceCube v-if="space.cube !== undefined" class="map-space-cube" :cube="space.cube" />
+      <UndergroundToken v-if="claimedToken !== undefined" :token="claimedToken" location="board" />
+      <div v-if="space.excavator !== undefined"
+        :class="'underground-excavator underground-excavator--' + space.excavator"
+        data-test="excavator"></div>
+      <div v-if="space.spaceType === SpaceType.DEFLECTION_ZONE"
+        class="map-space-shield board-space-type-deflection-zone"
+        data-test="deflection-zone"></div>
+      <PlayerShape v-if="space.color !== undefined" class="map-space-owner" :color="space.color" data-test="owner" />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {computed} from 'vue';
+import Bonus from '@/client/components/Bonus.vue';
+import BoardSpaceCube from '@/client/components/board/BoardSpaceCube.vue';
+import BoardSpaceTile from '@/client/components/board/BoardSpaceTile.vue';
+import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
+import UndergroundToken from '@/client/components/underworld/UndergroundToken.vue';
+import {SpaceType} from '@/common/boards/SpaceType';
+import {SpaceModel} from '@/common/models/SpaceModel';
+import {ClaimedToken} from '@/common/underworld/UnderworldPlayerData';
+
+/** The look of an empty space. */
+type Hex = {
+  fill: string;
+  opacity: number;
+  border: string;
+  symbol?: 'ocean' | 'volcano';
+};
+
+const LAND: Hex = {fill: '#3a1520', opacity: .45, border: 'assets/hex_white.png'};
+const NOCTIS: Hex = {...LAND, fill: '#fff', opacity: .4};
+const VOLCANIC: Hex = {...LAND, border: 'assets/hex_volcanic.png', symbol: 'volcano'};
+const OCEAN: Hex = {fill: '#1f4a66', opacity: .8, border: 'assets/hex_blue.png', symbol: 'ocean'};
+const COVE: Hex = {...LAND, border: 'assets/pathfinders/cove.png'};
+const VOLCANIC_COVE: Hex = {...LAND, border: 'assets/pathfinders/volcanic-cove.png'};
+
+const props = defineProps<{
+  space: SpaceModel;
+  /** True when the game uses the Ares expansion, which has its own tiles with adjacency bonuses. */
+  aresExtension: boolean;
+}>();
+
+/** `undefined` for a space that is not part of the map. */
+const hex = computed((): Hex | undefined => {
+  const {spaceType, highlight} = props.space;
+  switch (spaceType) {
+  case SpaceType.RESTRICTED: return undefined;
+  case SpaceType.OCEAN: return OCEAN;
+  case SpaceType.COVE: return highlight === 'volcanic' ? VOLCANIC_COVE : COVE;
+  default:
+    switch (highlight) {
+    case 'volcanic': return VOLCANIC;
+    case 'noctis': return NOCTIS;
+    default: return LAND;
+    }
+  }
+});
+
+const isEmpty = computed(() => props.space.tileType === undefined && props.space.cube === undefined);
+const showBonus = computed(() => isEmpty.value && props.space.bonus.length > 0);
+/** The symbol would be behind the bonuses. The colour of the hex says the same. */
+const showSymbol = computed(() => isEmpty.value && !showBonus.value);
+
+const claimedToken = computed((): ClaimedToken | undefined => {
+  const token = props.space.undergroundResource;
+  return token === undefined ? undefined : {token, shelter: false, active: false};
+});
+</script>
+
+<style scoped>
+/*
+ * One px is one unit of `BoardLayout`. The map scales as a whole.
+ *
+ * This element has no `z-index`, so that everything on the hexes is above all hexes. Tiles are wider than their hex.
+ */
+.map-space {
+  position: relative;
+  width: 64px;
+  height: 74px;
+}
+
+.map-space-hex {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The existing tiles and markers are made for a hex of 46 by 51 px. */
+.map-space-content {
+  position: absolute;
+  z-index: 1;
+  top: 11.5px;
+  left: 9px;
+  width: 46px;
+  height: 51px;
+  transform: scale(1.5);
+}
+
+.map-space-tile,
+.map-space-cube,
+.map-space-shield {
+  position: absolute;
+  top: 0;
+  left: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* The common tiles have pictures that stay sharp on a large map. */
+.map-space-tile.board-space-tile--ocean,
+.map-space-tile.board-space-tile--greenery,
+.map-space-tile.board-space-tile--city {
+  top: -1.2px;
+  height: 53.4px;
+  background: center / contain no-repeat;
+  clip-path: none;
+}
+
+.map-space-tile.board-space-tile--ocean {
+  background-image: url(/assets/tiles/ocean.png);
+}
+
+/* The oxygen sign sticks out on the right. */
+.map-space-tile.board-space-tile--greenery {
+  width: 55px;
+  background-image: url(/assets/tiles/greenery.png);
+}
+
+.map-space-tile.board-space-tile--city {
+  background-image: url(/assets/tiles/city.png);
+}
+
+/* Enlarges the bonuses and moves them to the centre of the hex. */
+.map-space-bonuses {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.2);
+  transform-origin: 17px 10.5px;
+}
+
+.map-space-bonuses :deep(.board-space-bonus-pos--only) {
+  transform: scale(1.33);
+}
+
+.map-space-owner {
+  position: absolute;
+  z-index: 3;
+  top: 35px;
+  left: 15px;
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 0 1px var(--ink));
+}
+</style>

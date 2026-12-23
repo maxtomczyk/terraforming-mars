@@ -2,11 +2,11 @@ import {mount} from '@vue/test-utils';
 import {expect} from 'chai';
 import {afterEach, vi} from 'vitest';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
+import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import {ActionLabel} from '@/client/components/overview/ActionLabel';
 import PlayerTimer from '@/client/components/overview/PlayerTimer.vue';
 import {setTranslationsForTest} from '@/client/directives/i18n';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
-import {PLAYER_COLORS} from '@/common/Color';
 import pl from '@/locales/pl/ui.json';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
@@ -46,6 +46,7 @@ describe('PlayerChip', () => {
     expect(wrapper.find('[data-test=rating]').text()).eq('25');
     expect(wrapper.find('[data-test=first]').exists()).to.be.false;
     expect(wrapper.attributes('style')).to.contain('--player-green');
+    expect(wrapper.findComponent(PlayerShape).props('color')).eq('green');
     expect(wrapper.attributes('title')).eq('Ola: TR 25');
   });
 
@@ -77,15 +78,6 @@ describe('PlayerChip', () => {
       expect(wrapper.attributes('title')).eq(run.title);
     });
   }
-
-  it('has another shape for every color', () => {
-    const shapes = PLAYER_COLORS.map((color) => {
-      return createWrapper({player: fakePublicPlayerModel({color})}).find('path').attributes('d');
-    });
-
-    expect(shapes).does.not.include('');
-    expect(new Set(shapes).size).eq(PLAYER_COLORS.length);
-  });
 
   it('runs the clock only while the timer runs', async () => {
     vi.useFakeTimers({now: 0});

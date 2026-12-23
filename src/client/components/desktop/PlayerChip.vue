@@ -8,7 +8,7 @@
     @click="emit('select')">
     <span class="desktop-player-rating">
       <span v-if="isFirstPlayer" class="desktop-player-first" data-test="first">{{ $t('1st') }}</span>
-      <svg viewBox="-9 -9 18 18" aria-hidden="true"><path :d="SHAPES[player.color]" fill-rule="evenodd" /></svg>
+      <PlayerShape :color="player.color" />
       <span data-test="rating">{{ player.terraformRating }}</span>
     </span>
     <span class="desktop-player-name" data-test="name">{{ name }}</span>
@@ -23,28 +23,11 @@
 
 <script setup lang="ts">
 import {computed} from 'vue';
+import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import {ActionLabel} from '@/client/components/overview/ActionLabel';
 import PlayerTimer from '@/client/components/overview/PlayerTimer.vue';
 import {$t} from '@/client/directives/i18n';
-import {Color} from '@/common/Color';
 import {PublicPlayerModel} from '@/common/models/PlayerModel';
-
-/** Outline for every color, so that color is not the only signal. They resemble `SYMBOL_FOR_COLOR`. */
-const SHAPES: Readonly<Record<Color, string>> = {
-  red: 'M0-7.5L7.5 6h-15z',
-  blue: 'M-2.5-7.5h5v5h5v5h-5v5h-5v-5h-5v-5h5z',
-  black: 'M0 7.5L7.5-6h-15z',
-  yellow: 'M0-8L1.5-2.6 6.9-4 3 0 6.9 4 1.5 2.6 0 8-1.5 2.6-6.9 4-3 0-6.9-4-1.5-2.6z',
-  green: 'M0-7.5L7.5 0 0 7.5-7.5 0z',
-  purple: 'M-6.5 0a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0z',
-  orange: 'M-6-6H6V6H-6z',
-  pink: 'M0-8L8 0 0 8-8 0zM0-3.5L-3.5 0 0 3.5 3.5 0z',
-  turquoise: 'M-7-4L-4-7 0-3 4-7 7-4 3 0 7 4 4 7 0 3-4 7-7 4-3 0z',
-  clear: 'M-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0zM-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0z',
-  // Not player colors.
-  bronze: '',
-  neutral: '',
-};
 
 /** What the player is doing, in words. Labels that say nothing are missing. */
 const STATES = {
@@ -131,8 +114,6 @@ const description = computed(() => {
   flex: none;
   width: var(--i-own);
   height: var(--i-own);
-  fill: var(--c);
-  stroke: #1c0c14;
 }
 
 .desktop-player-first {
