@@ -1,6 +1,7 @@
 <template>
   <section ref="map" class="mars-map" :aria-label="$t('Board')">
     <div class="mars-map-layer" :style="layerStyle" data-test="layer">
+      <MarsGlobe class="mars-map-globe" :greening="Greening.forGame(game)" />
       <MapSpace v-for="{space, x, y} in layout.fields"
         :key="space.id"
         class="mars-map-space"
@@ -47,7 +48,9 @@
 import {computed, onBeforeUnmount, onMounted, ref, shallowRef, watch} from 'vue';
 import PurgeWarning from '@/client/components/common/PurgeWarning.vue';
 import {BoardLayout} from '@/client/components/desktop/BoardLayout';
+import {Greening} from '@/client/components/desktop/Greening';
 import MapSpace from '@/client/components/desktop/MapSpace.vue';
+import MarsGlobe from '@/client/components/desktop/MarsGlobe.vue';
 import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
 import SpaceTarget from '@/client/components/desktop/SpaceTarget.vue';
 import StatusMessage from '@/client/components/desktop/StatusMessage.vue';
@@ -181,6 +184,15 @@ onBeforeUnmount(() => {
   top: 50%;
   left: 50%;
   isolation: isolate;
+}
+
+/* `BoardLayout` leaves a margin of 8 around the planet, and all extra width on its right. */
+.mars-map-globe {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  height: calc(100% - 16px);
+  aspect-ratio: 1 / 1;
 }
 
 /* The position is that of the centre of the hex. */

@@ -4,6 +4,7 @@ import {afterEach, vi} from 'vitest';
 import BoardSpaceTile from '@/client/components/board/BoardSpaceTile.vue';
 import PurgeWarning from '@/client/components/common/PurgeWarning.vue';
 import MapSpace from '@/client/components/desktop/MapSpace.vue';
+import MarsGlobe from '@/client/components/desktop/MarsGlobe.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
 import {setTranslationsForTest} from '@/client/directives/i18n';
@@ -122,6 +123,16 @@ describe('MarsMap', () => {
     await wrapper.setProps({game: {...game, spaces}});
 
     expect(wrapper.findAllComponents(BoardSpaceTile)).has.length(tiles + 1);
+  });
+
+  it('turns the planet green as the game goes on', async () => {
+    const game = {...gameModel(), temperature: -30, oxygenLevel: 0, oceans: 0};
+    const wrapper = createWrapper(game);
+    const globe = wrapper.findComponent(MarsGlobe);
+    expect(globe.props('greening')).eq(0);
+
+    await wrapper.setProps({game: {...game, temperature: -14, oxygenLevel: 5, oceans: 4}});
+    expect(globe.props('greening')).closeTo(0.41, 0.005);
   });
 
   it('has nothing to select without a choice', () => {
