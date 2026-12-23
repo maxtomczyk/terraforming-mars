@@ -405,6 +405,55 @@ describe('DesktopHome', () => {
     expect(selectedTab(wrapper)).eq('cards');
   });
 
+  it('hides the original action menu only while the actions are open', async () => {
+    const {wrapper} = createGame(ownTurn);
+    const hideInput = () => wrapper.findComponent(WaitingFor).props('hideInput');
+
+    await wrapper.find('nav [data-test=actions]').trigger('click');
+    expect(hideInput()).to.be.true;
+
+    await wrapper.find('nav [data-test=cards]').trigger('click');
+    expect(hideInput()).to.be.false;
+
+    await wrapper.find('nav [data-test=actions]').trigger('click');
+    await wrapper.setProps({playerView: structuredClone(placement) as unknown as PlayerViewModel});
+    expect(hideInput()).to.be.false;
+    expect(selectedTab(wrapper)).eq('now');
+  });
+
+  it('places a greenery from the actions, or cancels it', async () => {
+    // The first option, so the original menu offers its spaces too.
+    const convertPlants = {type: 'space', title: 'Convert ${0} plants into greenery', buttonLabel: 'Save', spaces: ['16', '17']};
+    const waitingFor = {...ownTurn.waitingFor, options: [convertPlants, ...ownTurn.waitingFor.options]};
+    const {wrapper, requests} = createGame({...ownTurn, waitingFor});
+    const targets = () => wrapper.find('.desktop-map').findAll('[data-test=target]');
+    await wrapper.find('nav [data-test=actions]').trigger('click');
+    const toggle = wrapper.find('[data-test=plants] [data-test=button]');
+    expect(targets()).is.empty;
+
+    await toggle.trigger('click');
+    expect(targets()).has.length(2);
+    await toggle.trigger('click');
+    expect(targets()).is.empty;
+    expect(requests).is.empty;
+
+    await toggle.trigger('click');
+    await wrapper.find('[data-test=hide]').exists();
+    const dialog = wrapper.findComponent(SelectSpace).find<HTMLDialogElement>('dialog');
+    dialog.element.showModal = () => {
+      dialog.element.open = true;
+    };
+    await targets()[0].trigger('click');
+    await flushPromises();
+    expect(selectedTab(wrapper)).eq('actions');
+    await dialog.find('.btn-primary').trigger('click');
+    await flushPromises();
+
+    expect(requests.map(({body}) => body)).deep.eq([
+      {requestId: ownTurn.requestId, type: 'or', index: 0, response: {type: 'space', spaceId: '16'}},
+    ]);
+  });
+
   it('offers only the legal spaces, and only during the choice', async () => {
     const {wrapper} = createGame(placement);
     await wrapper.vm.$nextTick();

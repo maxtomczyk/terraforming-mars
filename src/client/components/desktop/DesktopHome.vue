@@ -57,7 +57,11 @@
       </div>
       <SidePanel v-show="panelOpen" :tab="tab" @hide="panelOpen = false" @close="openTab('now')">
         <template #prompt>
-          <WaitingFor ref="prompt" :playerView="playerView" :waitingfor="playerView.waitingFor" :requestId="playerView.requestId" />
+          <WaitingFor ref="prompt"
+            :playerView="playerView"
+            :waitingfor="playerView.waitingFor"
+            :requestId="playerView.requestId"
+            :hideInput="inputTab === 'actions'" />
           <div v-if="playerView.draftedCards.length > 0" data-test="drafted">
             <DynamicTitle title="Drafted cards" :color="thisPlayer.color" />
             <div v-for="card in playerView.draftedCards" :key="card.name" class="cardbox">
@@ -83,6 +87,7 @@
             <UndergroundTokens :underworldData="thisPlayer.underworldData" />
           </template>
         </template>
+        <ActionsPanel v-else-if="tab === 'actions'" :playerView="playerView" @respond="respond" />
         <div v-else-if="tab === 'colonies'" class="desktop-colonies">
           <div v-for="player in playerView.players" :key="player.color" class="colonies-player-fleets">
             <div v-for="idx in range(Math.max(0, player.fleetSize - player.tradesThisGeneration))"
@@ -146,6 +151,7 @@ import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
+import ActionsPanel from '@/client/components/desktop/ActionsPanel.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
@@ -238,6 +244,8 @@ const tabs = computed(() => {
   });
 });
 
+const isMenuOpen = computed(() => ActionMenu.from(props.playerView.waitingFor) !== undefined);
+
 /**
  * True when the game waits for this player to answer a prompt.
  *
@@ -245,8 +253,16 @@ const tabs = computed(() => {
  */
 const decisionNeeded = computed(() => {
   const waitingFor = props.playerView.waitingFor;
-  return waitingFor !== undefined && !waitingFor.optional && ActionMenu.from(waitingFor) === undefined;
+  return waitingFor !== undefined && !waitingFor.optional && !isMenuOpen.value;
 });
+
+/**
+ * The tab where the player answers the server, and so the one that may offer spaces on the map.
+ *
+ * `ActionsPanel` takes over from the original action menu only while it is open, because it does not have a control
+ * for every action yet. Two sets of controls at once would compete for the map.
+ */
+const inputTab = computed((): PanelTab => isMenuOpen.value && tab.value === 'actions' ? 'actions' : 'now');
 
 function openTab(newTab: PanelTab) {
   tab.value = newTab;
@@ -256,11 +272,11 @@ function openTab(newTab: PanelTab) {
 /**
  * Shows the prompt and answers it with a space on the map.
  *
- * `SelectSpace` asks for confirmation in a modal dialog inside the prompt. If the prompt were out of sight, the
- * dialog would block the page without being visible.
+ * `SelectSpace` asks for confirmation in a modal dialog inside the panel. If its tab were out of sight, the dialog
+ * would block the page without being visible.
  */
 async function selectSpace(spaceId: SpaceId) {
-  openTab('now');
+  openTab(inputTab.value);
   // A dialog that is not on screen yet can't take the keyboard focus.
   await nextTick();
   mapSelection.select(spaceId);
@@ -271,7 +287,7 @@ function maybeShowPrompt(event: MouseEvent) {
   const space = (event.target as Element).closest<HTMLElement>('.board-space-selectable');
   // `SelectSpace` sets `onclick` on the spaces it offers, and only on those.
   if (space?.onclick) {
-    openTab('now');
+    openTab(inputTab.value);
   }
 }
 

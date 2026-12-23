@@ -1,6 +1,6 @@
 <template>
   <section class="desktop-turn" :class="{'desktop-turn--compact': compact}" :aria-label="$t('Turn')">
-    <span class="desktop-turn-status" role="status" data-test="status">{{ state.status }}</span>
+    <span class="desktop-turn-status" role="status" data-test="status">{{ status }}</span>
     <button v-if="playerView.game.gameOptions.undoOption"
       type="button"
       class="desktop-turn-button"
@@ -20,21 +20,14 @@
 
 <script setup lang="ts">
 import {computed} from 'vue';
+import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionEntry, ActionMenu} from '@/client/components/desktop/ActionMenu';
-import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
 import WarningsComponent from '@/client/components/WarningsComponent.vue';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
 import {CardName} from '@/common/cards/CardName';
 import {InputResponse} from '@/common/inputs/InputResponse';
 import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
-
-type State = {
-  /** What happens now, translated. */
-  status: string,
-  /** Why no action can be taken, in English. `undefined` while the action menu is open. */
-  blocked?: string,
-};
 
 const props = defineProps<{
   playerView: PlayerViewModel;
@@ -54,35 +47,37 @@ const endTurn = computed(() => menu.value?.get('endTurn'));
 /** True during the extra actions of Head Start. Only those can't be passed. */
 const isHeadStart = computed(() => menu.value !== undefined && menu.value.get('pass') === undefined);
 
-const state = computed((): State => {
-  const {waitingFor, thisPlayer, players} = props.playerView;
+/**
+ * Why no action can be taken. `undefined` while the action menu is open.
+ *
+ * Provisional: Q4. The server can't undo or end the turn halfway through an action, so neither is possible then.
+ */
+const blocked = computed(() => ActionBlocker.reason(props.playerView));
+
+/** What happens now, translated. */
+const status = computed((): string => {
+  const {waitingFor, thisPlayer} = props.playerView;
   if (menu.value !== undefined) {
     // The server doesn't count the actions of Head Start.
-    return {status: isHeadStart.value ?
+    return isHeadStart.value ?
       $t(CardName.HEAD_START) :
-      translateTextWithParams('Action ${0}', [String(thisPlayer.actionsTakenThisRound + 1)])};
+      translateTextWithParams('Action ${0}', [String(thisPlayer.actionsTakenThisRound + 1)]);
   }
   if (waitingFor !== undefined && !waitingFor.optional) {
-    // Provisional: Q4. The server can't undo or end the turn halfway through an action, so neither is possible here.
-    return waitingFor.type === 'space' ?
-      {status: $t('Choose a space on the map'), blocked: 'Choose a space on the map first'} :
-      {status: $t('Decision needed'), blocked: 'Make the current decision first'};
+    return $t(waitingFor.type === 'space' ? 'Choose a space on the map' : 'Decision needed');
   }
-  const active = players.find((player) => ActionLabeler.label(player, props.playerView) === 'active');
-  if (active === undefined || active.color === thisPlayer.color) {
-    return {status: $t('Waiting for other players'), blocked: 'Waiting for other players'};
+  const rival = ActionBlocker.activeRival(props.playerView);
+  if (rival === undefined) {
+    return $t('Waiting for other players');
   }
-  return {
-    // Markdown is the kind of data that is not translated. A name could match a translated word.
-    status: $t({message: '${0} is playing', data: [{type: LogMessageDataType.MARKDOWN, value: active.name}]}),
-    blocked: 'Not your turn',
-  };
+  // Markdown is the kind of data that is not translated. A name could match a translated word.
+  return $t({message: '${0} is playing', data: [{type: LogMessageDataType.MARKDOWN, value: rival.name}]});
 });
 
 /** Why the last action can't be undone. */
 const undoBlocked = computed((): string => {
-  if (state.value.blocked !== undefined) {
-    return state.value.blocked;
+  if (blocked.value !== undefined) {
+    return blocked.value;
   }
   if (isHeadStart.value) {
     return 'Not available during Head Start';
@@ -96,8 +91,8 @@ const undoBlocked = computed((): string => {
  * Provisional: Q4. Before the first action, the player has to act or pass.
  */
 const endTurnBlocked = computed((): string => {
-  if (state.value.blocked !== undefined) {
-    return state.value.blocked;
+  if (blocked.value !== undefined) {
+    return blocked.value;
   }
   const {game, players} = props.playerView;
   if (isHeadStart.value) {

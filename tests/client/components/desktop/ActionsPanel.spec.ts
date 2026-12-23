@@ -1,0 +1,365 @@
+import {mount} from '@vue/test-utils';
+import {expect} from 'chai';
+import {afterEach, vi} from 'vitest';
+import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
+import SelectProjectCardToPlay from '@/client/components/SelectProjectCardToPlay.vue';
+import ActionsPanel from '@/client/components/desktop/ActionsPanel.vue';
+import {MapSelection} from '@/client/components/desktop/MapSelection';
+import {setTranslationsForTest} from '@/client/directives/i18n';
+import {PreferencesManager} from '@/client/utils/PreferencesManager';
+import {CardName} from '@/common/cards/CardName';
+import {InputResponse} from '@/common/inputs/InputResponse';
+import {Payment} from '@/common/inputs/Payment';
+import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
+import {CardModel} from '@/common/models/CardModel';
+import {PlayerInputModel, SelectProjectCardToPlayModel} from '@/common/models/PlayerInputModel';
+import {PlayerViewModel, PublicPlayerModel} from '@/common/models/PlayerModel';
+import {PartyName} from '@/common/turmoil/PartyName';
+import {Units} from '@/common/Units';
+import baseCards from '@/locales/pl/base_cards.json';
+import standardProjects from '@/locales/pl/standard_projects.json';
+import ui from '@/locales/pl/ui.json';
+import uiCards from '@/locales/pl/UI_cards.json';
+import {useFakeLocalStorage} from '../FakeLocalStorage';
+import {globalConfig} from '../getLocalVue';
+import ownTurn from './fixtures/own-turn.json';
+import placement from './fixtures/placement.json';
+import rivalsTurn from './fixtures/rivals-turn.json';
+
+const CONVERT_PLANTS = {
+  type: 'space',
+  title: {message: 'Convert ${0} plants into greenery', data: [{type: LogMessageDataType.RAW_STRING, value: '7'}]},
+  buttonLabel: 'Save',
+  spaces: ['16', '17'],
+} as PlayerInputModel;
+const CONVERT_HEAT: PlayerInputModel = {
+  type: 'option',
+  title: 'Convert 8 heat into temperature',
+  buttonLabel: 'Convert heat',
+  warnings: ['maxtemp'],
+};
+const KELVINISTS_HEAT: PlayerInputModel = {
+  type: 'option',
+  title: {
+    message: '${0} (Turmoil ${1})',
+    data: [
+      {type: LogMessageDataType.STRING, value: 'Convert 6 heat into temperature'},
+      {type: LogMessageDataType.PARTY, value: PartyName.KELVINISTS},
+    ],
+  },
+  buttonLabel: 'Convert heat',
+};
+const PASS: PlayerInputModel = {type: 'option', title: 'Pass for this generation', buttonLabel: 'Pass', warnings: ['pass']};
+
+describe('ActionsPanel', () => {
+  useFakeLocalStorage();
+
+  beforeEach(() => {
+    PreferencesManager.resetForTest();
+    PreferencesManager.INSTANCE.set('hide_tile_confirmation', true);
+  });
+  afterEach(() => {
+    setTranslationsForTest(undefined);
+    global.localStorage.clear();
+    PreferencesManager.resetForTest();
+    vi.restoreAllMocks();
+  });
+
+  type Overrides = {
+    options?: ReadonlyArray<PlayerInputModel>,
+    player?: Partial<PublicPlayerModel>,
+    requestId?: string,
+  };
+
+  /** The recorded own turn, with only `options` in the menu if they are given. */
+  function view({options, player, requestId}: Overrides = {}): PlayerViewModel {
+    const playerView = structuredClone(ownTurn) as unknown as PlayerViewModel;
+    Object.assign(playerView.thisPlayer, player);
+    if (options !== undefined && playerView.waitingFor?.type === 'or') {
+      playerView.waitingFor.options = [...options];
+    }
+    playerView.requestId = requestId ?? playerView.requestId;
+    return playerView;
+  }
+
+  /** The standard projects of the recorded turn, with these changes. */
+  function projects(input: Partial<SelectProjectCardToPlayModel>): SelectProjectCardToPlayModel {
+    const recorded = structuredClone(ownTurn.waitingFor.options.find((option) => option.title === 'Standard projects'));
+    return {...recorded as unknown as SelectProjectCardToPlayModel, ...input};
+  }
+
+  function project(name: CardName, overrides?: Partial<CardModel>): CardModel {
+    return {name, calculatedCost: 10, standardProjectCanPayWith: {}, reserveUnits: Units.EMPTY, ...overrides};
+  }
+
+  function createWrapper(playerView: PlayerViewModel) {
+    const mapSelection = new MapSelection();
+    const wrapper = mount(ActionsPanel, {
+      ...globalConfig,
+      global: {...globalConfig.global, components: {PlayerInputFactory}, provide: {[MapSelection.KEY as symbol]: mapSelection}},
+      props: {playerView},
+    });
+    return {wrapper, mapSelection};
+  }
+
+  type Wrapper = ReturnType<typeof createWrapper>['wrapper'];
+
+  const row = (wrapper: Wrapper, key: string) => wrapper.find(`[data-test="${key}"]`);
+  const button = (wrapper: Wrapper, key: string) => row(wrapper, key).find('[data-test=button]');
+
+  /** The tooltip of a disabled button. `undefined` when the button is enabled. */
+  function blocked(wrapper: Wrapper, key: string): string | undefined {
+    const {disabled, title} = button(wrapper, key).attributes();
+    return disabled === undefined ? undefined : title;
+  }
+
+  function responses(wrapper: Wrapper): Array<InputResponse> {
+    return (wrapper.emitted<[InputResponse]>('respond') ?? []).map(([response]) => response);
+  }
+
+  it('lists the actions of a real game', () => {
+    const {wrapper} = createWrapper(view());
+
+    expect(wrapper.findAll('[data-test=button]').map((button) => button.attributes('aria-label'))).deep.eq([
+      'Heat the planet: 8 heat',
+      'Plant a greenery: 8 plants',
+      'Power Plant: 11 M€',
+      'Asteroid: 14 M€',
+      'Air Scrapping: 15 M€',
+      'Build Colony: 17 M€',
+      'Aquifer: 18 M€',
+      'Greenery: 23 M€',
+      'City: 25 M€',
+      'Pass for this generation: Pass',
+    ]);
+    expect(blocked(wrapper, CardName.GREENERY_STANDARD_PROJECT)).to.be.undefined;
+    expect(blocked(wrapper, CardName.CITY_STANDARD_PROJECT)).eq('Not available now');
+    expect(wrapper.find('[data-test=note]').exists()).to.be.false;
+  });
+
+  it('starts a standard project with the same answer as the original form', async () => {
+    const {wrapper} = createWrapper(view());
+    const index = ownTurn.waitingFor.options.findIndex((option) => option.title === 'Standard projects');
+    const answers: Array<unknown> = [];
+    const form = mount(SelectProjectCardToPlay, {
+      ...globalConfig,
+      props: {
+        playerView: view(),
+        playerinput: projects({cards: [project(CardName.AQUIFER_STANDARD_PROJECT, {calculatedCost: 18})]}),
+        onsave: (response) => answers.push(response),
+        showsave: true,
+        showtitle: false,
+      },
+    });
+    await form.find('[data-test=save]').trigger('click');
+
+    await button(wrapper, CardName.AQUIFER_STANDARD_PROJECT).trigger('click');
+
+    expect(responses(wrapper)).deep.eq([{
+      type: 'or',
+      index,
+      response: {type: 'projectCard', card: CardName.AQUIFER_STANDARD_PROJECT, payment: Payment.of({megacredits: 18})},
+    }]);
+    expect(responses(wrapper).map((response) => response.type === 'or' && response.response)).deep.eq(answers);
+  });
+
+  const STEEL: Partial<CardModel> = {standardProjectCanPayWith: {steel: true}};
+  const TITANIUM: Partial<CardModel> = {standardProjectCanPayWith: {titanium: true}, reserveUnits: Units.of({titanium: 1})};
+  const paymentRuns: ReadonlyArray<{
+    name: string,
+    card?: Partial<CardModel>,
+    input?: Partial<SelectProjectCardToPlayModel>,
+    player?: Partial<PublicPlayerModel>,
+    expected: boolean,
+  }> = [
+    {name: 'only M€', player: {steel: 5, titanium: 5, heat: 5}, expected: false},
+    {name: 'steel', card: STEEL, player: {steel: 1}, expected: true},
+    {name: 'no steel left', card: STEEL, player: {steel: 0}, expected: false},
+    {name: 'titanium', card: TITANIUM, player: {titanium: 2}, expected: true},
+    {name: 'only reserved titanium', card: TITANIUM, player: {titanium: 1}, expected: false},
+    {name: 'titanium as M€', input: {paymentOptions: {lunaTradeFederationTitanium: true}}, player: {titanium: 1}, expected: true},
+    {name: 'heat as M€', input: {paymentOptions: {heat: true}}, expected: true},
+    {name: 'seeds', card: {standardProjectCanPayWith: {seeds: true}}, input: {seeds: 1}, expected: true},
+    {name: 'seeds for another project', input: {seeds: 1}, expected: false},
+    {name: 'asteroids', card: {standardProjectCanPayWith: {kuiperAsteroids: true}}, input: {kuiperAsteroids: 1}, expected: true},
+    {name: 'data', input: {auroraiData: 1}, expected: true},
+    {name: 'science', input: {spireScience: 1}, expected: true},
+    {name: 'an extra cost', card: {additionalProjectCosts: {redsCost: 3}}, expected: true},
+  ];
+  for (const run of paymentRuns) {
+    it('asks for the payment only when there is something to choose: ' + run.name, async () => {
+      const name = CardName.ASTEROID_STANDARD_PROJECT;
+      const {wrapper} = createWrapper(view({
+        options: [projects({cards: [project(name, run.card)], ...run.input})],
+        player: {megacredits: 20, steel: 0, titanium: 0, heat: 0, ...run.player},
+      }));
+
+      await button(wrapper, name).trigger('click');
+
+      expect(wrapper.find('[data-test=payment]').exists()).eq(run.expected);
+      expect(responses(wrapper)).has.length(run.expected ? 0 : 1);
+    });
+  }
+
+  it('sends the chosen payment', async () => {
+    const name = CardName.EXCAVATE_STANDARD_PROJECT;
+    const {wrapper} = createWrapper(view({
+      options: [PASS, projects({cards: [project(CardName.ASTEROID_STANDARD_PROJECT), project(name, {...STEEL, calculatedCost: 7})]})],
+      player: {megacredits: 20, steel: 3, steelValue: 2},
+    }));
+    expect(button(wrapper, name).attributes('aria-expanded')).eq('false');
+    expect(button(wrapper, CardName.ASTEROID_STANDARD_PROJECT).attributes('aria-expanded')).to.be.undefined;
+
+    await button(wrapper, name).trigger('click');
+    expect(button(wrapper, name).attributes('aria-expanded')).eq('true');
+    await wrapper.find('[data-test=payment] [data-test=save]').trigger('click');
+
+    expect(responses(wrapper)).deep.eq([
+      {type: 'or', index: 1, response: {type: 'projectCard', card: name, payment: Payment.of({steel: 3, megacredits: 1})}},
+    ]);
+  });
+
+  it('closes the payment again', async () => {
+    const name = CardName.EXCAVATE_STANDARD_PROJECT;
+    const {wrapper} = createWrapper(view({options: [projects({cards: [project(name, STEEL)]})], player: {steel: 3}}));
+
+    await button(wrapper, name).trigger('click');
+    await button(wrapper, name).trigger('click');
+
+    expect(wrapper.find('[data-test=payment]').exists()).to.be.false;
+    expect(responses(wrapper)).is.empty;
+  });
+
+  it('shows resources that a project needs besides M€', () => {
+    const name = CardName.MOON_MINE_STANDARD_PROJECT;
+    const card = project(name, {calculatedCost: 20, reserveUnits: Units.of({titanium: 1})});
+    const {wrapper} = createWrapper(view({options: [projects({cards: [card]})]}));
+
+    expect(button(wrapper, name).text()).eq('20 M€ + 1 Titanium');
+  });
+
+  for (const run of [
+    {name: 'eight heat', option: CONVERT_HEAT, expected: {label: '8 heat', warning: 'Note: the temperature is already at its goal.'}},
+    {name: 'the policy of the Kelvinists', option: KELVINISTS_HEAT, expected: {label: '6 heat', warning: ''}},
+  ]) {
+    it('converts heat: ' + run.name, async () => {
+      const {wrapper} = createWrapper(view({options: [PASS, run.option]}));
+      const warnings = row(wrapper, 'heat').find('[data-test=warnings]');
+      expect(button(wrapper, 'heat').text()).eq(run.expected.label);
+      expect(warnings.exists() ? warnings.text() : '').eq(run.expected.warning);
+
+      await button(wrapper, 'heat').trigger('click');
+
+      expect(responses(wrapper)).deep.eq([{type: 'or', index: 1, response: {type: 'option'}}]);
+    });
+  }
+
+  it('places a greenery on the map', async () => {
+    const {wrapper, mapSelection} = createWrapper(view({options: [PASS, CONVERT_PLANTS]}));
+    expect(button(wrapper, 'plants').text()).eq('7 plants');
+    expect(mapSelection.spaces).to.be.undefined;
+
+    await button(wrapper, 'plants').trigger('click');
+    expect([...mapSelection.spaces ?? []]).deep.eq(['16', '17']);
+    expect(row(wrapper, 'plants').find('[data-test=effect]').text()).eq('Choose a space on the map');
+    expect(responses(wrapper)).is.empty;
+
+    mapSelection.select('17');
+    expect(responses(wrapper)).deep.eq([{type: 'or', index: 1, response: {type: 'space', spaceId: '17'}}]);
+  });
+
+  it('cancels a greenery without telling the server', async () => {
+    const {wrapper, mapSelection} = createWrapper(view({options: [CONVERT_PLANTS, CONVERT_HEAT, projects({}), PASS]}));
+    const others = ['heat', CardName.AQUIFER_STANDARD_PROJECT, 'pass'];
+
+    await button(wrapper, 'plants').trigger('click');
+    expect(button(wrapper, 'plants').text()).eq('Cancel');
+    expect(others.map((key) => blocked(wrapper, key))).deep.eq(others.map(() => 'Choose a space on the map first'));
+
+    await button(wrapper, 'plants').trigger('click');
+    expect(button(wrapper, 'plants').text()).eq('7 plants');
+    expect(others.map((key) => blocked(wrapper, key))).deep.eq(others.map(() => undefined));
+    expect(mapSelection.spaces).to.be.undefined;
+    expect(responses(wrapper)).is.empty;
+  });
+
+  it('passes only after a second click', async () => {
+    const {wrapper} = createWrapper(view({options: [CONVERT_HEAT, PASS]}));
+    expect(row(wrapper, 'pass').text()).to.contain('You will not take any more actions this generation.');
+
+    await button(wrapper, 'pass').trigger('click');
+    expect(button(wrapper, 'pass').text()).eq('Are you sure?');
+    expect(responses(wrapper)).is.empty;
+
+    await button(wrapper, 'pass').trigger('click');
+    expect(responses(wrapper)).deep.eq([{type: 'or', index: 1, response: {type: 'option'}}]);
+    expect(button(wrapper, 'pass').text()).eq('Pass');
+  });
+
+  it('forgets the first click on pass when the menu changes', async () => {
+    const {wrapper} = createWrapper(view({requestId: 'r1'}));
+    await button(wrapper, 'pass').trigger('click');
+
+    await wrapper.setProps({playerView: view({requestId: 'r1'})});
+    expect(button(wrapper, 'pass').text()).eq('Are you sure?');
+
+    await wrapper.setProps({playerView: view({requestId: 'r2'})});
+    expect(button(wrapper, 'pass').text()).eq('Pass');
+  });
+
+  for (const run of [
+    {name: 'too little', player: {heat: 3, plants: 6}, expected: {heat: 'You have 3 of 8 heat', plants: 'You have 6 of 8 plants'}},
+    {name: 'Ecoline', player: {heat: 3, plants: 6, tableau: [{name: CardName.ECOLINE}]}, expected: {heat: 'You have 3 of 8 heat', plants: 'You have 6 of 7 plants'}},
+    {name: 'enough', player: {heat: 9, plants: 9}, expected: {heat: 'Not available now', plants: 'Not available now'}},
+  ]) {
+    it('says why heat and plants can\'t be converted: ' + run.name, () => {
+      const {wrapper} = createWrapper(view({options: [PASS], player: run.player}));
+
+      expect({heat: blocked(wrapper, 'heat'), plants: blocked(wrapper, 'plants')}).deep.eq(run.expected);
+    });
+  }
+
+  it('needs less heat under the Kelvinists', () => {
+    const playerView = view({options: [PASS], player: {heat: 5}});
+    const {turmoil} = playerView.game;
+    if (turmoil?.politicalAgendas === undefined) {
+      throw new Error('Expected Turmoil');
+    }
+    turmoil.ruling = PartyName.KELVINISTS;
+    turmoil.politicalAgendas.kelvinists.policyId = 'kp03';
+
+    expect(blocked(createWrapper(playerView).wrapper, 'heat')).eq('You have 5 of 6 heat');
+  });
+
+  it('can\'t pass during Head Start', () => {
+    const {wrapper} = createWrapper(view({options: [CONVERT_HEAT]}));
+
+    expect(blocked(wrapper, 'pass')).eq('Not available during Head Start');
+    expect(blocked(wrapper, 'heat')).to.be.undefined;
+  });
+
+  for (const run of [
+    {name: 'rival\'s turn', fixture: rivalsTurn, expected: 'Not your turn'},
+    {name: 'placing a tile', fixture: placement, expected: 'Choose a space on the map first'},
+  ]) {
+    it('offers nothing without the menu: ' + run.name, () => {
+      const {wrapper} = createWrapper(structuredClone(run.fixture) as unknown as PlayerViewModel);
+
+      expect(['heat', 'plants', 'pass'].map((key) => blocked(wrapper, key))).deep.eq([run.expected, run.expected, run.expected]);
+      expect(wrapper.findAll('[data-test=button]')).has.length(3);
+      expect(wrapper.find('[data-test=note]').exists()).to.be.true;
+    });
+  }
+
+  it('is translated to Polish', () => {
+    PreferencesManager.INSTANCE.set('lang', 'pl');
+    setTranslationsForTest({...baseCards, ...standardProjects, ...ui, ...uiCards});
+    const log = vi.spyOn(console, 'log');
+
+    const {wrapper} = createWrapper(view({options: [CONVERT_HEAT, projects({}), PASS]}));
+
+    expect(button(wrapper, 'heat').text()).eq('8 ciepła');
+    expect(row(wrapper, CardName.AQUIFER_STANDARD_PROJECT).find('[data-test=effect]').text()).eq('Połóż ocean, WT +1');
+    expect(log.mock.calls.filter(([message]) => String(message).includes('please translate'))).is.empty;
+  });
+});
