@@ -18,6 +18,7 @@ import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
+import TurnBox from '@/client/components/desktop/TurnBox.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import MoonBoard from '@/client/components/moon/MoonBoard.vue';
 import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
@@ -389,6 +390,21 @@ describe('DesktopHome', () => {
     });
   }
 
+  it('ends the turn through the prompt, whatever the panel shows', async () => {
+    const {wrapper, requests} = createGame(ownTurn);
+    await wrapper.find('nav [data-test=cards]').trigger('click');
+
+    await wrapper.find('footer [data-test=end-turn]').trigger('click');
+    await flushPromises();
+
+    const index = ownTurn.waitingFor.options.findIndex((option) => option.title === 'End Turn');
+    expect(requests).deep.eq([{
+      url: 'player/input?id=' + ownTurn.id,
+      body: {requestId: ownTurn.requestId, type: 'or', index, response: {type: 'option'}},
+    }]);
+    expect(selectedTab(wrapper)).eq('cards');
+  });
+
   it('offers only the legal spaces, and only during the choice', async () => {
     const {wrapper} = createGame(placement);
     await wrapper.vm.$nextTick();
@@ -512,10 +528,12 @@ describe('DesktopHome', () => {
     await toggle.trigger('click');
     expect(hand().style.display).eq('none');
     expect(toggle.attributes('aria-expanded')).eq('false');
+    expect(wrapper.findComponent(TurnBox).props('compact')).to.be.true;
     expect(PreferencesManager.INSTANCE.values().hide_hand).to.be.true;
 
     await toggle.trigger('click');
     expect(hand().style.display).eq('');
+    expect(wrapper.findComponent(TurnBox).props('compact')).to.be.false;
     expect(PreferencesManager.INSTANCE.values().hide_hand).to.be.false;
   });
 });

@@ -572,5 +572,19 @@
   "Protected production": "Chroniona produkcja",
   "Worth ${0} M€ each": "Wartość jednostki: ${0} M€",
   "Self-replicating Robots cards": "Karty na Maszynach Samoreplikujących",
-  "Claimed Underground Resource Tokens": "Zdobyte żetony zasobów podziemnych"
+  "Claimed Underground Resource Tokens": "Zdobyte żetony zasobów podziemnych",
+  "Turn": "Tura",
+  "Action ${0}": "Akcja ${0}",
+  "${0} is playing": "Gra ${0}",
+  "Waiting for other players": "Czekamy na innych graczy",
+  "Choose a space on the map": "Wskaż pole na mapie",
+  "Choose a space on the map first": "Najpierw wskaż pole na mapie",
+  "Make the current decision first": "Najpierw podejmij decyzję",
+  "Not your turn": "To nie Twoja tura",
+  "Not available during Head Start": "Niedostępne podczas akcji z karty Head Start",
+  "Not available in fast mode": "Niedostępne w trybie szybkim",
+  "No action to undo in this turn": "W tej turze nie ma akcji do cofnięcia",
+  "Everyone else has passed. Keep playing, or pass.": "Wszyscy inni spasowali. Graj dalej albo spasuj.",
+  "Take an action first, or pass": "Najpierw wykonaj akcję albo spasuj",
+  "Undo is best effort only. Please do not report any bugs if it is broken.": "Cofanie nie zawsze działa. Prosimy nie zgłaszać błędów z tym związanych."
 }

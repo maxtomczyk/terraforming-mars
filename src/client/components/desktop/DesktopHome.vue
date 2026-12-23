@@ -57,7 +57,7 @@
       </div>
       <SidePanel v-show="panelOpen" :tab="tab" @hide="panelOpen = false" @close="openTab('now')">
         <template #prompt>
-          <WaitingFor :playerView="playerView" :waitingfor="playerView.waitingFor" :requestId="playerView.requestId" />
+          <WaitingFor ref="prompt" :playerView="playerView" :waitingfor="playerView.waitingFor" :requestId="playerView.requestId" />
           <div v-if="playerView.draftedCards.length > 0" data-test="drafted">
             <DynamicTitle title="Drafted cards" :color="thisPlayer.color" />
             <div v-for="card in playerView.draftedCards" :key="card.name" class="cardbox">
@@ -127,7 +127,7 @@
           :playerId="playerView.id"
           :cards="cardsInHand" />
       </section>
-      <div class="desktop-turn"></div>
+      <TurnBox :playerView="playerView" :compact="!handVisible" @respond="respond" />
     </footer>
   </div>
 </template>
@@ -157,6 +157,7 @@ import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
+import TurnBox from '@/client/components/desktop/TurnBox.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
@@ -168,6 +169,7 @@ import {setDocumentTitle} from '@/client/utils/documentTitle';
 import {getPreferences, PreferencesManager} from '@/client/utils/PreferencesManager';
 import {SortOrder} from '@/client/utils/SortOrder';
 import {CardType} from '@/common/cards/CardType';
+import {InputResponse} from '@/common/inputs/InputResponse';
 import {CardModel} from '@/common/models/CardModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {SpaceId} from '@/common/Types';
@@ -188,6 +190,7 @@ const handSortOrder = ref<SortOrder | undefined>(undefined);
 const tilesHidden = ref(false);
 const gameBoard = ref<InstanceType<typeof GameBoardView>>();
 const marsMap = ref<InstanceType<typeof MarsMap>>();
+const prompt = ref<InstanceType<typeof WaitingFor>>();
 
 const mapSelection = new MapSelection();
 provide(MapSelection.KEY, mapSelection);
@@ -270,6 +273,11 @@ function maybeShowPrompt(event: MouseEvent) {
   if (space?.onclick) {
     openTab('now');
   }
+}
+
+/** Answers the current prompt from outside the panel. `WaitingFor` is the only one that sends answers. */
+function respond(response: InputResponse) {
+  prompt.value?.onsave(response);
 }
 
 function highlightSpace(spaceId: SpaceId) {
