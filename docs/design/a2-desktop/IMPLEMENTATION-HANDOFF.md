@@ -249,9 +249,9 @@ Ranked by impact. "Owner" = the user or product owner; "Maintainer" = whoever ap
 
 | # | Question | Recommendation | Who decides |
 |---|---|---|---|
-| Q1 | May we add a stable action id to the input models? | Yes, as an optional field. It is additive and removes title matching | Maintainer |
-| Q2 | Which games use the new view at first: player count, boards, expansions? | 4 players, standard maps, official expansions the design covers; everything else stays on the old view | Owner |
-| Q3 | Where do awards and the other lost information go? | Awards as a second section or tab in Cele; this blocks the Cele panel | Designer, Owner |
+| Q1 | May we add a stable action id to the input models? | **Decided: no.** The server is not changed at all. The adapter matches on the existing type and title, is covered by specs, and unknown options fall back to `PlayerInputFactory` | Maintainer (decided) |
+| Q2 | Which games use the new view at first: player count, boards, expansions? | **Decided: game view only.** Everything else stays on the old view (see R2) | Owner (decided) |
+| Q3 | Where do awards and the other lost information go? | Open. Awards as a second section or tab in Cele; this blocks the Cele panel | Designer, Owner |
 | Q4 | What should "Cofnij" do during tile placement, and "Zakończ turę" before the first action? | Disable both with a tooltip. Real cancelling needs new server work | Owner, Designer |
 | Q5 | How are effects shown on compact cards? | Reuse `CardRenderData.vue` scaled down, and test it on the densest cards first | Designer |
 | Q6 | Is a server field for the blocked reason acceptable? | Yes. Client-side checks would miss effects that modify requirements. Until then show "Nie można zagrać" | Maintainer |
@@ -271,7 +271,7 @@ One PR each. All sit behind the switch from Q7, so the old view keeps working. `
 | 1 | Shell and fallback | Switch, scoped tokens and root size, header / main / footer regions, rail and panel shell, every prompt via `WaitingFor` in the panel | Q2, Q7 | M | A full turn can be played in the new shell using the fallback. No page scroll at the four sizes in section 6. The old view is unchanged with the switch off |
 | 2 | Header and resources | Game info, parameters, "Parametry planety", players, resources; bonus thresholds shared with the client | 1 | M | Component specs pass for Venus on and off and for maximum values; the values match the old view for the same game |
 | 3 | Map, greening, background | SVG board, tiles, bonuses, off-board spaces, "Pokaż premie", `--terra`, dust, reduced motion | 1 | L | Every supported board shows the same tiles as the old view. The greening criteria in section 5 pass, including `--terra=0` |
-| 4 | Actions and turn | Action adapter, Akcje tabs, "Zakończ turę", "Cofnij", actions left, tile placement on the new map | 1, 3, Q1, Q4 | L | Adapter specs cover every top-level option from `getActions()`, and an unknown option reaches the fallback. A city can be placed by keyboard only |
+| 4 | Actions and turn | Action adapter, Akcje tabs, "Zakończ turę", "Cofnij", actions left, tile placement on the new map | 1, 3, Q4 (Q1 decided: no server change) | L | Adapter specs cover every top-level option from `getActions()`, and an unknown option reaches the fallback. A city can be placed by keyboard only |
 | 5 | Hand and card detail | Compact card, scroll cues, sorting, folding, Karty panel, detail and payment | 1, 4, Q5, Q6 | L | The hand criteria pass with 0, 3, 8 and 20 cards. A card is paid for with mixed steel and M€, with the same payload as the old form |
 | 6 | Information panels | Gracze, Cele, Kolonie, Polityka, Teraz, red dots | 1, 4, Q3 | L | Each panel matches the old view for the same game. Trade, delegate and milestone each submit successfully. Hidden points are not shown as 0 |
 | 7 | Buying cards and hardening | "Kup karty" window, hotkeys, focus order, Polish and English text, performance measurement | 2 to 6, Q11 | M | Esc submits nothing. `docs/design/a2-desktop/INFO-CHECKLIST.md` is ticked line by line. Performance is measured and recorded |
@@ -280,6 +280,6 @@ If an L slice grows past a comfortable review, split it here: 3 into board / gre
 
 ## 10. Planning checklist: first three actions
 
-1. **Settle the blocking decisions.** Send Q1 to Q7 to the people named, with the recommendations above. Mark any slice that rests on an unanswered question as provisional.
+1. **Settle the blocking decisions.** Q1 and Q2 are decided (frontend only; game view only). Q3 is still open. Mark any slice that rests on an unanswered question as provisional.
 2. **Write the action map.** Read `getActions()` in `src/server/Player.ts` and `src/common/models/PlayerInputModel.ts`. For each option list its type, title, nesting and target UI element, or "fallback". This decides the size of slices 4 to 6.
 3. **Capture real states.** Run `npm run dev` and create 4-player games, with and without Venus, Colonies and Turmoil. Save the `api/player` responses for: your turn, a rival's turn, tile placement, buying cards. Use them to check section 4 and as test fixtures; remove player ids before committing any.
