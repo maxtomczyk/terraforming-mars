@@ -32,9 +32,10 @@ export function setTranslationContext(playerView: PlayerViewModel) {
   }
 }
 
+/* Translates `message` and fills in its data. Leaves `message` unchanged. */
 export function translateMessage(message: Message): string {
-  message.message = translateText(message.message);
-  return Log.applyData(message, (datum) => {
+  const translatedMessage: Message = {message: translateText(message.message), data: message.data};
+  return Log.applyData(translatedMessage, (datum) => {
     if (datum === undefined) {
       return '';
     }

@@ -1,6 +1,8 @@
 import {expect} from 'chai';
 import {vi} from 'vitest';
-import {setTranslationsForTest, translateText} from '@/client/directives/i18n';
+import {setTranslationsForTest, translateMessage, translateText} from '@/client/directives/i18n';
+import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
+import {Message} from '@/common/logs/Message';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 
 describe('i18n', () => {
@@ -41,5 +43,30 @@ describe('i18n', () => {
     PreferencesManager.INSTANCE.set('lang', 'de');
     setTranslationsForTest({'Gain 3:r:mc:': 'Erhalte 3:r:mc:'});
     expect(translateText('Gain 3:r:mc:')).eq('Erhalte 3:r:mc:');
+  });
+
+  it('translating a message twice gives the same result and keeps the message in English', () => {
+    PreferencesManager.INSTANCE.set('lang', 'de');
+    setTranslationsForTest({
+      'Select ${0} for ${1}': '${1}: ${0} wählen',
+      'Goal': 'Ziel',
+    });
+    const message: Message = {
+      message: 'Select ${0} for ${1}',
+      data: [
+        {type: LogMessageDataType.STRING, value: 'Goal'},
+        {type: LogMessageDataType.RAW_STRING, value: '3'},
+      ],
+    };
+
+    expect(translateMessage(message)).eq('3: Ziel wählen');
+    expect(translateMessage(message)).eq('3: Ziel wählen');
+    expect(message).deep.eq({
+      message: 'Select ${0} for ${1}',
+      data: [
+        {type: LogMessageDataType.STRING, value: 'Goal'},
+        {type: LogMessageDataType.RAW_STRING, value: '3'},
+      ],
+    });
   });
 });
