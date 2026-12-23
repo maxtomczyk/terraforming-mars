@@ -8,7 +8,7 @@
         <option v-for="option in SORT_OPTIONS"
           :key="option.key"
           :value="option.key"
-          :disabled="option.key === 'playable' && playableCards === undefined">{{ $t(option.label) }}</option>
+          :disabled="option.key === 'playable' && !playableCards.isKnown">{{ $t(option.label) }}</option>
       </select>
       <button ref="toggle"
         type="button"
@@ -39,7 +39,7 @@
           :key="card.name"
           class="desktop-hand-card"
           :card="card"
-          :playable="isPlayable(card)"
+          :playable="playableCards.has(card)"
           :selected="card.name === selected"
           :folded="folded"
           @select="emit('select', card.name)" />
@@ -60,11 +60,11 @@
 
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue';
-import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import CompactCard from '@/client/components/desktop/CompactCard.vue';
+import {HandOrder} from '@/client/components/desktop/HandOrder';
+import {PlayableCards} from '@/client/components/desktop/PlayableCards';
 import {PluralText} from '@/client/components/desktop/PluralText';
 import {$t} from '@/client/directives/i18n';
-import {CardOrderStorage} from '@/client/utils/CardOrderStorage';
 import {getPreferences, PreferencesManager} from '@/client/utils/PreferencesManager';
 import {sortCards, SortKey} from '@/client/utils/SortOrder';
 import {CardName} from '@/common/cards/CardName';
@@ -90,6 +90,7 @@ const props = defineProps<{
   playerView: PlayerViewModel;
   /** Everything in the hand: preludes, CEOs and projects. */
   cards: ReadonlyArray<CardModel>;
+  order: HandOrder;
   /** The card whose details are open. */
   selected?: CardName;
 }>();
@@ -110,29 +111,12 @@ const hiddenAfter = ref(0);
 
 /** The sort the player picked last. `undefined` before that. */
 const pickedSort = ref<SortKey>();
-const cardOrder = ref(CardOrderStorage.getCardOrder(props.playerView.id));
 
 /** True while the cards show only their cost and name. */
 const folded = computed(() => getPreferences().hide_hand);
-const orderedCards = computed(() => CardOrderStorage.getOrdered(cardOrder.value, props.cards));
+const orderedCards = computed(() => props.order.apply(props.cards));
 
-/** The projects that can be played now. `undefined` when the server has not said, as on another player's turn. */
-const playableCards = computed((): ReadonlySet<CardName> | undefined => {
-  const menu = ActionMenu.from(props.playerView.waitingFor);
-  if (menu === undefined) {
-    return undefined;
-  }
-  // The menu offers this action only if at least one card can be played.
-  const cards = menu.get('playCard')?.input.cards ?? [];
-  return new Set(cards.filter((card) => !card.isDisabled).map((card) => card.name));
-});
-
-const projects = computed(() => new Set(props.playerView.cardsInHand.map((card) => card.name)));
-
-/** Whether the card can be played now. `undefined` for preludes and CEOs, which the action menu is not about. */
-function isPlayable(card: CardModel): boolean | undefined {
-  return projects.value.has(card.name) ? playableCards.value?.has(card.name) : undefined;
-}
+const playableCards = computed(() => new PlayableCards(props.playerView));
 
 function arrowLabel(message: string, hidden: number): string {
   // Markdown is the kind of data that is not translated again.
@@ -140,14 +124,14 @@ function arrowLabel(message: string, hidden: number): string {
 }
 
 function sorted(key: SortKey): ReadonlyArray<CardModel> {
-  return sortCards(orderedCards.value, {key, reversed: false}, isPlayable);
+  return sortCards(orderedCards.value, {key, reversed: false}, (card) => playableCards.value.has(card));
 }
 
 /**
  * The sort the player picked, as long as the cards are in that order. Otherwise empty.
  *
- * Cards never move by themselves. When a new card or a payment breaks the sort, the player can pick it again. Picking
- * the empty one restores the order in which the server sends the cards.
+ * Cards never move by themselves. When a new card, a payment or a move by hand breaks the sort, the player can pick it
+ * again. Picking the empty one restores the order in which the server sends the cards.
  */
 const sortKey = computed({
   get(): SortKey | '' {
@@ -160,8 +144,7 @@ const sortKey = computed({
   set(key: SortKey | '') {
     const cards = key === '' ? [] : sorted(key);
     pickedSort.value = key === '' ? undefined : key;
-    cardOrder.value = Object.fromEntries(cards.map((card, index) => [card.name, index + 1]));
-    CardOrderStorage.updateCardOrder(props.playerView.id, cardOrder.value);
+    props.order.set(cards.map((card) => card.name));
     if (list.value !== undefined) {
       list.value.scrollLeft = 0;
     }

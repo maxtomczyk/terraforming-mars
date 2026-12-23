@@ -75,28 +75,17 @@
         </template>
         <template v-if="tab === 'cards'">
           <!-- Compact cards leave out text. Until there is a panel for the details, this shows all of it. -->
-          <div v-if="selectedCard !== undefined" data-test="selected-card">
+          <div v-if="selectedCard !== undefined" ref="cardDetail" data-test="selected-card">
             <DynamicTitle title="Selected card" :color="thisPlayer.color" />
             <div class="cardbox">
               <Card :card="selectedCard" />
             </div>
           </div>
-          <DynamicTitle title="Played Cards" :color="thisPlayer.color" />
-          <div v-for="card in playedCards.single" :key="card.name" class="cardbox">
-            <Card :card="card" :actionUsed="isCardActivated(card, thisPlayer)" :cubeColor="thisPlayer.color" />
-          </div>
-          <StackedCards :cards="playedCards.automated" />
-          <StackedCards :cards="playedCards.events" />
-          <template v-if="thisPlayer.selfReplicatingRobotsCards.length > 0">
-            <DynamicTitle title="Self-replicating Robots cards" :color="thisPlayer.color" />
-            <div v-for="card in thisPlayer.selfReplicatingRobotsCards" :key="card.name" class="cardbox">
-              <Card :card="card" />
-            </div>
-          </template>
-          <template v-if="thisPlayer.underworldData.tokens.length > 0">
-            <DynamicTitle title="Claimed Underground Resource Tokens" :color="thisPlayer.color" />
-            <UndergroundTokens :underworldData="thisPlayer.underworldData" />
-          </template>
+          <CardsPanel :playerView="playerView"
+            :cards="cardsInHand"
+            :order="handOrder"
+            :selected="selectedCard?.name"
+            @select="toggleCard" />
         </template>
         <ActionsPanel v-else-if="tab === 'actions'" :playerView="playerView" @respond="respond" />
         <div v-else-if="tab === 'colonies'" class="desktop-colonies">
@@ -128,6 +117,7 @@
     <footer class="desktop-footer">
       <HandBar :playerView="playerView"
         :cards="cardsInHand"
+        :order="handOrder"
         :selected="visibleTab === 'cards' ? selectedCard?.name : undefined"
         @select="toggleCard" />
       <TurnBox :playerView="playerView" :compact="getPreferences().hide_hand" @respond="respond" />
@@ -137,21 +127,21 @@
 
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch} from 'vue';
-import {getCard} from '@/client/cards/ClientCardManifest';
 import Awards from '@/client/components/Awards.vue';
 import GameBoardView from '@/client/components/GameBoardView.vue';
 import Milestones from '@/client/components/Milestones.vue';
-import StackedCards from '@/client/components/StackedCards.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import Card from '@/client/components/card/Card.vue';
 import Colony from '@/client/components/colonies/Colony.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import ActionsPanel from '@/client/components/desktop/ActionsPanel.vue';
+import CardsPanel from '@/client/components/desktop/CardsPanel.vue';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import HandBar from '@/client/components/desktop/HandBar.vue';
+import {HandOrder} from '@/client/components/desktop/HandOrder';
 import {MapSelection} from '@/client/components/desktop/MapSelection';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import NavRail from '@/client/components/desktop/NavRail.vue';
@@ -165,13 +155,9 @@ import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
 import Turmoil from '@/client/components/turmoil/Turmoil.vue';
-import UndergroundTokens from '@/client/components/underworld/UndergroundTokens.vue';
-import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
-import {getCardsByType, isCardActivated} from '@/client/utils/CardUtils';
 import {setDocumentTitle} from '@/client/utils/documentTitle';
 import {getPreferences} from '@/client/utils/PreferencesManager';
 import {CardName} from '@/common/cards/CardName';
-import {CardType} from '@/common/cards/CardType';
 import {InputResponse} from '@/common/inputs/InputResponse';
 import {CardModel} from '@/common/models/CardModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
@@ -194,6 +180,9 @@ const tilesHidden = ref(false);
 const gameBoard = ref<InstanceType<typeof GameBoardView>>();
 const marsMap = ref<InstanceType<typeof MarsMap>>();
 const prompt = ref<InstanceType<typeof WaitingFor>>();
+const cardDetail = ref<HTMLElement>();
+
+const handOrder = new HandOrder(props.playerView.id);
 
 const mapSelection = new MapSelection();
 provide(MapSelection.KEY, mapSelection);
@@ -208,25 +197,6 @@ const cardsInHand = computed((): Array<CardModel> => {
 
 /** The card to show in full. `undefined` when none is chosen, or when it is no longer in the hand. */
 const selectedCard = computed(() => cardsInHand.value.find((card) => card.name === selectedName.value));
-
-/** This player's tableau. Cards without an action or an ongoing effect are stacked. */
-const playedCards = computed(() => {
-  const tableau = thisPlayer.value.tableau;
-  const projects = getCardsByType(tableau, [CardType.ACTIVE, CardType.AUTOMATED, CardType.PRELUDE]);
-  const isActive = (card: CardModel) => {
-    const clientCard = getCard(card.name);
-    return clientCard?.type === CardType.ACTIVE || clientCard?.hasAction === true;
-  };
-  return {
-    single: [
-      ...getCardsByType(tableau, [CardType.CORPORATION]),
-      ...getCardsByType(tableau, [CardType.CEO]),
-      ...sortActiveCards(projects.filter(isActive)),
-    ],
-    automated: projects.filter((card) => !isActive(card)),
-    events: getCardsByType(tableau, [CardType.EVENT]),
-  };
-});
 
 /** The tab on screen. `undefined` while the panel is hidden. */
 const visibleTab = computed(() => panelOpen.value ? tab.value : undefined);
@@ -298,13 +268,16 @@ function highlightSpace(spaceId: SpaceId) {
 }
 
 /** Shows a card of the hand in the panel, or closes it if it is on screen. */
-function toggleCard(name: CardName) {
+async function toggleCard(name: CardName) {
   if (visibleTab.value === 'cards' && selectedName.value === name) {
     selectedName.value = undefined;
     return;
   }
   selectedName.value = name;
   openTab('cards');
+  // The card is above the lists, which may be scrolled down.
+  await nextTick();
+  cardDetail.value?.scrollIntoView({block: 'nearest'});
 }
 
 // The server gives every prompt its own `requestId`, so other updates leave the panel alone.

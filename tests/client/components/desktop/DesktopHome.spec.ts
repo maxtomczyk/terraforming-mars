@@ -50,15 +50,22 @@ const ACTION_MENU = ownTurn.waitingFor as unknown as PlayerInputModel;
 describe('DesktopHome', () => {
   useFakeLocalStorage();
 
+  let scrolledTo: Array<Element>;
+
   beforeEach(() => {
     PreferencesManager.resetForTest();
-    // jsdom has no layout, so it has no `ResizeObserver` either.
+    // jsdom has no layout, so it has neither of these.
     vi.stubGlobal('ResizeObserver', class {
       public observe() {}
       public disconnect() {}
     });
+    scrolledTo = [];
+    Element.prototype.scrollIntoView = function() {
+      scrolledTo.push(this);
+    };
   });
   afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
     global.localStorage.clear();
     PreferencesManager.resetForTest();
     vi.unstubAllGlobals();
@@ -333,8 +340,10 @@ describe('DesktopHome', () => {
       const content = () => wrapper.find('[data-test=content]');
 
       await wrapper.find('nav [data-test=cards]').trigger('click');
-      expect(content().findAllComponents(Card).map((card: VueWrapper<InstanceType<typeof Card>>) => card.props('card').name))
-        .to.have.members(thisPlayer.tableau.map((card) => card.name));
+      const rows = () => content().findAll('.desktop-item').map((row) => row.attributes('data-test'));
+      expect(rows()).to.have.members(cardsInHand.map((card) => card.name));
+      await content().find('[data-test=section-played]').trigger('click');
+      expect(rows()).to.have.members(thisPlayer.tableau.map((card) => card.name));
 
       await wrapper.find('nav [data-test=colonies]').trigger('click');
       expect(content().findAllComponents(Colony)).to.have.length(game.colonies.length);
@@ -523,8 +532,6 @@ describe('DesktopHome', () => {
 
   it('highlights a space from the log on the map', async () => {
     const {wrapper} = createGame(ownTurn);
-    // jsdom has no layout, so it does not implement this.
-    wrapper.find<HTMLElement>('#shortkey-board').element.scrollIntoView = () => {};
     await wrapper.find('nav [data-test=players]').trigger('click');
 
     wrapper.findComponent(LogPanel).vm.$emit('spaceClicked', '16');
@@ -552,13 +559,31 @@ describe('DesktopHome', () => {
     expect(wrapper.find('[data-test=prompt] [data-test=drafted]').findComponent(Card).props('card').name).eq(CardName.ANTS);
   });
 
-  it('shows cards on Self-Replicating Robots with the played cards', async () => {
-    const thisPlayer = fakePublicPlayerModel({selfReplicatingRobotsCards: [{name: CardName.ANTS}]});
-    const wrapper = createWrapper(view({thisPlayer, players: [thisPlayer]}));
-
+  it('keeps the same order in the hand and in the panel', async () => {
+    const wrapper = createWrapper(view({cardsInHand: [{name: CardName.ANTS}, {name: CardName.ALGAE}]}));
+    const orders = () => ({
+      hand: wrapper.findAllComponents(CompactCard).map((card: VueWrapper<InstanceType<typeof CompactCard>>) => card.props('card').name),
+      panel: wrapper.findAll('[data-test=content] .desktop-item').map((row) => row.attributes('data-test')),
+    });
     await wrapper.find('nav [data-test=cards]').trigger('click');
 
-    expect(wrapper.find('[data-test=content]').findComponent(Card).props('card').name).eq(CardName.ANTS);
+    await wrapper.find('[data-test=content] [data-test=Algae] [data-test=move-up]').trigger('click');
+    expect(orders()).deep.eq({hand: [CardName.ALGAE, CardName.ANTS], panel: [CardName.ALGAE, CardName.ANTS]});
+
+    await wrapper.find('[data-test=sort]').setValue('cost');
+    expect(orders()).deep.eq({hand: [CardName.ANTS, CardName.ALGAE], panel: [CardName.ANTS, CardName.ALGAE]});
+  });
+
+  it('scrolls to a card that is opened from the panel', async () => {
+    const wrapper = createWrapper(view({cardsInHand: [{name: CardName.ANTS}]}));
+    vi.stubGlobal('matchMedia', () => ({matches: false}));
+    await wrapper.find('nav [data-test=cards]').trigger('click');
+
+    await wrapper.find('[data-test=content] [data-test=Ants] [data-test=button]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('[data-test=selected-card]').findComponent(Card).props('card').name).eq(CardName.ANTS);
+    expect(scrolledTo).contains(wrapper.find('[data-test=selected-card]').element);
   });
 
   it('has preludes and CEOs in the hand', () => {
@@ -578,11 +603,8 @@ describe('DesktopHome', () => {
     const cards = () => wrapper.findAll('.desktop-hand-card');
     const pressed = () => cards().map((card) => card.attributes('aria-pressed'));
     const shown = () => wrapper.find('[data-test=selected-card]');
-    // jsdom has no layout, so it implements neither of these.
+    // jsdom does not implement this.
     vi.stubGlobal('matchMedia', () => ({matches: false}));
-    for (const card of cards()) {
-      card.element.scrollIntoView = () => {};
-    }
     await wrapper.find('[data-test=hide]').trigger('click');
 
     await cards()[1].trigger('click');

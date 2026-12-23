@@ -1,28 +1,28 @@
 <template>
   <section class="desktop-actions" :aria-label="$t(SECTIONS[section].name)">
-    <div class="desktop-actions-sections">
+    <div class="desktop-sections">
       <button v-for="({name}, key) in SECTIONS"
         :key="key"
         type="button"
-        class="desktop-actions-section"
+        class="desktop-section"
         :aria-pressed="key === section"
         :data-test="`section-${key}`"
         @click="openSection(key)">{{ $t(name) }}</button>
     </div>
-    <p class="desktop-actions-lead">{{ $t(SECTIONS[section].lead) }}</p>
-    <div v-for="row in rows" :key="row.key" class="desktop-action" :data-test="row.key">
-      <div class="desktop-action-row">
-        <svg v-if="row.key === 'pass'" class="desktop-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <p class="desktop-lead">{{ $t(SECTIONS[section].lead) }}</p>
+    <div v-for="row in rows" :key="row.key" class="desktop-item" :data-test="row.key">
+      <div class="desktop-row">
+        <svg v-if="row.key === 'pass'" class="desktop-row-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 4l11 8-11 8zM17 4h3v16h-3z" fill="currentColor" />
         </svg>
-        <img v-else-if="row.icon !== undefined" class="desktop-action-icon" :src="row.icon" alt="">
-        <div class="desktop-action-text">
-          <h3>{{ row.title }}</h3>
+        <img v-else-if="row.icon !== undefined" class="desktop-row-icon" :src="row.icon" alt="">
+        <div class="desktop-row-text">
+          <h3 class="desktop-row-title">{{ row.title }}</h3>
           <div v-for="effect in row.effects" :key="effect" data-test="effect">{{ effect }}</div>
           <WarningsComponent v-if="row.warnings.length > 0" :warnings="row.warnings" data-test="warnings" />
         </div>
         <button type="button"
-          class="desktop-action-button"
+          class="desktop-row-button"
           :disabled="row.blocked !== undefined"
           :title="row.blocked"
           :aria-label="row.selected === undefined ? `${row.title}: ${row.label}` : row.title"
@@ -47,11 +47,11 @@
         data-test="form" />
     </div>
     <!-- The server sends the projects and their prices only with the action menu. -->
-    <p v-if="section === 'projects' && blocked !== undefined" class="desktop-actions-lead" data-test="note">{{ $t('Standard projects appear here on your turn.') }}</p>
-    <p v-if="rows.length === 0" class="desktop-actions-lead" data-test="empty">{{ $t(SECTIONS[section].empty) }}</p>
+    <p v-if="section === 'projects' && blocked !== undefined" class="desktop-lead" data-test="note">{{ $t('Standard projects appear here on your turn.') }}</p>
+    <p v-if="rows.length === 0" class="desktop-lead" data-test="empty">{{ $t(SECTIONS[section].empty) }}</p>
     <div v-if="section === 'sell' && rows.length > 0" class="desktop-actions-foot">
       <button type="button"
-        class="desktop-action-button"
+        class="desktop-row-button"
         :disabled="sellBlocked !== undefined || cardsToSell.length === 0"
         :title="sellBlocked"
         data-test="sell"
@@ -68,13 +68,12 @@ import SelectSpace from '@/client/components/SelectSpace.vue';
 import WarningsComponent from '@/client/components/WarningsComponent.vue';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionEntry, ActionKind, ActionMenu} from '@/client/components/desktop/ActionMenu';
+import {CardSummary} from '@/client/components/desktop/CardSummary';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
 import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
 import {CardOrderStorage} from '@/client/utils/CardOrderStorage';
 import {CardName} from '@/common/cards/CardName';
 import {CardType} from '@/common/cards/CardType';
-import {ICardRenderRoot, isICardRenderItem, ItemType} from '@/common/cards/render/Types';
-import {Tag} from '@/common/cards/Tag';
 import {Warning} from '@/common/cards/Warning';
 import {HEAT_FOR_TEMPERATURE} from '@/common/constants';
 import {InputResponse} from '@/common/inputs/InputResponse';
@@ -309,7 +308,7 @@ function projectRow(card: CardModel): Row {
   return {
     key: card.name,
     icon: project?.icon ?? 'assets/resources/megacredit.png',
-    title: titleOf(card),
+    title: new CardSummary(card).name,
     effects: project === undefined ? [] : [$t(project.effect)],
     label: priceOf(card),
     blocked: reason(card.isDisabled ? undefined : standardProject.value, undefined),
@@ -338,33 +337,18 @@ const cardRows = computed((): ReadonlyArray<Row> => {
 
 /** `entry` is `undefined` when `card` can't be used now. */
 function cardRow(card: CardModel, entry: ActionEntry | undefined): Row {
-  const clientCard = getCard(card.name);
+  const {name, icon, actions, resources} = new CardSummary(card);
   const isUsed = entry === undefined && props.playerView.thisPlayer.actionsThisGeneration.includes(card.name);
-  const effects = actionTexts(clientCard?.metadata.renderData).map((text) => $t(text));
-  if (clientCard?.resourceType !== undefined) {
-    effects.push(translateTextWithParams('On this card: ${0}', [String(card.resources ?? 0)]));
-  }
   return {
     key: card.name,
-    icon: tagIcon(card),
-    title: titleOf(card),
-    effects,
+    icon,
+    title: name,
+    effects: resources === undefined ? actions : [...actions, resources],
     label: $t(isUsed ? 'Used' : 'Use'),
     blocked: isUsed ? $t('Already used in this generation') : reason(entry, undefined),
     warnings: entry === undefined ? [] : card.warnings ?? [],
     choose: () => answer(entry, {type: 'card', cards: [card.name]}),
   };
-}
-
-/** The descriptions of the actions drawn on a card, in English. */
-function actionTexts(item: ItemType): Array<string> {
-  // Most cards have a description below the symbols. Others have the text between them, some in parentheses.
-  const text = item !== undefined && isICardRenderItem(item) ? item.text : item;
-  if (typeof text === 'string') {
-    return /^\(?Action: ./i.test(text) ? [text] : [];
-  }
-  const {rows = []} = (item ?? {}) as Partial<ICardRenderRoot>;
-  return rows.flat().flatMap(actionTexts);
 }
 
 /** Why cards can't be sold now, translated. */
@@ -379,11 +363,12 @@ const sellRows = computed((): ReadonlyArray<Row> => {
   const {id, cardsInHand} = props.playerView;
   const cards = sellPatents.value?.input.cards ?? cardsInHand;
   return CardOrderStorage.getOrdered(CardOrderStorage.getCardOrder(id), cards).map((card) => {
+    const {name, icon} = new CardSummary(card);
     const selected = cardsToSell.value.includes(card.name);
     return {
       key: card.name,
-      icon: tagIcon(card),
-      title: titleOf(card),
+      icon,
+      title: name,
       effects: [translateTextWithParams('Cost ${0} M€', [String(card.calculatedCost ?? 0)])],
       label: $t(selected ? 'Selected' : 'Select'),
       blocked: sellBlocked.value,
@@ -447,18 +432,6 @@ function formRow(key: RowKey, title: string, form: Form): Row {
     form,
     choose: () => toggle(key),
   };
-}
-
-/** The translated name of a card. Some names have a suffix that sets them apart from another card. */
-function titleOf(card: CardModel): string {
-  return $t(card.name.split(':')[0]);
-}
-
-/** The image of the first tag of a card. */
-function tagIcon(card: CardModel): string {
-  const clientCard = getCard(card.name);
-  const tag = clientCard?.tags[0] ?? (clientCard?.type === CardType.EVENT ? Tag.EVENT : 'empty');
-  return `assets/tags/${tag === Tag.CLONE ? card.cloneTag ?? tag : tag}.png`;
 }
 
 /** The price of a project, with the resources that M€ can't replace. */
@@ -537,129 +510,22 @@ watch(() => props.playerView.requestId, () => {
   gap: .35rem;
 }
 
-/* The list scrolls between these two. */
-.desktop-actions-sections,
+/* The list scrolls between the sections and this. */
 .desktop-actions-foot {
   position: sticky;
   z-index: 1;
+  bottom: 0;
   display: flex;
-  gap: .25rem;
   background: var(--panel);
 }
 
-.desktop-actions-sections {
-  flex-wrap: wrap;
-  top: 0;
-}
-
-.desktop-actions-foot {
-  bottom: 0;
-}
-
-.desktop-actions-foot .desktop-action-button {
+.desktop-actions-foot .desktop-row-button {
   flex: 1;
 }
 
-.desktop-actions-section {
-  min-height: var(--tap);
-  padding: 0 .65rem;
-  border: 0;
-  border-radius: var(--r-s);
-  background: none;
-  color: var(--mut);
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.desktop-actions-section[aria-pressed="true"] {
-  background: var(--cell);
-  box-shadow: inset 0 -3px 0 var(--acc);
-  color: var(--ink);
-}
-
-.desktop-actions-lead {
-  margin: 0;
-  color: var(--mut);
-  font-size: var(--t-s);
-}
-
-.desktop-action {
-  flex: none;
-  border-radius: var(--r);
-  background: var(--cell);
-}
-
-.desktop-action-row {
-  display: flex;
-  align-items: center;
-  gap: .65rem;
-  min-height: 3.45rem;
-  padding: .2rem .5rem .2rem .6rem;
-}
-
-.desktop-action-icon {
-  flex: none;
-  width: var(--i-row);
-  height: var(--i-row);
-  object-fit: contain;
-}
-
-.desktop-action-text {
-  flex: 1;
-  min-width: 0;
-  color: var(--mut);
-  font-size: var(--t-s);
-}
-
-.desktop-action-text h3 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 1.05rem;
-  font-weight: 400;
-  line-height: inherit;
-}
-
-.desktop-action-text :deep(.card-warning) {
+.desktop-row-text :deep(.card-warning) {
   padding: 0;
   color: inherit;
   font-size: inherit;
-}
-
-.desktop-action-button {
-  flex: none;
-  min-width: 5.2rem;
-  min-height: var(--tap);
-  padding: 0 .8rem;
-  border: 0;
-  border-radius: var(--r-s);
-  background: var(--acc);
-  color: var(--on);
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.desktop-action-button:hover:enabled {
-  filter: brightness(1.1);
-}
-
-.desktop-action-button:disabled {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--mut);
-  cursor: default;
-}
-
-.desktop-action-button[aria-pressed="true"]:enabled {
-  background: none;
-  box-shadow: inset 0 0 0 2px var(--acc);
-  color: var(--acc);
-}
-
-/* The panel scrolls, which would cut off an outline around the edge. */
-.desktop-actions-section:focus-visible,
-.desktop-action-button:focus-visible {
-  outline-offset: -3px;
 }
 </style>

@@ -6,6 +6,7 @@ import {getCards} from '@/client/cards/ClientCardManifest';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import CompactCard from '@/client/components/desktop/CompactCard.vue';
 import HandBar from '@/client/components/desktop/HandBar.vue';
+import {HandOrder} from '@/client/components/desktop/HandOrder';
 import {setTranslationsForTest} from '@/client/directives/i18n';
 import {CardOrderStorage} from '@/client/utils/CardOrderStorage';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
@@ -60,7 +61,8 @@ describe('HandBar', () => {
   }
 
   function createWrapper(playerView: PlayerViewModel, cards: ReadonlyArray<CardModel> = playerView.cardsInHand) {
-    return mount(HandBar, {...globalConfig, props: {playerView, cards}, attachTo: document.body});
+    const order = new HandOrder(playerView.id);
+    return mount(HandBar, {...globalConfig, props: {playerView, cards, order}, attachTo: document.body});
   }
 
   type Wrapper = ReturnType<typeof createWrapper>;

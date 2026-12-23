@@ -169,6 +169,118 @@ html.desktop-ui {
   background: var(--panel);
 }
 
+// Buttons that switch between the parts of a panel. They stay in place while the list below scrolls.
+.desktop-sections {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  background: var(--panel);
+}
+
+.desktop-section {
+  min-height: var(--tap);
+  padding: 0 .65rem;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: var(--cell);
+    box-shadow: inset 0 -3px 0 var(--acc);
+    color: var(--ink);
+  }
+}
+
+.desktop-lead {
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--t-s);
+}
+
+// An item of a list in the panel: a row, and whatever the row opens.
+.desktop-item {
+  flex: none;
+  border-radius: var(--r);
+  background: var(--cell);
+}
+
+.desktop-row {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 3.45rem;
+  padding: .2rem .5rem .2rem .6rem;
+}
+
+.desktop-row-icon {
+  flex: none;
+  width: var(--i-row);
+  height: var(--i-row);
+  object-fit: contain;
+}
+
+.desktop-row-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--mut);
+  font-size: var(--t-s);
+}
+
+.desktop-row-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.desktop-row-button {
+  flex: none;
+  min-width: 5.2rem;
+  min-height: var(--tap);
+  padding: 0 .8rem;
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--acc);
+  color: var(--on);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:enabled {
+    filter: brightness(1.1);
+  }
+
+  &:disabled {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--mut);
+    cursor: default;
+  }
+
+  &[aria-pressed="true"]:enabled {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--acc);
+    color: var(--acc);
+  }
+}
+
+// The panel scrolls, which would cut off an outline around the edge.
+.desktop-section,
+.desktop-row,
+.desktop-row-button {
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
 .desktop-rail {
   flex: none;
   width: 6rem;

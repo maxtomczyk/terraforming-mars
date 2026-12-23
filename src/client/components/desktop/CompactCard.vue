@@ -6,13 +6,13 @@
     :aria-label="description"
     @click="emit('select')">
     <span class="desktop-card-top">
-      <span class="desktop-card-cost" data-test="cost">{{ cost ?? kind }}</span>
-      <s v-if="baseCost !== undefined && !folded" class="desktop-card-base-cost" data-test="base-cost">{{ baseCost }}</s>
+      <span class="desktop-card-cost" data-test="cost">{{ summary.cost ?? summary.kind }}</span>
+      <s v-if="summary.baseCost !== undefined && !folded" class="desktop-card-base-cost" data-test="base-cost">{{ summary.baseCost }}</s>
       <span v-if="!folded" class="desktop-card-tags">
-        <img v-for="(tag, index) in tags" :key="index" :src="`assets/tags/${tag}.png`" alt="" data-test="tag">
+        <img v-for="(tag, index) in summary.tags" :key="index" :src="`assets/tags/${tag}.png`" alt="" data-test="tag">
       </span>
     </span>
-    <span class="desktop-card-name" data-test="name">{{ name }}</span>
+    <span class="desktop-card-name" data-test="name">{{ summary.name }}</span>
     <!-- Stays mounted while folded, so that it is measured again when it reappears. -->
     <span v-show="!folded"
       ref="effects"
@@ -40,11 +40,9 @@ import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {getCardOrThrow} from '@/client/cards/ClientCardManifest';
 import CardRenderData from '@/client/components/card/CardRenderData.vue';
 import CardVictoryPoints from '@/client/components/card/CardVictoryPoints.vue';
+import {CardSummary} from '@/client/components/desktop/CardSummary';
 import {$t} from '@/client/directives/i18n';
-import {getPreferences} from '@/client/utils/PreferencesManager';
-import {CardType} from '@/common/cards/CardType';
 import {isICardRenderRoot} from '@/common/cards/render/Types';
-import {Tag} from '@/common/cards/Tag';
 import {CardModel} from '@/common/models/CardModel';
 
 /** Height, in the symbols' own pixels, that fills the box at full size. A 30px symbol is then `--i-fx` tall. */
@@ -76,8 +74,7 @@ const effects = ref<HTMLElement>();
 const symbols = ref<HTMLElement>();
 
 const clientCard = computed(() => getCardOrThrow(props.card.name));
-/** The translated name. Some names have a suffix that sets them apart from another card. */
-const name = computed(() => $t(props.card.name.split(':')[0]));
+const summary = computed(() => new CardSummary(props.card));
 const victoryPoints = computed(() => clientCard.value.metadata.victoryPoints);
 
 const renderData = computed(() => {
@@ -88,36 +85,6 @@ const renderData = computed(() => {
 /** Provisional: Q5. True when the effects fit at a size that can be read. Otherwise only the detail shows them. */
 const isReadable = ref(renderData.value !== undefined);
 
-/** What the card is, for cards without a cost. */
-const kind = computed(() => {
-  switch (clientCard.value.type) {
-  case CardType.PRELUDE: return $t('Prelude');
-  case CardType.CEO: return $t('CEO');
-  default: return undefined;
-  }
-});
-
-/** The cost with discounts, or the printed one if the player hides discounts, as in `CardCost`. */
-const cost = computed((): number | undefined => {
-  if (kind.value !== undefined) {
-    return undefined;
-  }
-  const printed = clientCard.value.cost;
-  return getPreferences().hide_discount_on_cards ? printed : props.card.calculatedCost ?? printed;
-});
-
-/** The printed cost. `undefined` when it is the same as `cost`. */
-const baseCost = computed((): number | undefined => {
-  const printed = clientCard.value.cost;
-  return cost.value === undefined || cost.value === printed ? undefined : printed;
-});
-
-const tags = computed((): ReadonlyArray<Tag> => {
-  const {cloneTag} = props.card;
-  const tags = clientCard.value.tags.map((tag) => tag === Tag.CLONE ? cloneTag ?? tag : tag);
-  return clientCard.value.type === CardType.EVENT ? [...tags, Tag.EVENT] : tags;
-});
-
 /** Provisional: Q6. The server doesn't say why a card can't be played. */
 const status = computed((): string => {
   if (props.playable === undefined) {
@@ -126,10 +93,7 @@ const status = computed((): string => {
   return $t(props.playable ? 'Playable' : 'Cannot be played');
 });
 
-const description = computed(() => {
-  const price = cost.value === undefined ? kind.value : `${cost.value} M€`;
-  return [name.value, price, status.value].filter(Boolean).join(', ');
-});
+const description = computed(() => [summary.value.name, summary.value.price, status.value].filter(Boolean).join(', '));
 
 /** Shows the symbols at the largest size at which all of them fit in the box, if that can be read. */
 function fitSymbols() {
