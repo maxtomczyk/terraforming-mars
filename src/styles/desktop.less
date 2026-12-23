@@ -1,0 +1,166 @@
+// The desktop game screen (A2). Values come from docs/design/a2-desktop/HANDOFF.md.
+// Less can't evaluate sizes that mix units, so those are escaped with ~"".
+
+// Page-wide rules. `DesktopHome` puts this class on `html` only while it is mounted.
+html.desktop-ui {
+  font-size: ~"clamp(13px, .4rem + min(.65vw, 1vh), 24px)";
+
+  // Spectre hides sideways overflow, which would cut the page off below its minimum width.
+  body {
+    overflow: visible;
+  }
+
+  .main-container {
+    margin: 0;
+  }
+
+  // Lies over the turn region, so it must not take its clicks.
+  .notice {
+    pointer-events: none;
+  }
+}
+
+#desktop-home {
+  // Colours
+  --ink: #ffeae0;
+  --mut: #d9b3a8;
+  --panel: #2c1421;
+  --cell: #432030;
+  --line: #6b3a47;
+  --acc: #a9dbf5;
+  --on: #10222e;
+  --me: #ff6a4d;
+  --z: #7ddc8b;
+  --b: #6f9dff;
+  --f: #cf9bff;
+  --mc: #ffd166;
+  --he: #ff8a66;
+  --prod: #8a5236;
+  // Symbols
+  --i-res: 3.1rem;
+  --i-row: 2.7rem;
+  --i-tag: 2.2rem;
+  --i-fx: 2.1rem;
+  --i-par: 2.1rem;
+  --i-tab: 1.8rem;
+  --i-own: 1.25rem;
+  --i-big: 4rem;
+  // Spacing and shape
+  --gap: .7rem;
+  --pad: 1rem;
+  --r: .7rem;
+  --r-s: .5rem;
+  --tap: 2.6rem;
+  // Text
+  --t-s: max(12px, .88rem);
+  --t-m: 1rem;
+  --t-l: 1.25rem;
+  --t-xl: 1.75rem;
+
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  // The page scrolls only when the window is smaller than this minimum.
+  min-width: 1024px;
+  height: ~"max(100dvh, 600px)";
+  overflow: clip;
+  background: linear-gradient(#4a2436, #8f4a4a 45%, #5a2430);
+  color: var(--ink);
+  font-family: FoldingHandFan, Prototype, Arial, "Segoe UI", system-ui, sans-serif;
+  font-size: var(--t-m);
+  line-height: 1.2;
+
+  &.desktop-home--plain {
+    background: @grey_900;
+  }
+}
+
+// `:where` keeps these resets as weak as the global rules they undo, so any class still wins.
+:where(#desktop-home) h1,
+:where(#desktop-home) h2 {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  filter: none;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+:where(#desktop-home) a:link,
+:where(#desktop-home) a:visited,
+:where(#desktop-home) a:hover,
+:where(#desktop-home) a:active {
+  color: inherit;
+}
+
+.desktop-header {
+  flex: none;
+  display: flex;
+  gap: var(--gap);
+  padding: var(--gap) var(--pad) 0;
+}
+
+.desktop-game-info,
+.desktop-players {
+  flex: none;
+  border-radius: var(--r);
+  background: var(--panel);
+}
+
+.desktop-parameters {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--r);
+  background: var(--panel);
+}
+
+.desktop-main {
+  flex: 1;
+  display: flex;
+  gap: var(--gap);
+  min-height: 0;
+  padding: var(--gap) var(--pad);
+}
+
+.desktop-resources {
+  flex: none;
+}
+
+.desktop-map {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.desktop-panel {
+  flex: none;
+  width: ~"clamp(26rem, 29vw, 34rem)";
+  min-height: 0;
+  padding: .6rem .9rem;
+  border-radius: var(--r);
+  background: var(--panel);
+}
+
+.desktop-rail {
+  flex: none;
+  width: 6rem;
+}
+
+.desktop-footer {
+  flex: none;
+  display: flex;
+  gap: 1.2rem;
+  padding: .4rem var(--pad) .7rem;
+  background: var(--panel);
+}
+
+.desktop-hand {
+  flex: 1;
+  min-width: 0;
+}
+
+.desktop-turn {
+  flex: none;
+  width: 15rem;
+}
