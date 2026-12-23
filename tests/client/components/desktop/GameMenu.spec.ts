@@ -36,6 +36,7 @@ describe('GameMenu', () => {
       Reflect.deleteProperty(HTMLDialogElement.prototype, name);
     }
     setTranslationsForTest(undefined);
+    global.localStorage.clear();
     PreferencesManager.resetForTest();
   });
 
