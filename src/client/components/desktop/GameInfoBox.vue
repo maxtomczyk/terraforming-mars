@@ -18,7 +18,7 @@ const props = defineProps<{
 
 const game = computed(() => props.playerView.game);
 
-/** The players the game waits for, in generation order. The same rules as the labels in `PlayersOverview`. */
+/** The players the game waits for, in generation order. The same rules as in `ActionLabeler`. */
 const deciding = computed((): ReadonlyArray<PublicPlayerModel> => {
   // Not `thisPlayer`, which isn't refreshed while everyone chooses at once.
   const players = props.playerView.players;

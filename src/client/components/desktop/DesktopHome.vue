@@ -8,7 +8,16 @@
       <div class="desktop-parameters">
         <ParameterBar :game="game" />
       </div>
-      <div class="desktop-players"></div>
+      <section class="desktop-players" :aria-label="$t('Players in turn order')">
+        <PlayerChip v-for="(player, index) in playerView.players"
+          :key="player.color"
+          :player="player"
+          :actionLabel="ActionLabeler.label(player, playerView)"
+          :isThisPlayer="player.color === thisPlayer.color"
+          :isFirstPlayer="index === 0"
+          :showTimer="game.gameOptions.showTimers"
+          @select="openTab('players')" />
+      </section>
     </header>
     <main class="desktop-main">
       <div class="desktop-resources">
@@ -130,8 +139,10 @@ import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import NavRail from '@/client/components/desktop/NavRail.vue';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
+import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
+import {ActionLabeler} from '@/client/components/overview/ActionLabeler';
 import PlayerResources from '@/client/components/overview/PlayerResources.vue';
 import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
 import Turmoil from '@/client/components/turmoil/Turmoil.vue';

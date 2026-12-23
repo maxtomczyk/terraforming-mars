@@ -14,6 +14,7 @@ import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
+import PlayerChip from '@/client/components/desktop/PlayerChip.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
 import PlayerResource from '@/client/components/overview/PlayerResource.vue';
@@ -133,6 +134,34 @@ describe('DesktopHome', () => {
       expect(createWrapper().find('header').findComponent(component).exists()).to.be.true;
     });
   }
+
+  it('has the players in turn order in the header', async () => {
+    const players = [
+      fakePublicPlayerModel({color: 'red'}),
+      fakePublicPlayerModel({color: 'blue', isActive: true}),
+      fakePublicPlayerModel({color: 'green'}),
+    ];
+    const game = fakeGameModel({passedPlayers: ['red'], gameOptions: fakeGameOptionsModel({showTimers: true})});
+    const wrapper = createWrapper(view({game, players, thisPlayer: players[1]}));
+    const chips = () => wrapper.find('header').findAllComponents(PlayerChip)
+      .map((chip: VueWrapper<InstanceType<typeof PlayerChip>>) => chip.props());
+
+    expect(chips()).deep.eq([
+      {player: players[0], actionLabel: 'passed', isThisPlayer: false, isFirstPlayer: true, showTimer: true},
+      {player: players[1], actionLabel: 'active', isThisPlayer: true, isFirstPlayer: false, showTimer: true},
+      {player: players[2], actionLabel: 'next', isThisPlayer: false, isFirstPlayer: false, showTimer: true},
+    ]);
+  });
+
+  it('opens the players from the header', async () => {
+    const wrapper = createWrapper();
+    await wrapper.find('[data-test=hide]').trigger('click');
+
+    await wrapper.findComponent(PlayerChip).trigger('click');
+
+    expect(isPanelVisible(wrapper)).to.be.true;
+    expect(selectedTab(wrapper)).eq('players');
+  });
 
   for (const run of [
     {colonies: false, turmoil: false, expected: ['now', 'cards', 'actions', 'goals', 'players']},

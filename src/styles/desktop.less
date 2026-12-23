@@ -36,6 +36,17 @@ html.desktop-ui {
   --mc: #ffd166;
   --he: #ff8a66;
   --prod: #8a5236;
+  // Player colours. The game's red, green, blue and purple are dark for a panel, so those are the design's.
+  --player-red: #ff6a4d;
+  --player-green: #7ddc8b;
+  --player-blue: #6f9dff;
+  --player-purple: #cf9bff;
+  --player-yellow: @{player_yellow};
+  --player-black: @{player_black};
+  --player-orange: @{player_orange};
+  --player-pink: @{player_pink};
+  --player-turquoise: @{player_turquoise};
+  --player-clear: @{player_clear};
   // Symbols
   --i-res: 3.1rem;
   --i-row: 2.7rem;
@@ -110,6 +121,12 @@ html.desktop-ui {
 .desktop-game-info {
   display: flex;
   align-items: center;
+}
+
+.desktop-players {
+  display: flex;
+  gap: 2px;
+  padding: .25rem;
 }
 
 .desktop-parameters {
