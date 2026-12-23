@@ -1,0 +1,91 @@
+<template>
+  <aside class="desktop-panel" :aria-label="$t('Panel')">
+    <div class="desktop-panel-head">
+      <h2>{{ $t(PANEL_TAB_NAMES[tab]) }}</h2>
+      <button v-if="tab === 'now'"
+        type="button"
+        class="desktop-panel-button"
+        :aria-label="$t('Hide panel')"
+        :title="$t('Hide panel')"
+        data-test="hide"
+        @click="emit('hide')">»</button>
+      <button v-else
+        type="button"
+        class="desktop-panel-button"
+        :aria-label="$t('Close panel')"
+        :title="$t('Close panel')"
+        data-test="close"
+        @click="emit('close')">×</button>
+    </div>
+    <!-- Only covered by the other tabs, never unmounted: `WaitingFor` polls the server from here. -->
+    <div v-show="tab === 'now'" class="desktop-panel-body" data-test="prompt">
+      <slot name="prompt"></slot>
+    </div>
+    <div v-if="tab !== 'now'" :key="tab" class="desktop-panel-body" data-test="content">
+      <slot></slot>
+    </div>
+  </aside>
+</template>
+
+<script setup lang="ts">
+import {PANEL_TAB_NAMES, PanelTab} from '@/client/components/desktop/PanelTab';
+
+defineProps<{
+  tab: PanelTab;
+}>();
+
+const emit = defineEmits<{
+  /** The player wants the map to take the panel's place. */
+  hide: [];
+  /** The player is done with this tab and goes back to `now`. */
+  close: [];
+}>();
+</script>
+
+<style scoped>
+.desktop-panel {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+
+.desktop-panel-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: var(--tap);
+}
+
+.desktop-panel-head h2 {
+  margin-right: auto;
+  font-size: var(--t-l);
+}
+
+.desktop-panel-button {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.desktop-panel-button:hover {
+  background: var(--cell);
+}
+
+.desktop-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mut) transparent;
+}
+</style>
