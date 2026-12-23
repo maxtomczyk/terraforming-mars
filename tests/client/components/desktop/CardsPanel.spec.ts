@@ -25,6 +25,7 @@ describe('CardsPanel', () => {
     setTranslationsForTest(undefined);
   });
   afterEach(() => {
+    global.localStorage.clear();
     PreferencesManager.resetForTest();
     setTranslationsForTest(undefined);
   });
