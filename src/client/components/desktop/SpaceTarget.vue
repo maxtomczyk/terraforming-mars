@@ -1,7 +1,9 @@
 <template>
   <button type="button" class="space-target" :aria-label="label" :aria-pressed="selected" :title="label" data-test="target">
     <svg viewBox="-32 -37 64 74" aria-hidden="true">
-      <path d="M0-37l32 18.5v37L0 37l-32-18.5v-37z" />
+      <path class="space-target-edge" d="M0-37l32 18.5v37L0 37l-32-18.5v-37z" />
+      <!-- Sets the white line of the focus off from the light color inside. -->
+      <path class="space-target-ring" d="M0-37l32 18.5v37L0 37l-32-18.5v-37z" transform="scale(.84)" />
     </svg>
   </button>
 </template>
@@ -34,25 +36,33 @@ defineProps<{
 }
 
 /* See-through, so that the player can compare the bonuses. The outer half of the line is cut off. */
-.space-target path {
+.space-target-edge {
   fill: var(--acc);
   fill-opacity: .4;
   stroke: var(--acc);
   stroke-width: 6;
 }
 
-.space-target:hover path,
-.space-target[aria-pressed=true] path {
+.space-target:hover .space-target-edge,
+.space-target[aria-pressed=true] .space-target-edge {
   fill-opacity: .7;
 }
 
-/* An outline would be cut off. */
-.space-target:focus-visible {
-  outline: none;
+.space-target-ring {
+  display: none;
+  fill: none;
+  stroke: var(--on);
+  stroke-width: 3;
 }
 
-.space-target:focus-visible path {
+/* These lines show the focus, because the outline is cut off. */
+.space-target:focus-visible .space-target-edge {
   stroke: #fff;
+  stroke-width: 8;
+}
+
+.space-target:focus-visible .space-target-ring {
+  display: block;
 }
 
 .space-target:hover,

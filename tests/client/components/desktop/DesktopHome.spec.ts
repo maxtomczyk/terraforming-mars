@@ -975,6 +975,117 @@ describe('DesktopHome', () => {
     });
   });
 
+  describe('focus', () => {
+    useFakeDialog();
+
+    const panel = (wrapper: Wrapper) => wrapper.find('aside').element;
+
+    /** Presses Tab until `selector` has the focus. Fails if it is not reachable from here. */
+    function tabTo(wrapper: Wrapper, selector: string) {
+      const screen: Element = wrapper.element;
+      const region = screen.querySelector('dialog[open]') ?? screen;
+      const reachable = Array.from(region.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex="0"]'))
+        .filter((element) => !element.matches(':disabled, dialog:not([open]) *, [style*="display: none"] *'));
+      const start = document.activeElement;
+      const next = reachable.find((element) => element.matches(selector) &&
+        (start === null || (start.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0));
+      expect(next, selector).is.not.undefined;
+      next?.focus();
+    }
+
+    function update(wrapper: Wrapper, fixture: unknown) {
+      return wrapper.setProps({playerView: structuredClone(fixture) as PlayerViewModel});
+    }
+
+    it('lasts for a whole turn without a mouse', async () => {
+      // The recorded player can't afford the city.
+      const game = structuredClone(ownTurn) as unknown as PlayerViewModel;
+      if (game.waitingFor?.type === 'or') {
+        for (const option of game.waitingFor.options) {
+          if (option.type === 'projectCard') {
+            option.cards.forEach((card) => card.isDisabled = false);
+          }
+        }
+      }
+      const {wrapper, requests} = createGame(game);
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {bubbles: true, code: 'Digit3'}));
+      await flushPromises();
+      expect(document.activeElement === panel(wrapper)).to.be.true;
+
+      tabTo(wrapper, `[data-test="${CardName.CITY_STANDARD_PROJECT}"] [data-test=button]`);
+      await activateFocused();
+      expect(requests).has.length(1);
+
+      await update(wrapper, placement);
+      await flushPromises();
+      expect(document.activeElement === wrapper.findComponent(MarsMap).element).to.be.true;
+
+      tabTo(wrapper, '[data-test=target]');
+      await activateFocused();
+      // Browsers do this when the window opens.
+      tabTo(wrapper, '.btn-primary');
+      await activateFocused();
+      expect(requests).has.length(2);
+
+      await update(wrapper, ownTurn);
+      await flushPromises();
+      expect(document.activeElement === panel(wrapper)).to.be.true;
+
+      tabTo(wrapper, '[data-test=end-turn]');
+      await activateFocused();
+      expect(requests).has.length(3);
+
+      await update(wrapper, rivalsTurn);
+      await flushPromises();
+      expect(document.activeElement === panel(wrapper)).to.be.true;
+    });
+
+    it('goes to the first button when the panel closes under it', async () => {
+      const {wrapper} = createGame(ownTurn);
+      const hide = wrapper.find<HTMLElement>('[data-test=hide]');
+      hide.element.focus();
+
+      await activateFocused();
+
+      expect(document.activeElement === wrapper.find('nav button').element).to.be.true;
+    });
+
+    it('goes to the panel when its button is gone', async () => {
+      const {wrapper} = createGame(rivalsTurn);
+      await wrapper.find('nav [data-test=cards]').trigger('click');
+      wrapper.find<HTMLElement>('[data-test=close]').element.focus();
+
+      await activateFocused();
+
+      expect(document.activeElement === panel(wrapper)).to.be.true;
+    });
+
+    it('goes to the panel when the window for buying cards closes', async () => {
+      const {wrapper} = createGame(buying);
+
+      pressEscape(wrapper.findComponent(BuyCardsDialog).element as HTMLDialogElement);
+
+      expect(document.activeElement === panel(wrapper)).to.be.true;
+      tabTo(wrapper, '[data-test=reopen-buy] [data-test=button]');
+    });
+
+    for (const run of [
+      {name: 'nothing had it', selector: undefined},
+      {name: 'its button is still there', selector: 'nav [data-test=goals]'},
+    ]) {
+      it('stays where it is when ' + run.name, async () => {
+        const {wrapper} = createGame(ownTurn);
+        const focused = run.selector === undefined ? document.body : wrapper.find<HTMLElement>(run.selector).element;
+        focused.focus();
+
+        await update(wrapper, placement);
+        await flushPromises();
+
+        expect(document.activeElement === focused).to.be.true;
+      });
+    }
+  });
+
   it('lays the turn box flat next to a folded hand', async () => {
     const wrapper = createWrapper();
     expect(wrapper.findComponent(TurnBox).props('compact')).to.be.false;

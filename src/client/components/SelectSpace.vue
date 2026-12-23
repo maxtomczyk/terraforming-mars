@@ -28,6 +28,7 @@ import {SelectSpaceResponse} from '@/common/inputs/InputResponse';
 import ConfirmDialog from '@/client/components/common/ConfirmDialog.vue';
 import {MapSelection} from '@/client/components/desktop/MapSelection';
 import GoToMap from '@/client/components/waitingFor/GoToMap.vue';
+import {translateTextWithParams} from '@/client/directives/i18n';
 import {SpaceId} from '@/common/Types';
 
 
@@ -93,6 +94,26 @@ export default defineComponent({
     },
   },
   methods: {
+    /** Lets the keyboard choose `tile`. The old view has never done that. */
+    addKeyboard(tile: HTMLElement, spaceId: SpaceId) {
+      tile.tabIndex = 0;
+      tile.setAttribute('role', 'button');
+      tile.setAttribute('aria-label', translateTextWithParams('Select space ${0}', [spaceId]));
+      tile.onkeydown = (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          tile.click();
+        }
+      };
+    },
+    removeKeyboard(tile: HTMLElement) {
+      // Without `tabindex` it can't have the focus, but the document may still say that it does.
+      tile.blur();
+      for (const name of ['tabindex', 'role', 'aria-label']) {
+        tile.removeAttribute(name);
+      }
+      tile.onkeydown = null;
+    },
     animateSpace(tile: Element, activate: boolean) {
       if (activate) {
         tile.classList.add('board-space--available');
@@ -224,6 +245,9 @@ export default defineComponent({
       }
 
       tile.onclick = () => this.onTileSelected(tile);
+      if (this.mapSelection !== undefined) {
+        this.addKeyboard(tile, spaceId);
+      }
     }
   },
   beforeUnmount() {
@@ -231,6 +255,9 @@ export default defineComponent({
     this.disableAnimation();
     for (const tile of this.getSelectableSpaces()) {
       tile.onclick = null;
+      if (this.mapSelection !== undefined) {
+        this.removeKeyboard(tile);
+      }
     }
   },
 });

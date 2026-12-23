@@ -26,7 +26,7 @@
       </div>
       <div class="desktop-map">
         <!-- Never unmounted: `SelectSpace` looks up the spaces of the Moon board when its prompt appears. -->
-        <div class="desktop-map-boards" data-test="map" @click.capture="maybeShowPrompt">
+        <div class="desktop-map-boards" data-test="map" @click.capture="maybeShowPrompt" @keydown.enter.space.capture="maybeShowPrompt">
           <GameBoardView
             ref="gameBoard"
             :game="game"
@@ -55,7 +55,7 @@
             @click="showDecision">{{ $t('Decision needed') }}</button>
         </div>
       </div>
-      <SidePanel v-show="panelOpen" :tab="tab" :title="selectedTitle" @hide="panelOpen = false" @close="openTab('now')">
+      <SidePanel v-show="panelOpen" ref="sidePanel" :tab="tab" :title="selectedTitle" @hide="panelOpen = false" @close="openTab('now')">
         <template #prompt>
           <WaitingFor ref="prompt"
             :playerView="playerView"
@@ -103,7 +103,7 @@
         <GoalsPanel v-else-if="tab === 'goals'" :playerView="playerView" @respond="respond" />
         <PlayersPanel v-else-if="tab === 'players'" :playerView="playerView" :log="log" :start="start" @spaceClicked="highlightSpace" />
       </SidePanel>
-      <NavRail :playerView="playerView" :tabs="tabs" :selected="visibleTab" @select="openTab" />
+      <NavRail ref="navRail" :playerView="playerView" :tabs="tabs" :selected="visibleTab" @select="openTab" />
     </main>
     <footer class="desktop-footer">
       <HandBar ref="handBar"
@@ -120,6 +120,7 @@
       ref="buyCards"
       :playerView="playerView"
       :prompt="buyPrompt"
+      @close="maybeRecoverFocus"
       @respond="respond" />
     <ShortcutsDialog ref="shortcuts" :tabs="tabs" />
   </div>
@@ -173,6 +174,8 @@ import {SpaceId} from '@/common/Types';
 const PAGE_CLASS = 'desktop-ui';
 /** Selector of the elements that use the keys themselves. */
 const FIELDS = 'input, select, textarea';
+/** Selector of what can't keep the focus: what is disabled, or hidden by `v-show`. */
+const OUT_OF_USE = ':disabled, [style*="display: none"], [style*="display: none"] *';
 /** Selector of the windows on screen: those of this screen, and the popups of the existing components. */
 const OPEN_WINDOWS = 'dialog[open], .popup-outer';
 
@@ -192,6 +195,8 @@ const gameBoard = ref<InstanceType<typeof GameBoardView>>();
 const marsMap = ref<InstanceType<typeof MarsMap>>();
 const prompt = ref<InstanceType<typeof WaitingFor>>();
 const buyCards = ref<InstanceType<typeof BuyCardsDialog>>();
+const sidePanel = ref<InstanceType<typeof SidePanel>>();
+const navRail = ref<InstanceType<typeof NavRail>>();
 const handBar = ref<InstanceType<typeof HandBar>>();
 const shortcuts = ref<InstanceType<typeof ShortcutsDialog>>();
 
@@ -273,8 +278,8 @@ async function selectSpace(spaceId: SpaceId) {
   mapSelection.select(spaceId);
 }
 
-/** Shows the prompt when the player clicks a space it offers on one of the old boards. See `selectSpace`. */
-function maybeShowPrompt(event: MouseEvent) {
+/** Shows the prompt when the player chooses a space it offers on one of the old boards. See `selectSpace`. */
+function maybeShowPrompt(event: Event) {
   const space = (event.target as Element).closest<HTMLElement>('.board-space-selectable');
   // `SelectSpace` sets `onclick` on the spaces it offers, and only on those.
   if (space?.onclick) {
@@ -299,6 +304,26 @@ function toggleCard(name: CardName) {
   openTab('cards');
   if (!isOpen) {
     selectedName.value = name;
+  }
+}
+
+/**
+ * Moves the focus to where the player goes on, if what had it is gone.
+ *
+ * Otherwise the next Tab could start from the top of the page.
+ */
+function maybeRecoverFocus() {
+  const focused = document.activeElement;
+  if (focused !== null && focused !== document.body && !focused.matches(OUT_OF_USE)) {
+    return;
+  }
+  const isPlacing = isMenuOpen.value || props.playerView.waitingFor?.type === 'space';
+  if (isPlacing && mapSelection.spaces !== undefined) {
+    marsMap.value?.focus();
+  } else if (panelOpen.value) {
+    sidePanel.value?.focus();
+  } else {
+    navRail.value?.focus();
   }
 }
 
@@ -329,6 +354,7 @@ function onKeydown(event: KeyboardEvent) {
     handBar.value?.focus();
   } else if (tabToOpen !== undefined) {
     openTab(tabToOpen);
+    nextTick(() => sidePanel.value?.focus());
   } else {
     return;
   }
@@ -340,6 +366,17 @@ watch(() => decisionNeeded.value ? props.playerView.requestId : undefined, (requ
   if (requestId !== undefined) {
     openTab('now');
   }
+});
+
+// Runs before the page changes. A control that is removed, hidden or disabled loses the focus.
+watch([() => props.playerView, visibleTab, selectedName], async () => {
+  const focused = document.activeElement;
+  // Without a focus there is nothing to lose. The hand looks after its own.
+  if (focused === null || focused === document.body || handBar.value?.$el.contains(focused)) {
+    return;
+  }
+  await nextTick();
+  maybeRecoverFocus();
 });
 
 // The server sends a new view whenever the game changes.

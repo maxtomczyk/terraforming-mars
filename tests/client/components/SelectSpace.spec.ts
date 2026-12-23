@@ -208,6 +208,35 @@ describe('SelectSpace', () => {
     });
   }
 
+  for (const key of ['Enter', ' ']) {
+    it(`places a tile on the Moon next to the desktop map with the key "${key}"`, async () => {
+      const [tile, illegal] = createBoard('moon_board', ['m05', 'm06']);
+      const wrapper = createWrapper(['m05'], new MapSelection());
+      expect(tile.tabIndex).eq(0);
+      expect(tile.getAttribute('aria-label')).eq('Select space m05');
+      expect(illegal.hasAttribute('tabindex')).is.false;
+
+      tile.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab'}));
+      expect(isAvailable(tile)).is.true;
+      tile.dispatchEvent(new KeyboardEvent('keydown', {key}));
+      await accept(wrapper);
+      expect(saved).deep.eq([{type: 'space', spaceId: 'm05'}]);
+
+      wrapper.unmount();
+      expect(tile.getAttributeNames()).has.members(['class', 'data_space_id']);
+      expect(tile.onkeydown).is.null;
+    });
+  }
+
+  it('leaves the keyboard alone in the old view', () => {
+    const [tile] = createBoard('moon_board', ['m05']);
+
+    createWrapper(['m05']);
+
+    expect(tile.getAttributeNames()).has.members(['class', 'data_space_id']);
+    expect(tile.onkeydown).is.null;
+  });
+
   it('places a tile on the Moon next to the desktop map', async () => {
     const [tile] = createBoard('moon_board', ['m05']);
     const mapSelection = new MapSelection();

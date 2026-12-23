@@ -1,5 +1,5 @@
 <template>
-  <aside class="desktop-panel" :aria-label="$t('Panel')">
+  <aside ref="root" class="desktop-panel" tabindex="-1" :aria-label="$t('Panel')">
     <div class="desktop-panel-head">
       <h2>{{ title ?? $t(PANEL_TAB_NAMES[tab]) }}</h2>
       <button v-if="tab === 'now'"
@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import {ref} from 'vue';
 import {PANEL_TAB_NAMES, PanelTab} from '@/client/components/desktop/PanelTab';
 
 defineProps<{
@@ -43,6 +44,15 @@ const emit = defineEmits<{
   /** The player is done with this tab and goes back to `now`. */
   close: [];
 }>();
+
+const root = ref<HTMLElement>();
+
+/** Moves the focus to the panel as a whole. From there, Tab leads to its contents. */
+function focus() {
+  root.value?.focus();
+}
+
+defineExpose({focus});
 </script>
 
 <style scoped>
@@ -90,6 +100,8 @@ const emit = defineEmits<{
   position: relative;
   min-height: 0;
   overflow: auto;
+  /* Room for the sections, which stay at the top and would cover a control that the focus scrolls to. */
+  scroll-padding-top: calc(var(--tap) + .5rem);
   scrollbar-width: thin;
   scrollbar-color: var(--mut) transparent;
 }

@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="dialog" class="desktop-window desktop-buy" aria-labelledby="desktop-buy-title" data-test="buy-cards">
+  <dialog ref="dialog" class="desktop-window desktop-buy" aria-labelledby="desktop-buy-title" data-test="buy-cards" @close="emit('close')">
     <!-- Escape only closes the window. The answer is sent by the button at the end, and by nothing else. -->
     <div class="desktop-window-head">
       <h2 id="desktop-buy-title">{{ title }}</h2>
@@ -62,6 +62,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** The answer to `prompt`. */
   respond: [response: InputResponse];
+  /** The player closed the window, and the browser has already moved the focus back. */
+  close: [];
 }>();
 
 const dialog = ref<HTMLDialogElement>();
@@ -125,6 +127,8 @@ defineExpose({show});
 
 <style scoped>
 .desktop-buy {
+  /* Room for the answer at the end, which would cover a control that the focus scrolls to. */
+  scroll-padding-bottom: 3.8rem;
   width: min(62rem, 100vw - 2.5rem);
 }
 

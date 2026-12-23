@@ -166,6 +166,11 @@ onBeforeUnmount(() => {
   outline-offset: -3px;
 }
 
+/* Leaves the line that marks the selected card in sight. */
+.desktop-card[aria-pressed="true"]:focus-visible {
+  outline-offset: -6px;
+}
+
 .desktop-card-top {
   display: flex;
   align-items: center;

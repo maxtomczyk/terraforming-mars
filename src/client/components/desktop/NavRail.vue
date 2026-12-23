@@ -1,5 +1,5 @@
 <template>
-  <nav class="desktop-rail" :aria-label="$t('Panels')">
+  <nav ref="root" class="desktop-rail" :aria-label="$t('Panels')">
     <button v-for="tab in tabs"
       :key="tab"
       type="button"
@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import {GoalSummary} from '@/client/components/desktop/GoalSummary';
 import {PANEL_TAB_NAMES, PanelTab} from '@/client/components/desktop/PanelTab';
@@ -52,6 +52,15 @@ const props = defineProps<{
 const emit = defineEmits<{
   select: [tab: PanelTab];
 }>();
+
+const root = ref<HTMLElement>();
+
+/** Moves the focus to the first button. */
+function focus() {
+  root.value?.querySelector('button')?.focus();
+}
+
+defineExpose({focus});
 
 /** What waits for this player in a tab, translated. Tabs where nothing waits are left out. */
 const dots = computed((): Readonly<Partial<Record<PanelTab, string>>> => ({

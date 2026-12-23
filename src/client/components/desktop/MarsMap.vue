@@ -268,7 +268,6 @@ onBeforeUnmount(() => {
 /* The map and the region around it cut off what is outside. */
 .mars-map:focus-visible,
 .mars-map-toggle:focus-visible {
-  outline: 3px solid #fff;
   outline-offset: -3px;
 }
 

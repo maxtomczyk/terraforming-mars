@@ -211,11 +211,6 @@ function dragOver(target: CardName, event: DragEvent) {
   cursor: default;
 }
 
-/* The panel scrolls, which would cut off an outline around the edge. */
-.desktop-cards-move:focus-visible {
-  outline-offset: -3px;
-}
-
 .desktop-cards-move svg {
   width: .9rem;
   height: .6rem;

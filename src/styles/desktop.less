@@ -89,6 +89,50 @@ html.desktop-ui {
   &.desktop-home--plain {
     background: @grey_900;
   }
+
+  // The keyboard focus. The id outweighs the old components that turn their outline off, like `btn`.
+  :focus-visible,
+  input:focus-visible + .form-icon {
+    outline: 3px solid #fff;
+  }
+
+  // The outline is inside these, and white is hard to see on a light or bright color. A dark line sets it off.
+  .btn:focus-visible,
+  .board-space:focus-visible,
+  .mars-map-toggle--on:focus-visible,
+  .desktop-row-button:not([aria-pressed="true"]):focus-visible {
+    box-shadow: inset 0 0 0 5px var(--on);
+  }
+
+  // The windows of the old components are white.
+  dialog:not(.desktop-window) :focus-visible:not(.btn) {
+    outline-color: var(--on);
+  }
+
+  // The old prompts hide these with `display: none`, which puts them out of reach of the keyboard. What comes after
+  // them shows the choice, and here also the focus. They cover their label, so that the browser scrolls to all of it.
+  .wf-component--select-card label > input,
+  .wf-component--select-party label > input,
+  .payments_cards > input {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+
+    &:focus-visible + * {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+
+  .wf-component--select-party label,
+  .payments_cards {
+    position: relative;
+  }
 }
 
 // `:where` keeps these resets as weak as the global rules they undo, so any class still wins.
@@ -107,6 +151,45 @@ html.desktop-ui {
 :where(#desktop-home) a:hover,
 :where(#desktop-home) a:active {
   color: inherit;
+}
+
+// The red of the old prompts is too dark for a panel.
+:where(#desktop-home .desktop-panel-body) .card-warning {
+  color: var(--he);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // The components of this screen have their own rules for this. The old ones don't.
+  #desktop-home {
+    &,
+    *,
+    *::before,
+    *::after {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  // On the old boards, only the animation sets these spaces apart.
+  :where(#desktop-home) .board-space--available {
+    outline: 3px solid var(--acc);
+    outline-offset: -3px;
+  }
+
+  :where(#desktop-home) .board-log-highlight.highlight {
+    opacity: .6;
+  }
+}
+
+:where(#desktop-home) :focus-visible,
+:where(#desktop-home) input:focus-visible + .form-icon {
+  outline-offset: 2px;
+}
+
+// These regions scroll, which would cut off an outline around the edge.
+:where(.desktop-panel-body, .desktop-window, .desktop-map-boards) button:focus-visible,
+:where(.desktop-map-boards) .board-space:focus-visible {
+  outline-offset: -3px;
 }
 
 .desktop-header {
@@ -275,15 +358,6 @@ html.desktop-ui {
     background: none;
     box-shadow: inset 0 0 0 2px var(--acc);
     color: var(--acc);
-  }
-}
-
-// The panel scrolls, which would cut off an outline around the edge.
-.desktop-section,
-.desktop-row,
-.desktop-row-button {
-  &:focus-visible {
-    outline-offset: -3px;
   }
 }
 
