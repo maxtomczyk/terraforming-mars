@@ -57,7 +57,9 @@ const CAPTURES: ReadonlyArray<Capture> = [
   },
   {
     file: 'placement.json',
-    matches: (player, input) => player.game.phase === Phase.ACTION && input?.type === 'space',
+    matches: (player, input) => player.game.phase === Phase.ACTION &&
+      input?.type === 'space' &&
+      titleOf(input) === 'Select space for city tile',
   },
   {
     file: 'buying.json',
