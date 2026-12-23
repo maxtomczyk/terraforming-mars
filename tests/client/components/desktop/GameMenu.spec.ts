@@ -9,32 +9,19 @@ import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import {setTranslationsForTest} from '@/client/directives/i18n';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
+import {pressEscape, useFakeDialog} from '../FakeDialog';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
 import ownTurn from './fixtures/own-turn.json';
 
 describe('GameMenu', () => {
   useFakeLocalStorage();
-
-  // jsdom has no modal dialogs.
-  const DIALOG_METHODS = {
-    showModal(this: HTMLDialogElement) {
-      this.open = true;
-    },
-    close(this: HTMLDialogElement) {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    },
-  };
+  useFakeDialog();
 
   beforeEach(() => {
     PreferencesManager.resetForTest();
-    Object.assign(HTMLDialogElement.prototype, DIALOG_METHODS);
   });
   afterEach(() => {
-    for (const name of Object.keys(DIALOG_METHODS)) {
-      Reflect.deleteProperty(HTMLDialogElement.prototype, name);
-    }
     setTranslationsForTest(undefined);
     global.localStorage.clear();
     PreferencesManager.resetForTest();
@@ -148,20 +135,17 @@ describe('GameMenu', () => {
     await wrapper.findAll('.info-panel-actions .btn')[1].trigger('click');
     expect(wrapper.find('.popup-outer').exists()).to.be.true;
 
-    const pressEscape = async () => {
+    const escape = async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
-      const cancel = new Event('cancel', {cancelable: true});
-      if (dialog(wrapper).open && dialog(wrapper).dispatchEvent(cancel)) {
-        dialog(wrapper).close();
-      }
+      pressEscape(dialog(wrapper));
       await wrapper.vm.$nextTick();
     };
 
-    await pressEscape();
+    await escape();
     expect(wrapper.find('.popup-outer').exists()).to.be.false;
     expect(dialog(wrapper).open).to.be.true;
 
-    await pressEscape();
+    await escape();
     expect(dialog(wrapper).open).to.be.false;
   });
 

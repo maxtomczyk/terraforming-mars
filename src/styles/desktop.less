@@ -169,3 +169,58 @@ html.desktop-ui {
   flex: none;
   width: 15rem;
 }
+
+// Windows over the screen, each a `dialog`.
+.desktop-window {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 24rem;
+  max-width: ~"calc(100vw - 2.5rem)";
+  height: fit-content;
+  max-height: ~"calc(100dvh - 2rem)";
+  margin: auto;
+  padding: 1rem 1.3rem 1.3rem;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 80px #000a;
+
+  &::backdrop {
+    background: #1c0c1499;
+  }
+}
+
+.desktop-window-head {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: var(--tap);
+
+  h2 {
+    margin-right: auto;
+    font-size: var(--t-l);
+  }
+}
+
+.desktop-window-close {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cell);
+  }
+}

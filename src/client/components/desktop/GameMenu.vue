@@ -218,60 +218,6 @@ onBeforeUnmount(() => document.removeEventListener('click', closeOnOutsideClick)
   font-size: var(--t-s);
 }
 
-.desktop-window {
-  position: fixed;
-  inset: 0;
-  box-sizing: border-box;
-  width: fit-content;
-  min-width: 24rem;
-  max-width: calc(100vw - 2.5rem);
-  height: fit-content;
-  max-height: calc(100dvh - 2rem);
-  margin: auto;
-  padding: 1rem 1.3rem 1.3rem;
-  overflow: auto;
-  border: 0;
-  border-radius: var(--r);
-  background: var(--panel);
-  color: var(--ink);
-  box-shadow: 0 0 0 1px var(--line), 0 24px 80px #000a;
-}
-
-.desktop-window::backdrop {
-  background: #1c0c1499;
-}
-
-.desktop-window-head {
-  display: flex;
-  align-items: center;
-  gap: .3rem;
-  min-height: var(--tap);
-}
-
-.desktop-window-head h2 {
-  margin-right: auto;
-  font-size: var(--t-l);
-}
-
-.desktop-window-close {
-  flex: none;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-s);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.desktop-window-close:hover {
-  background: var(--cell);
-}
-
 /* In the old view these are black boxes that open next to the sidebar. Here the window is the box. */
 .desktop-window :deep(.preferences-panel),
 .desktop-window :deep(.info-panel) {

@@ -5,7 +5,9 @@
         <GameMenu :playerView="playerView" />
         <GameInfoBox :playerView="playerView" />
       </div>
-      <div class="desktop-parameters"></div>
+      <div class="desktop-parameters">
+        <ParameterBar :game="game" />
+      </div>
       <div class="desktop-players"></div>
     </header>
     <main class="desktop-main">
@@ -127,6 +129,7 @@ import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import NavRail from '@/client/components/desktop/NavRail.vue';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
+import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import PlayerResources from '@/client/components/overview/PlayerResources.vue';

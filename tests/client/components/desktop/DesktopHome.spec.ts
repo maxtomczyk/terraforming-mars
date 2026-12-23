@@ -13,6 +13,7 @@ import Colony from '@/client/components/colonies/Colony.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
 import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
+import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import LogPanel from '@/client/components/logpanel/LogPanel.vue';
 import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
 import PlayerResource from '@/client/components/overview/PlayerResource.vue';
@@ -127,7 +128,7 @@ describe('DesktopHome', () => {
     expect(wrapper.classes()).to.contain('desktop-home--plain');
   });
 
-  for (const component of [GameMenu, GameInfoBox]) {
+  for (const component of [GameMenu, GameInfoBox, ParameterBar]) {
     it('has in the header: ' + component.__name, () => {
       expect(createWrapper().find('header').findComponent(component).exists()).to.be.true;
     });

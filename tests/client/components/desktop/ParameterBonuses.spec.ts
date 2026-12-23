@@ -36,4 +36,15 @@ describe('ParameterBonuses', () => {
       expect(ParameterBonuses.next(run.boardName, run.parameter, run.value)).deep.eq(run.expected);
     });
   }
+
+  for (const run of [
+    {value: 8, expected: {value: 16, bonus: 'tr'}},
+    {value: 16, expected: {value: 18, bonus: 'standardresource'}},
+    {value: 28, expected: {value: 30, bonus: 'standardandanyresource'}},
+    {value: 30, expected: undefined},
+  ] as const) {
+    it('next on the alternative Venus board ' + JSON.stringify(run), () => {
+      expect(ParameterBonuses.next(THARSIS, 'venus', run.value, /* altVenusBoard= */ true)).deep.eq(run.expected);
+    });
+  }
 });

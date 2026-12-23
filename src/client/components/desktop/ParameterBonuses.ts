@@ -9,7 +9,9 @@ export type ParameterBonusType =
   'plant' |
   'drawcard' |
   'colony' |
-  'tr';
+  'tr' |
+  'standardresource' |
+  'standardandanyresource';
 
 /** A bonus on a global-parameter track, and the parameter value that grants it. */
 export type ParameterBonus = {
@@ -57,20 +59,38 @@ const AMAZONIS_PLANITIA: ParameterBonusTracks = {
   ],
 };
 
+/** The Venus track of the alternative Venus board, which can't be combined with Amazonis Planitia. */
+const ALTERNATIVE_VENUS: ReadonlyArray<ParameterBonus> = [
+  ...STANDARD.venus,
+  {value: 18, bonus: 'standardresource'},
+  {value: 20, bonus: 'standardresource'},
+  {value: 22, bonus: 'standardresource'},
+  {value: 24, bonus: 'standardresource'},
+  {value: 26, bonus: 'standardresource'},
+  {value: 28, bonus: 'standardresource'},
+  {value: constants.MAX_VENUS_SCALE, bonus: 'standardandanyresource'},
+];
+
 /**
  * The global-parameter bonuses of each board, for display.
  *
  * This is a copy of the server's `GlobalParameterTracks`, which the client cannot import. The contract spec
- * fails when the two differ. The extra bonuses of the alternative Venus board are in neither table.
+ * fails when the two differ. The server's table doesn't have the extra bonuses of the alternative Venus board,
+ * so nothing checks those.
  */
 export class ParameterBonuses {
   /** Every bonus on the tracks of `boardName`, whether or not it has been reached. */
-  public static forBoard(boardName: BoardName): ParameterBonusTracks {
-    return boardName === BoardName.AMAZONIS_PLANITIA ? AMAZONIS_PLANITIA : STANDARD;
+  public static forBoard(boardName: BoardName, altVenusBoard: boolean = false): ParameterBonusTracks {
+    const tracks = boardName === BoardName.AMAZONIS_PLANITIA ? AMAZONIS_PLANITIA : STANDARD;
+    return altVenusBoard ? {...tracks, venus: ALTERNATIVE_VENUS} : tracks;
   }
 
   /** The first bonus above `value` on the `parameter` track, or `undefined` when none is left. */
-  public static next(boardName: BoardName, parameter: keyof ParameterBonusTracks, value: number): ParameterBonus | undefined {
-    return ParameterBonuses.forBoard(boardName)[parameter].find((bonus) => bonus.value > value);
+  public static next(
+    boardName: BoardName,
+    parameter: keyof ParameterBonusTracks,
+    value: number,
+    altVenusBoard: boolean = false): ParameterBonus | undefined {
+    return ParameterBonuses.forBoard(boardName, altVenusBoard)[parameter].find((bonus) => bonus.value > value);
   }
 }
