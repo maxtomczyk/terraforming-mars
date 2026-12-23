@@ -1,5 +1,5 @@
 import {expect} from 'chai';
-import {readFileSync} from 'fs';
+import {readdirSync, readFileSync} from 'fs';
 import less from 'less';
 import {afterEach, beforeAll} from 'vitest';
 
@@ -8,7 +8,7 @@ const TEXT = 4.5;
 /** The same for lines and symbols. */
 const SYMBOL = 3;
 
-describe('desktop.less', () => {
+describe('Desktop styles', () => {
   let css: string;
   let tokens: ReadonlyMap<string, string>;
 
@@ -67,6 +67,16 @@ describe('desktop.less', () => {
       }
     });
   }
+
+  it('animates only what the browser can change without a repaint', () => {
+    const folder = 'src/client/components/desktop/';
+    const properties = readdirSync(folder)
+      .filter((file) => file.endsWith('.vue'))
+      .flatMap((file) => Array.from(readFileSync(folder + file, 'utf8').matchAll(/@keyframes[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g)))
+      .flatMap(([, steps]) => Array.from(steps.matchAll(/([\w-]+)\s*:/g), ([, property]) => property));
+
+    expect(new Set(properties)).deep.eq(new Set(['transform', 'opacity']));
+  });
 
   for (const run of [
     '<div class="wf-component--select-card"><label><input type="checkbox"></label></div>',

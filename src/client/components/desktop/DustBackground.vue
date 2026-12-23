@@ -15,7 +15,13 @@
   pointer-events: none;
 }
 
-/* Reaches one repetition of the pattern further than the screen, so moving by one repetition shows no edge or seam. */
+/*
+ * Reaches one repetition of the pattern further than the screen, so moving by one repetition shows no edge or seam.
+ *
+ * Provisional: Q11. The budget is 60 fps and less than 2 ms of main-thread work per frame, on a mid-range laptop with
+ * integrated graphics. That is not measured yet, because no machine is chosen. The specs only make sure that the
+ * animations of this screen need no repaint, and that only the clocks change while the game waits.
+ */
 .dust-background-layer {
   position: absolute;
   inset: 0 -640px -640px 0;

@@ -372,6 +372,60 @@ describe('DesktopHome', () => {
     });
   }
 
+  describe('while the game waits', () => {
+    /** Runs `action`, and lists the elements whose contents or looks it changes. */
+    async function changedBy(wrapper: Wrapper, action: () => Promise<unknown>): Promise<Array<Element | null>> {
+      const records: Array<MutationRecord> = [];
+      const observer = new MutationObserver((newRecords) => {
+        records.push(...newRecords);
+      });
+      observer.observe(wrapper.element, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributeFilter: ['class', 'style', 'src', 'href', 'disabled'],
+      });
+      await action();
+      await flushPromises();
+      records.push(...observer.takeRecords());
+      observer.disconnect();
+      return records.map(({target}) => target instanceof Element ? target : target.parentElement);
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    for (const run of [
+      {name: 'own turn', fixture: ownTurn},
+      {name: 'rival\'s turn', fixture: rivalsTurn},
+      {name: 'placement', fixture: placement},
+      {name: 'buying cards', fixture: buying},
+    ]) {
+      it('changes only the clocks: ' + run.name, async () => {
+        vi.useFakeTimers({toFake: ['setInterval', 'clearInterval', 'Date']});
+        const fixture = structuredClone(run.fixture);
+        fixture.game.gameOptions.showTimers = true;
+        const {wrapper} = createGame(fixture);
+        await flushPromises();
+
+        const changed = await changedBy(wrapper, async () => vi.advanceTimersByTime(10_000));
+
+        expect(changed).is.not.empty;
+        expect(changed.filter((element) => !element?.closest('.player-timer'))).is.empty;
+      });
+    }
+
+    it('changes nothing for an update without news', async () => {
+      const {wrapper} = createGame(rivalsTurn);
+      await flushPromises();
+
+      const changed = await changedBy(wrapper, () => wrapper.setProps({playerView: structuredClone(rivalsTurn) as unknown as PlayerViewModel}));
+
+      expect(changed).is.empty;
+    });
+  });
+
   for (const run of [
     {name: 'the prompt is on screen', hide: undefined},
     {name: 'another tab covers the prompt', hide: 'nav [data-test=cards]'},
