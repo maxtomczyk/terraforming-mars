@@ -20,6 +20,7 @@ describe('PreferencesManager', () => {
     expect(values.lang).eq('en');
     expect(values.enable_sounds).eq(true);
     expect(values.animated_title).eq(true);
+    expect(values.desktop_ui).eq(false);
   });
 
   it('setter updates storage and references', () => {

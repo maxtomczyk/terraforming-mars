@@ -1,0 +1,87 @@
+import {expect} from 'chai';
+import {DesktopEligibility} from '@/client/components/desktop/DesktopEligibility';
+import {PreferencesManager} from '@/client/utils/PreferencesManager';
+import {CardName} from '@/common/cards/CardName';
+import {DEFAULT_EXPANSIONS, EXPANSIONS, Expansions} from '@/common/cards/GameModule';
+import {PlayerViewModel} from '@/common/models/PlayerModel';
+import {Phase} from '@/common/Phase';
+import {range} from '@/common/utils/utils';
+import {useFakeLocalStorage} from '../FakeLocalStorage';
+import {fakeGameModel, fakeGameOptionsModel, fakePlayerViewModel, fakePublicPlayerModel} from '../testHelpers';
+
+type State = {
+  playerCount?: number;
+  phase?: Phase;
+  setup?: boolean;
+  expansions?: Expansions;
+};
+
+/** A four-player game in the action phase, unless `state` says otherwise. */
+function createView(state: State = {}): PlayerViewModel {
+  const thisPlayer = fakePublicPlayerModel({tableau: state.setup ? [] : [{name: CardName.CREDICOR}]});
+  const rivals = range((state.playerCount ?? 4) - 1).map(() => fakePublicPlayerModel());
+  return fakePlayerViewModel({
+    thisPlayer,
+    players: [thisPlayer, ...rivals],
+    game: fakeGameModel({
+      phase: state.phase ?? Phase.ACTION,
+      gameOptions: fakeGameOptionsModel({expansions: state.expansions ?? DEFAULT_EXPANSIONS}),
+    }),
+  });
+}
+
+describe('DesktopEligibility', () => {
+  useFakeLocalStorage();
+
+  beforeEach(() => {
+    PreferencesManager.resetForTest();
+    PreferencesManager.INSTANCE.set('desktop_ui', true);
+  });
+  afterEach(() => {
+    global.localStorage.clear();
+    PreferencesManager.resetForTest();
+  });
+
+  it('not eligible when the preference is off', () => {
+    PreferencesManager.INSTANCE.set('desktop_ui', false);
+
+    expect(DesktopEligibility.isEligible(createView())).is.false;
+  });
+
+  it('not eligible during setup', () => {
+    expect(DesktopEligibility.isEligible(createView({setup: true}))).is.false;
+  });
+
+  for (const run of [
+    {playerCount: 1, expected: false},
+    {playerCount: 2, expected: true},
+    {playerCount: 3, expected: true},
+    {playerCount: 4, expected: true},
+    {playerCount: 5, expected: true},
+    {playerCount: 6, expected: false},
+  ] as const) {
+    it('player count ' + JSON.stringify(run), () => {
+      expect(DesktopEligibility.isEligible(createView({playerCount: run.playerCount}))).eq(run.expected);
+    });
+  }
+
+  for (const phase of Object.values(Phase)) {
+    it(`phase ${phase}`, () => {
+      expect(DesktopEligibility.isEligible(createView({phase}))).eq(phase !== Phase.END);
+    });
+  }
+
+  it('eligible with the base game alone', () => {
+    const expansions = {...DEFAULT_EXPANSIONS, corpera: false};
+
+    expect(DesktopEligibility.isEligible(createView({expansions}))).is.true;
+  });
+
+  for (const expansion of EXPANSIONS) {
+    it(`eligible with expansion ${expansion}`, () => {
+      const expansions = {...DEFAULT_EXPANSIONS, [expansion]: true};
+
+      expect(DesktopEligibility.isEligible(createView({expansions}))).is.true;
+    });
+  }
+});

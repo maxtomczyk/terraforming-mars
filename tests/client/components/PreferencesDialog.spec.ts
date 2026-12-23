@@ -3,8 +3,10 @@ import {expect} from 'chai';
 import PreferencesDialog from '@/client/components/PreferencesDialog.vue';
 import {Preference, PreferencesManager} from '@/client/utils/PreferencesManager';
 import {globalConfig} from './getLocalVue';
+import {useFakeLocalStorage} from './FakeLocalStorage';
 
 describe('PreferencesDialog', () => {
+  useFakeLocalStorage();
   const preferencesManager = PreferencesManager.INSTANCE;
 
   function getDataTest(wrapper: VueWrapper, field: Preference): DOMWrapper<Element> {
@@ -46,6 +48,28 @@ describe('PreferencesDialog', () => {
     await wrapper.vm.$nextTick();
 
     expect(preferencesManager.values().hide_awards_and_milestones).is.true;
+  });
+
+  it('remembers the desktop game screen after a reload', async () => {
+    const wrapper = mount(PreferencesDialog, {
+      ...globalConfig,
+      props: {preferencesManager},
+    });
+    expect(getCheckbox(wrapper, 'desktop_ui').checked).is.false;
+
+    try {
+      await getDataTest(wrapper, 'desktop_ui').setValue(true);
+      PreferencesManager.resetForTest();
+
+      const reloaded = mount(PreferencesDialog, {
+        ...globalConfig,
+        props: {preferencesManager: PreferencesManager.INSTANCE},
+      });
+      expect(getCheckbox(reloaded, 'desktop_ui').checked).is.true;
+    } finally {
+      preferencesManager.set('desktop_ui', false);
+      PreferencesManager.resetForTest();
+    }
   });
 
   it('marks the page with the class the stylesheet uses for a preference that is on', () => {

@@ -91,6 +91,14 @@
     </div>
     <div class="preferences-panel-item">
       <label class="form-switch">
+        <input type="checkbox" @change="updatePreferences" v-model="prefs.desktop_ui" data-test="desktop_ui">
+        <i class="form-icon"></i>
+        <span v-i18n>Desktop game screen</span>
+        <span class="tooltip tooltip-left" :data-tooltip="$t('Show the whole game on one screen.\n Only in games with 2 to 5 players, after setup.\n Otherwise the current view is used.')">&#9432;</span>
+      </label>
+    </div>
+    <div class="preferences-panel-item">
+      <label class="form-switch">
         <input type="checkbox" @change="updatePreferences" v-model="prefs.debug_view" data-test="debug_view">
         <i class="form-icon"></i>
         <span v-i18n>Debug View</span>

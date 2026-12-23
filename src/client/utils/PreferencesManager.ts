@@ -23,6 +23,8 @@ export type Preferences = {
   symbol_overlay: boolean,
   animated_title: boolean,
   experimental_ui: boolean,
+  /** True when the player asked for the desktop game screen. `DesktopEligibility` decides if a game can use it. */
+  desktop_ui: boolean,
   remember_create_game_settings: boolean,
   lang: string,
 }
@@ -54,6 +56,7 @@ const defaults: Preferences = {
   animated_title: true,
 
   experimental_ui: false,
+  desktop_ui: false,
   debug_view: false,
 
   remember_create_game_settings: false,
