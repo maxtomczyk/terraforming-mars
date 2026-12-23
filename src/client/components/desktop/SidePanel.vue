@@ -83,6 +83,8 @@ const emit = defineEmits<{
 
 .desktop-panel-body {
   flex: 1;
+  /* Makes absolutely positioned descendants scroll along. */
+  position: relative;
   min-height: 0;
   overflow: auto;
   scrollbar-width: thin;

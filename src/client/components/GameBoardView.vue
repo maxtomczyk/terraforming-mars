@@ -16,7 +16,7 @@
     id="shortkey-board"
   />
 
-  <template v-if="game.turmoil">
+  <template v-if="game.turmoil && !boardsOnly">
     <a class="hotkey-target"></a>
     <Turmoil :turmoil="game.turmoil" />
   </template>
@@ -33,7 +33,7 @@
 
   <DeltaProjectBoard v-if="game.gameOptions.expansions.deltaProject" :players="players" />
 
-  <div v-if="players.length > 1" class="player-home-block--milestones-and-awards">
+  <div v-if="players.length > 1 && !boardsOnly" class="player-home-block--milestones-and-awards">
     <a class="hotkey-target"></a>
     <Milestones :milestones="game.milestones" />
     <Awards :awards="game.awards" />
@@ -70,6 +70,11 @@ export default defineComponent({
     players: {
       type: Array as PropType<ReadonlyArray<PublicPlayerModel>>,
       required: true,
+    },
+    /** True when Turmoil, milestones and awards are shown elsewhere. */
+    boardsOnly: {
+      type: Boolean,
+      default: false,
     },
   },
   emits: ['toggleTileView'],

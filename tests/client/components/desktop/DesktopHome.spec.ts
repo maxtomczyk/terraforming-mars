@@ -1,17 +1,33 @@
-import {mount} from '@vue/test-utils';
+import {flushPromises, mount, VueWrapper} from '@vue/test-utils';
 import {expect} from 'chai';
+import {afterEach, vi} from 'vitest';
+import Awards from '@/client/components/Awards.vue';
+import GameBoardView from '@/client/components/GameBoardView.vue';
+import Milestones from '@/client/components/Milestones.vue';
+import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
+import SelectSpace from '@/client/components/SelectSpace.vue';
+import SortableCards from '@/client/components/SortableCards.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
+import Card from '@/client/components/card/Card.vue';
+import Colony from '@/client/components/colonies/Colony.vue';
 import DesktopHome from '@/client/components/desktop/DesktopHome.vue';
+import LogPanel from '@/client/components/logpanel/LogPanel.vue';
+import PlayerInfo from '@/client/components/overview/PlayerInfo.vue';
+import PlayerResource from '@/client/components/overview/PlayerResource.vue';
+import PlayersOverview from '@/client/components/overview/PlayersOverview.vue';
+import Turmoil from '@/client/components/turmoil/Turmoil.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
+import {CardName} from '@/common/cards/CardName';
 import {GameModel} from '@/common/models/GameModel';
 import {PlayerInputModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
-import {fakeGameModel, fakeGameOptionsModel, fakePlayerViewModel} from '../testHelpers';
+import {fakeGameModel, fakeGameOptionsModel, fakePlayerViewModel, fakePublicPlayerModel} from '../testHelpers';
 import buying from './fixtures/buying.json';
 import ownTurn from './fixtures/own-turn.json';
 import placement from './fixtures/placement.json';
+import rivalsTurn from './fixtures/rivals-turn.json';
 
 const PLACEMENT = placement.waitingFor as unknown as PlayerInputModel;
 const BUYING = buying.waitingFor as unknown as PlayerInputModel;
@@ -26,7 +42,17 @@ describe('DesktopHome', () => {
   afterEach(() => {
     global.localStorage.clear();
     PreferencesManager.resetForTest();
+    vi.unstubAllGlobals();
   });
+
+  // Stand in for the App members that the existing components reach through vueRoot.
+  const ROOT = {
+    componentsVisibility: {},
+    getVisibilityState: () => true,
+    setVisibilityState: () => {},
+    isServerSideRequestInProgress: false,
+    updatePlayer: async () => false,
+  };
 
   function view(overrides?: Partial<PlayerViewModel>): PlayerViewModel {
     return {...fakePlayerViewModel({game: fakeGameModel({name: 'Rdza'})}), ...overrides};
@@ -35,9 +61,29 @@ describe('DesktopHome', () => {
   function createWrapper(playerView = view()) {
     return mount(DesktopHome, {
       ...globalConfig,
-      global: {...globalConfig.global, stubs: {WaitingFor: true}},
+      global: {...globalConfig.global, stubs: {WaitingFor: true, LogPanel: true}, mocks: ROOT},
       props: {playerView},
     });
+  }
+
+  /** Mounts a recorded game with nothing stubbed but the server, whose requests are returned. */
+  function createGame(fixture: unknown) {
+    const requests: Array<{url: string, body: unknown}> = [];
+    vi.stubGlobal('fetch', async (url: string, options?: {method?: string, body?: unknown}) => {
+      if (options?.method === 'POST') {
+        requests.push({url, body: JSON.parse(String(options.body))});
+        return {ok: false, status: 403};
+      }
+      return {ok: true, json: async () => []};
+    });
+    const wrapper = mount(DesktopHome, {
+      ...globalConfig,
+      global: {...globalConfig.global, components: {PlayerInputFactory}, mocks: ROOT},
+      props: {playerView: structuredClone(fixture) as PlayerViewModel},
+      // Some existing components find each other through the document.
+      attachTo: document.body,
+    });
+    return {wrapper, requests};
   }
 
   type Wrapper = ReturnType<typeof createWrapper>;
@@ -195,5 +241,164 @@ describe('DesktopHome', () => {
 
     await wrapper.setProps({playerView: view()});
     expect(banner().exists()).to.be.false;
+  });
+
+  for (const run of [
+    {name: 'own turn', fixture: ownTurn},
+    {name: 'rival\'s turn', fixture: rivalsTurn},
+    {name: 'placement', fixture: placement},
+    {name: 'buying cards', fixture: buying},
+  ]) {
+    it('shows the existing components in a real game: ' + run.name, async () => {
+      const {wrapper} = createGame(run.fixture);
+      const {game, thisPlayer, cardsInHand} = run.fixture;
+
+      expect(wrapper.find('.desktop-map').findComponent(GameBoardView).exists()).to.be.true;
+      expect(wrapper.find('.desktop-resources').findAllComponents(PlayerResource)
+        .map((resource: VueWrapper<InstanceType<typeof PlayerResource>>) => resource.props('count')))
+        .deep.eq([thisPlayer.megacredits, thisPlayer.steel, thisPlayer.titanium, thisPlayer.plants, thisPlayer.energy, thisPlayer.heat]);
+      expect(wrapper.find('.desktop-hand').findAllComponents(Card)).to.have.length(cardsInHand.length);
+
+      const content = () => wrapper.find('[data-test=content]');
+
+      await wrapper.find('nav [data-test=cards]').trigger('click');
+      expect(content().findAllComponents(Card).map((card: VueWrapper<InstanceType<typeof Card>>) => card.props('card').name))
+        .to.have.members(thisPlayer.tableau.map((card) => card.name));
+
+      await wrapper.find('nav [data-test=colonies]').trigger('click');
+      expect(content().findAllComponents(Colony)).to.have.length(game.colonies.length);
+
+      await wrapper.find('nav [data-test=politics]').trigger('click');
+      expect(content().findComponent(Turmoil).exists()).to.be.true;
+
+      await wrapper.find('nav [data-test=goals]').trigger('click');
+      expect(content().findComponent(Milestones).exists()).to.be.true;
+      expect(content().findComponent(Awards).exists()).to.be.true;
+
+      await wrapper.find('nav [data-test=players]').trigger('click');
+      expect(content().findComponent(PlayersOverview).exists()).to.be.true;
+      expect(content().findComponent(LogPanel).exists()).to.be.true;
+    });
+  }
+
+  for (const run of [
+    {name: 'the prompt is on screen', hide: undefined},
+    {name: 'another tab covers the prompt', hide: 'nav [data-test=cards]'},
+    {name: 'the panel is hidden', hide: '[data-test=hide]'},
+  ]) {
+    it('places a tile when ' + run.name, async () => {
+      const {wrapper, requests} = createGame(placement);
+      if (run.hide !== undefined) {
+        await wrapper.find(run.hide).trigger('click');
+      }
+
+      await wrapper.find('#main_board [data_space_id="16"]').trigger('click');
+      // The confirmation dialog is inside the prompt, so it shows only if the prompt does.
+      expect(isPanelVisible(wrapper)).to.be.true;
+      expect(selectedTab(wrapper)).eq('now');
+
+      await wrapper.findComponent(SelectSpace).find('dialog .btn-primary').trigger('click');
+      await flushPromises();
+      expect(requests).deep.eq([{
+        url: 'player/input?id=' + placement.id,
+        body: {requestId: placement.requestId, type: 'space', spaceId: '16'},
+      }]);
+    });
+  }
+
+  it('leaves the panel alone when the clicked space is not offered', async () => {
+    const {wrapper, requests} = createGame(placement);
+    await wrapper.find('nav [data-test=cards]').trigger('click');
+
+    await wrapper.find('#main_board [data_space_id="03"]').trigger('click');
+
+    expect(selectedTab(wrapper)).eq('cards');
+    expect(requests).is.empty;
+  });
+
+  it('cycles the tile view', async () => {
+    const wrapper = createWrapper();
+    const board = wrapper.findComponent(GameBoardView);
+    expect(board.props('tileView')).eq('show');
+
+    await wrapper.find('[data-test=hide-tiles-button]').trigger('click');
+
+    expect(board.props('tileView')).eq('hide');
+  });
+
+  it('highlights a space from the log on the map', async () => {
+    const {wrapper} = createGame(ownTurn);
+    // jsdom has no layout, so it does not implement this.
+    wrapper.find<HTMLElement>('#shortkey-board').element.scrollIntoView = () => {};
+    await wrapper.find('nav [data-test=players]').trigger('click');
+
+    wrapper.findComponent(LogPanel).vm.$emit('spaceClicked', '16');
+
+    expect(wrapper.find('[data_log_highlight_id="16"]').classes()).to.contain('highlight');
+  });
+
+  it('shows the own cards from the player overview', async () => {
+    const {wrapper} = createGame(ownTurn);
+    await wrapper.find('nav [data-test=players]').trigger('click');
+    const own = wrapper.findAllComponents(PlayerInfo).find((info) => info.props('player').color === ownTurn.thisPlayer.color);
+
+    await own?.find('.player-info-name').trigger('click');
+
+    expect(selectedTab(wrapper)).eq('cards');
+  });
+
+  it('shows drafted cards with the prompt', async () => {
+    const wrapper = createWrapper();
+    expect(wrapper.find('[data-test=drafted]').exists()).to.be.false;
+
+    await wrapper.setProps({playerView: view({draftedCards: [{name: CardName.ANTS}]})});
+
+    expect(wrapper.find('[data-test=prompt] [data-test=drafted]').findComponent(Card).props('card').name).eq(CardName.ANTS);
+  });
+
+  it('shows cards on Self-Replicating Robots with the played cards', async () => {
+    const thisPlayer = fakePublicPlayerModel({selfReplicatingRobotsCards: [{name: CardName.ANTS}]});
+    const wrapper = createWrapper(view({thisPlayer, players: [thisPlayer]}));
+
+    await wrapper.find('nav [data-test=cards]').trigger('click');
+
+    expect(wrapper.find('[data-test=content]').findComponent(Card).props('card').name).eq(CardName.ANTS);
+  });
+
+  it('has preludes and CEOs in the hand', () => {
+    const wrapper = createWrapper(view({
+      preludeCardsInHand: [{name: CardName.DONATION}],
+      ceoCardsInHand: [{name: CardName.HAL9000}],
+      cardsInHand: [{name: CardName.ANTS}],
+    }));
+
+    expect(wrapper.find('[data-test=hand-count]').text()).eq('3');
+    expect(wrapper.findComponent(SortableCards).props('cards').map((card) => card.name))
+      .deep.eq([CardName.DONATION, CardName.HAL9000, CardName.ANTS]);
+  });
+
+  it('sorts the hand', async () => {
+    const wrapper = createWrapper(view({cardsInHand: [{name: CardName.ANTS}, {name: CardName.ALGAE}]}));
+
+    await wrapper.find('[data-test=sort-by-cost]').trigger('click');
+    await wrapper.find('[data-test=sort-by-cost]').trigger('click');
+
+    expect(wrapper.findComponent(SortableCards).props('sortOrder')).deep.eq({key: 'cost', reversed: true});
+  });
+
+  it('remembers that the hand is hidden', async () => {
+    const wrapper = createWrapper();
+    const hand = () => wrapper.findComponent(SortableCards).element as HTMLElement;
+    const toggle = wrapper.find('[data-test=toggle-hand]');
+    expect(toggle.attributes('aria-expanded')).eq('true');
+
+    await toggle.trigger('click');
+    expect(hand().style.display).eq('none');
+    expect(toggle.attributes('aria-expanded')).eq('false');
+    expect(PreferencesManager.INSTANCE.values().hide_hand).to.be.true;
+
+    await toggle.trigger('click');
+    expect(hand().style.display).eq('');
+    expect(PreferencesManager.INSTANCE.values().hide_hand).to.be.false;
   });
 });
