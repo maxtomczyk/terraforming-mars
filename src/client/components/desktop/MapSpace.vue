@@ -1,11 +1,16 @@
 <template>
   <div class="map-space">
     <svg v-if="hex !== undefined" class="map-space-hex" viewBox="-32 -37 64 74" aria-hidden="true" data-test="hex">
-      <path d="M0-37l32 18.5v37L0 37l-32-18.5v-37z" :fill="hex.fill" :fill-opacity="hex.opacity" />
-      <image :href="hex.border" x="-34" y="-38.5" width="68" height="77" preserveAspectRatio="none" />
+      <path d="M0-37l32 18.5v37L0 37l-32-18.5v-37z"
+        :class="{'map-space-reserved': hex.border === undefined}"
+        :fill="hex.fill"
+        :fill-opacity="hex.opacity" />
+      <image v-if="hex.border !== undefined" :href="hex.border" x="-34" y="-38.5" width="68" height="77" preserveAspectRatio="none" />
       <template v-if="showSymbol">
         <image v-if="hex.symbol === 'ocean'"
           href="assets/tiles/ocean.png" x="-18" y="-21" width="36" height="42" opacity=".8" data-test="ocean" />
+        <image v-else-if="hex.symbol === 'city'"
+          href="assets/tiles/city.png" x="-24" y="-27.5" width="48" height="55" opacity=".45" data-test="city" />
         <!-- The volcano is one picture in a sheet of many. -->
         <svg v-else-if="hex.symbol === 'volcano'"
           x="-20" y="-23" width="40" height="46" viewBox="246 25 47 54" data-test="volcano">
@@ -47,8 +52,9 @@ import {ClaimedToken} from '@/common/underworld/UnderworldPlayerData';
 type Hex = {
   fill: string;
   opacity: number;
-  border: string;
-  symbol?: 'ocean' | 'volcano';
+  /** Picture of the border. `undefined` for a dashed line. */
+  border?: string;
+  symbol?: 'ocean' | 'volcano' | 'city';
 };
 
 const LAND: Hex = {fill: '#3a1520', opacity: .45, border: 'assets/hex_white.png'};
@@ -57,6 +63,8 @@ const VOLCANIC: Hex = {...LAND, border: 'assets/hex_volcanic.png', symbol: 'volc
 const OCEAN: Hex = {fill: '#1f4a66', opacity: .8, border: 'assets/hex_blue.png', symbol: 'ocean'};
 const COVE: Hex = {...LAND, border: 'assets/pathfinders/cove.png'};
 const VOLCANIC_COVE: Hex = {...LAND, border: 'assets/pathfinders/volcanic-cove.png'};
+/** Reserved for a city that is not on Mars. */
+const OFF_BOARD: Hex = {fill: 'none', opacity: 1, symbol: 'city'};
 
 const props = defineProps<{
   space: SpaceModel;
@@ -70,6 +78,7 @@ const hex = computed((): Hex | undefined => {
   switch (spaceType) {
   case SpaceType.RESTRICTED: return undefined;
   case SpaceType.OCEAN: return OCEAN;
+  case SpaceType.COLONY: return OFF_BOARD;
   case SpaceType.COVE: return highlight === 'volcanic' ? VOLCANIC_COVE : COVE;
   default:
     switch (highlight) {
@@ -108,6 +117,12 @@ const claimedToken = computed((): ClaimedToken | undefined => {
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+.map-space-reserved {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
 }
 
 /* The existing tiles and markers are made for a hex of 46 by 51 px. */

@@ -4,6 +4,7 @@ import {afterEach, vi} from 'vitest';
 import BoardSpaceTile from '@/client/components/board/BoardSpaceTile.vue';
 import MapSpace from '@/client/components/desktop/MapSpace.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
+import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
 import {GameModel} from '@/common/models/GameModel';
 import {TileType} from '@/common/TileType';
 import {globalConfig} from '../getLocalVue';
@@ -46,12 +47,14 @@ describe('MarsMap', () => {
     return wrapper.findAllComponents(MapSpace);
   }
 
-  it('has every space on the map once', () => {
+  it('has every space once, on the map or in the strip', () => {
     const game = gameModel();
-    const ids = mapSpaces(createWrapper(game)).map((wrapper) => wrapper.props('space').id);
+    const wrapper = createWrapper(game);
+    const offBoard = game.spaces.filter((space) => space.a9 === undefined);
 
-    expect(ids).has.length(61);
-    expect(ids).to.have.members(game.spaces.filter((space) => space.a9 !== undefined).map((space) => space.id));
+    expect(mapSpaces(wrapper).map((space) => space.props('space').id)).to.have.members(game.spaces.map((space) => space.id));
+    expect(wrapper.findAll('.mars-map-space')).has.length(61);
+    expect(wrapper.findComponent(OffBoardStrip).props('spaces')).deep.eq(offBoard);
   });
 
   it('places spaces relative to the corner of the view box', () => {
@@ -62,7 +65,7 @@ describe('MarsMap', () => {
   });
 
   for (const run of [
-    {width: 1384, height: 2000, expected: 'scale(2)'},
+    {width: 1584, height: 2000, expected: 'scale(2)'},
     {width: 2000, height: 326, expected: 'scale(0.5)'},
   ]) {
     it('fits the region ' + JSON.stringify(run), async () => {
@@ -73,7 +76,8 @@ describe('MarsMap', () => {
       await wrapper.vm.$nextTick();
 
       const style = wrapper.find('[data-test=layer]').attributes('style');
-      expect(style).to.contain('width: 692px; height: 652px;');
+      // Six off-board spaces need a second column.
+      expect(style).to.contain('width: 792px; height: 652px;');
       expect(style).to.contain(run.expected);
     });
   }

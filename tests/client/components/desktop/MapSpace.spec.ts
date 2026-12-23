@@ -57,7 +57,6 @@ describe('MapSpace', () => {
     {spaceType: SpaceType.COVE, highlight: undefined, expected: 'assets/pathfinders/cove.png'},
     {spaceType: SpaceType.COVE, highlight: 'volcanic', expected: 'assets/pathfinders/volcanic-cove.png'},
     {spaceType: SpaceType.DEFLECTION_ZONE, highlight: undefined, expected: 'assets/hex_white.png'},
-    {spaceType: SpaceType.COLONY, highlight: undefined, expected: 'assets/hex_white.png'},
   ] as const) {
     it('has a border for ' + JSON.stringify(run), () => {
       const wrapper = createWrapper({spaceType: run.spaceType, highlight: run.highlight});
@@ -71,6 +70,16 @@ describe('MapSpace', () => {
     const fill = (space: Partial<SpaceModel>) => createWrapper(space).find('path').attributes('fill');
 
     expect(fill({highlight: 'noctis'})).does.not.eq(fill({}));
+  });
+
+  it('shows the outline of a city on a free off-board space', () => {
+    const free = createWrapper({spaceType: SpaceType.COLONY});
+    const occupied = createWrapper({spaceType: SpaceType.COLONY, tileType: TileType.CITY, color: 'red'});
+
+    expect(free.find('.map-space-reserved').exists()).to.be.true;
+    expect(free.find('[data-test=city]').exists()).to.be.true;
+    expect(occupied.find('[data-test=city]').exists()).to.be.false;
+    expect(createWrapper().find('.map-space-reserved').exists()).to.be.false;
   });
 
   it('has no hex for a restricted space', () => {

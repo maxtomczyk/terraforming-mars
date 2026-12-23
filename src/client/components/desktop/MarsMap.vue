@@ -7,6 +7,7 @@
         :style="{left: `${x - left}px`, top: `${y - top}px`}"
         :space="space"
         :aresExtension="game.gameOptions.expansions.ares" />
+      <OffBoardStrip class="mars-map-off-board" :spaces="layout.offBoard" :aresExtension="game.gameOptions.expansions.ares" />
     </div>
   </section>
 </template>
@@ -15,6 +16,7 @@
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {BoardLayout} from '@/client/components/desktop/BoardLayout';
 import MapSpace from '@/client/components/desktop/MapSpace.vue';
+import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
 import {GameModel} from '@/common/models/GameModel';
 
 const props = defineProps<{
@@ -78,5 +80,12 @@ onBeforeUnmount(() => {
 .mars-map-layer > .mars-map-space {
   position: absolute;
   margin: -37px 0 0 -32px;
+}
+
+.mars-map-off-board {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
 }
 </style>

@@ -69,6 +69,23 @@ describe('BoardLayout', () => {
       .deep.eq(['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11']);
   });
 
+  for (const run of [
+    {offBoard: 2, expected: '-14 -46 692 652'},
+    {offBoard: 4, expected: '-14 -46 692 652'},
+    {offBoard: 5, expected: '-14 -46 792 652'},
+    {offBoard: 11, expected: '-14 -46 892 652'},
+  ]) {
+    it('has room for off-board spaces ' + JSON.stringify(run), () => {
+      const offBoard = Array.from({length: run.offBoard}, (_, i): SpaceModel => ({
+        id: `c${i + 10}` as SpaceId,
+        spaceType: SpaceType.COLONY,
+        bonus: [],
+      }));
+
+      expect(new BoardLayout([...spacesOf(STANDARD), ...offBoard]).viewBox).eq(run.expected);
+    });
+  }
+
   it('separates the spaces that are not on the map', () => {
     const {spaces} = (ownTurn as unknown as PlayerViewModel).game;
     const layout = new BoardLayout(spaces);

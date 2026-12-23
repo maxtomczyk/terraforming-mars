@@ -21,8 +21,12 @@ const TOP_ROW_Y = 40;
 const STANDARD_RADIUS = 318;
 const STANDARD_ROWS = 9;
 const MARGIN = 8;
-/** Extra width on the right. */
+/** Extra width on the right. With the corners beside the planet, it is enough for one column of off-board spaces. */
 const RIGHT_MARGIN = 40;
+// These two match the grid in `OffBoardStrip`.
+const OFF_BOARD_COLUMN_WIDTH = 100;
+/** Two spaces in the top corner and two in the bottom corner. */
+const OFF_BOARD_COLUMN_LENGTH = 4;
 
 /**
  * Positions of a game's spaces on the desktop map.
@@ -34,7 +38,7 @@ export class BoardLayout {
   public readonly fields: ReadonlyArray<BoardField>;
   /** Spaces that are not on the map, such as Ganymede Colony. */
   public readonly offBoard: ReadonlyArray<SpaceModel>;
-  /** The SVG `viewBox` that shows the whole planet. */
+  /** The SVG `viewBox` that shows the whole planet, with room for the off-board spaces on its right. */
   public readonly viewBox: string;
 
   public constructor(spaces: ReadonlyArray<SpaceModel>) {
@@ -56,7 +60,7 @@ export class BoardLayout {
         x: CENTER_X + (index - (row.length - 1) / 2) * COLUMN_WIDTH,
         y: TOP_ROW_Y + rowIndex * ROW_HEIGHT,
       })));
-    this.viewBox = viewBox(rows.filter((row) => row.length > 0).length);
+    this.viewBox = viewBox(rows.filter((row) => row.length > 0).length, offBoard.length);
   }
 }
 
@@ -65,12 +69,14 @@ function column(space: SpaceModel): number {
   return Number(space.a9?.slice(1));
 }
 
-function viewBox(rowCount: number): string {
+function viewBox(rowCount: number, offBoardCount: number): string {
   // The widest row has as many fields as the map has rows, so each extra row widens the map by one column.
   const radius = STANDARD_RADIUS + (rowCount - STANDARD_ROWS) * COLUMN_WIDTH / 2;
   const centerY = TOP_ROW_Y + (rowCount - 1) / 2 * ROW_HEIGHT;
   const size = 2 * (radius + MARGIN);
-  return [CENTER_X - radius - MARGIN, centerY - radius - MARGIN, size + RIGHT_MARGIN, size]
+  const extraColumns = Math.max(0, Math.ceil(offBoardCount / OFF_BOARD_COLUMN_LENGTH) - 1);
+  const width = size + RIGHT_MARGIN + extraColumns * OFF_BOARD_COLUMN_WIDTH;
+  return [CENTER_X - radius - MARGIN, centerY - radius - MARGIN, width, size]
     .map((value) => Number(value.toFixed(2)))
     .join(' ');
 }
