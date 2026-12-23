@@ -6,7 +6,7 @@
         :key="space.id"
         class="mars-map-space"
         :style="{left: `${x - left}px`, top: `${y - top}px`}"
-        :title="tilesHidden ? space.a9 : undefined"
+        :title="tilesHidden ? locationOf(space) : PlaceNames.of(game.gameOptions.boardName, space)"
         :space="space"
         :aresExtension="game.gameOptions.expansions.ares"
         :tilesHidden="tilesHidden" />
@@ -52,6 +52,7 @@ import {Greening} from '@/client/components/desktop/Greening';
 import MapSpace from '@/client/components/desktop/MapSpace.vue';
 import MarsGlobe from '@/client/components/desktop/MarsGlobe.vue';
 import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
+import {PlaceNames} from '@/client/components/desktop/PlaceNames';
 import SpaceTarget from '@/client/components/desktop/SpaceTarget.vue';
 import StatusMessage from '@/client/components/desktop/StatusMessage.vue';
 import {translateMessage, translateText} from '@/client/directives/i18n';
@@ -115,11 +116,16 @@ const isPurgeNear = computed(() => {
   return expectedPurgeTimeMs !== 0 && expectedPurgeTimeMs - Date.now() < PURGE_WARNING_PERIOD;
 });
 
+/** The coordinate label of `space`, with the name of the place if it has one. */
+function locationOf(space: SpaceModel): string {
+  return [space.a9 ?? space.id, PlaceNames.of(props.game.gameOptions.boardName, space)].filter(Boolean).join(', ');
+}
+
 function targetLabel(space: SpaceModel): string {
-  // A coordinate has letters, but `MARKDOWN` data is not looked up in the translations.
+  // A location has letters, but `MARKDOWN` data is not looked up in the translations.
   return translateMessage({
     message: 'Select space ${0}',
-    data: [{type: LogMessageDataType.MARKDOWN, value: space.a9 ?? space.id}],
+    data: [{type: LogMessageDataType.MARKDOWN, value: locationOf(space)}],
   });
 }
 

@@ -212,6 +212,18 @@ describe('MarsMap', () => {
     expect(mapSpaces(wrapper)[0].attributes('title')).is.undefined;
   });
 
+  it('names the places on the map in tooltips', async () => {
+    const wrapper = createWrapper();
+    const titleOf = (a9: string) => mapSpaces(wrapper).find((space) => space.props('space').a9 === a9)?.attributes('title');
+    expect(titleOf('D1')).eq('Pavonis Mons');
+    expect(titleOf('E3')).eq('Noctis City');
+
+    await wrapper.setProps({tilesHidden: true, selectableSpaces: new Set<SpaceId>(['21'])});
+    expect(titleOf('D1')).eq('D1, Pavonis Mons');
+    // The target covers the space, so it needs the name too.
+    expect(wrapper.find('[data-test=target]').attributes('title')).eq('Select space D1, Pavonis Mons');
+  });
+
   it('has no message at first', () => {
     expect(createWrapper().find('.mars-map-messages').text()).eq('');
   });
