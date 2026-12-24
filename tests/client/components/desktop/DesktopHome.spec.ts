@@ -183,6 +183,12 @@ describe('DesktopHome', () => {
     expect(wrapper.findComponent(DustBackground).exists()).to.be.false;
   });
 
+  it('changes the background as Mars is terraformed', () => {
+    const game = fakeGameModel({temperature: 8, oxygenLevel: 14, oceans: 9});
+
+    expect(createWrapper(view({game})).findComponent(DustBackground).props('greening')).eq(1);
+  });
+
   for (const component of [GameMenu, GameInfoBox, ParameterBar]) {
     it('has in the header: ' + component.__name, () => {
       expect(createWrapper().find('header').findComponent(component).exists()).to.be.true;

@@ -1,6 +1,6 @@
 <template>
   <div id="desktop-home" :class="{'desktop-home--plain': getPreferences().remove_background, 'with-turmoil': game.turmoil !== undefined}">
-    <DustBackground v-if="!getPreferences().remove_background" />
+    <DustBackground v-if="!getPreferences().remove_background" :greening="Greening.forGame(game)" />
     <header class="desktop-header">
       <div class="desktop-game-info">
         <GameMenu :playerView="playerView" />
@@ -146,6 +146,7 @@ import GameInfoBox from '@/client/components/desktop/GameInfoBox.vue';
 import {GameLogStore} from '@/client/components/desktop/GameLogStore';
 import GameMenu from '@/client/components/desktop/GameMenu.vue';
 import GoalsPanel from '@/client/components/desktop/GoalsPanel.vue';
+import {Greening} from '@/client/components/desktop/Greening';
 import HandBar from '@/client/components/desktop/HandBar.vue';
 import {HandOrder} from '@/client/components/desktop/HandOrder';
 import {MapSelection} from '@/client/components/desktop/MapSelection';
