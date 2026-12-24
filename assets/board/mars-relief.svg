@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="636" height="636" viewBox="0 0 636 636">
+  <!-- Light and shadow of rough ground and craters, to lay over the picture of Mars. The light is from the top right. -->
+  <defs>
+    <filter id="ground" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="5" seed="7" />
+      <feDiffuseLighting result="light" lighting-color="#fff" surfaceScale="7" diffuseConstant="1">
+        <feDistantLight azimuth="315" elevation="50" />
+      </feDiffuseLighting>
+      <feColorMatrix in="light" values="0 0 0 0 1  0 0 0 0 .85  0 0 0 0 .7  1.3 0 0 0 -1.04" result="bright" />
+      <feColorMatrix in="light" values="0 0 0 0 .1  0 0 0 0 .02  0 0 0 0 0  -1.3 0 0 0 .96" result="dark" />
+      <feMerge><feMergeNode in="bright" /><feMergeNode in="dark" /></feMerge>
+    </filter>
+    <linearGradient id="bowl" x1=".85" y1=".15" x2=".15" y2=".85">
+      <stop offset="0" stop-color="#1c0803" stop-opacity=".6" />
+      <stop offset=".6" stop-color="#1c0803" stop-opacity=".12" />
+      <stop offset="1" stop-color="#ffd9b8" stop-opacity=".4" />
+    </linearGradient>
+    <linearGradient id="rim" x1=".85" y1=".15" x2=".15" y2=".85">
+      <stop offset="0" stop-color="#ffe0c4" stop-opacity=".6" />
+      <stop offset="1" stop-color="#1c0803" stop-opacity=".45" />
+    </linearGradient>
+    <circle id="c" r="10" fill="url(#bowl)" stroke="url(#rim)" stroke-width="1.6" />
+  </defs>
+  <rect width="636" height="636" filter="url(#ground)" />
+  <use xlink:href="#c" transform="translate(120 250) rotate(-161) scale(1.27 1.70) rotate(161)" />
+  <use xlink:href="#c" transform="translate(205 120) rotate(-120) scale(1.68 2.40) rotate(120)" />
+  <use xlink:href="#c" transform="translate(150 430) rotate(146) scale(2.31 3.00) rotate(-146)" />
+  <use xlink:href="#c" transform="translate(262 520) rotate(105) scale(1.50 2.00) rotate(-105)" />
+  <use xlink:href="#c" transform="translate(330 85) rotate(-87) scale(0.95 1.40) rotate(87)" />
+  <use xlink:href="#c" transform="translate(392 190) rotate(-60) scale(2.31 2.60) rotate(60)" />
+  <use xlink:href="#c" transform="translate(470 120) rotate(-52) scale(0.74 1.20) rotate(52)" />
+  <use xlink:href="#c" transform="translate(520 330) rotate(3) scale(2.62 3.40) rotate(-3)" />
+  <use xlink:href="#c" transform="translate(430 470) rotate(54) scale(1.28 1.60) rotate(-54)" />
+  <use xlink:href="#c" transform="translate(345 560) rotate(84) scale(1.66 2.60) rotate(-84)" />
+  <use xlink:href="#c" transform="translate(470 560) rotate(58) scale(0.62 1.40) rotate(-58)" />
+  <use xlink:href="#c" transform="translate(560 220) rotate(-22) scale(0.74 1.30) rotate(22)" />
+  <use xlink:href="#c" transform="translate(80 340) rotate(175) scale(0.73 1.10) rotate(-175)" />
+  <use xlink:href="#c" transform="translate(255 300) rotate(-164) scale(1.18 1.20) rotate(164)" />
+  <use xlink:href="#c" transform="translate(380 390) rotate(49) scale(0.95 1.00) rotate(-49)" />
+  <use xlink:href="#c" transform="translate(230 205) rotate(-128) scale(0.80 0.90) rotate(128)" />
+  <use xlink:href="#c" transform="translate(300 455) rotate(97) scale(0.81 0.90) rotate(-97)" />
+  <use xlink:href="#c" transform="translate(575 410) rotate(20) scale(0.61 1.20) rotate(-20)" />
+  <use xlink:href="#c" transform="translate(180 555) rotate(120) scale(0.56 1.10) rotate(-120)" />
+  <use xlink:href="#c" transform="translate(440 275) rotate(-19) scale(0.73 0.80) rotate(19)" />
+</svg>
