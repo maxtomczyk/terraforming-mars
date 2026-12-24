@@ -93,6 +93,8 @@ function nameOf(space: SpaceModel): string {
   font-size: 16px;
   line-height: 1.1;
   text-align: center;
+  /* A long name reaches over the bright edge of the planet. */
+  text-shadow: 0 0 2px var(--panel), 0 0 4px var(--panel), 0 0 6px var(--panel);
 }
 
 .off-board-target {
