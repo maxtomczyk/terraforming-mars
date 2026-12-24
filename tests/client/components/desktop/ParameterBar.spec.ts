@@ -60,6 +60,13 @@ describe('ParameterBar', () => {
       .deep.eq(['At 0°C: new ocean', 'At 8%: temperature +2°C', 'Left: 5', 'At 16%: 1 TR']);
   });
 
+  it('keeps each full name together with its value, so that they can wrap', () => {
+    const texts = createWrapper(fakeGame(START)).findAll('[data-test=open-parameters] .desktop-parameter-text');
+
+    expect(texts.map((text) => text.find('[data-test=name]').text())).deep.eq(['Temperature', 'Oxygen', 'Oceans', 'Venus']);
+    expect(texts.map((text) => text.find('[data-test=value]').text())).deep.eq(['−14°C', '5%', '4 of 9', '8%']);
+  });
+
   it('shows the steps', () => {
     const temperature = createWrapper(fakeGame(START)).find('[data-test=temperature]');
 

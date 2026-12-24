@@ -185,11 +185,12 @@ const claimedToken = computed((): ClaimedToken | undefined => {
   transform: scale(1.33);
 }
 
+/* Left of the bottom corner, which the oxygen sign of a greenery below covers. */
 .map-space-owner {
   position: absolute;
   z-index: 3;
-  top: 35px;
-  left: 15px;
+  top: 26.5px;
+  left: 6.5px;
   width: 16px;
   height: 16px;
   filter: drop-shadow(0 0 1px var(--ink));

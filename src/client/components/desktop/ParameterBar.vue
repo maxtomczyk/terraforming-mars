@@ -12,8 +12,10 @@
       :data-test="parameter.parameter">
       <span class="desktop-parameter-label">
         <img :src="parameter.icon" alt="">
-        <span class="desktop-parameter-name">{{ parameter.name }}</span>
-        <span class="desktop-parameter-value" data-test="value">{{ parameter.current }}</span>
+        <span class="desktop-parameter-text">
+          <span data-test="name">{{ parameter.name }}</span>
+          <span class="desktop-parameter-value" data-test="value">{{ parameter.current }}</span>
+        </span>
       </span>
       <span class="desktop-parameter-track"
         :style="{'--n': parameter.steps, '--v': parameter.stepsReached}"
@@ -95,10 +97,15 @@ function caption(parameter: ParameterProgress): string {
   object-fit: contain;
 }
 
-.desktop-parameter-name {
+/* With many players there is no room for both on one line. The value then goes below the name, next to the icon. */
+.desktop-parameter-text {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: .4rem;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.1;
 }
 
 .desktop-parameter-value {
