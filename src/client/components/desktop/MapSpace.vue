@@ -194,16 +194,45 @@ const claimedToken = computed((): ClaimedToken | undefined => {
   background-image: url(/assets/tiles/city.png);
 }
 
-/* Enlarges the bonuses and moves them to the centre of the hex. */
+/*
+ * Moves the bonuses to the centre of the hex. They are made for a hex that is higher up.
+ *
+ * With `scale(1.5)` of the content, an icon is 24 px wide. All bonuses of all boards stay inside the outline.
+ */
 .map-space-bonuses {
   position: absolute;
   inset: 0;
-  transform: scale(1.2);
-  transform-origin: 17px 10.5px;
+  transform: translate(1px, 2.5px);
+}
+
+/* The third icon is below the others. */
+.map-space-bonuses:has(:deep(.board-space-bonus-pos--3)) {
+  transform: translate(1px, -.5px);
 }
 
 .map-space-bonuses :deep(.board-space-bonus-pos--only) {
-  transform: scale(1.33);
+  transform: scale(1.2);
+}
+
+/* These are larger than the other icons, so they need their own place to be in the centre. */
+.map-space-bonuses :deep(.board-space-bonus--energy-production) {
+  margin: 13px 0 0 12px;
+}
+
+/* The ocean is smaller than on the old board, but its price is larger, to be readable. */
+.map-space-bonuses :deep(.board-space-bonus--bonusocean) {
+  height: 22px;
+  margin: 12px 0 0 4.5px;
+  background-position: left, right;
+  background-size: 19px, 14px;
+}
+
+.map-space-bonuses :deep(.board-space-bonus--bonustemperature4mc),
+.map-space-bonuses :deep(.board-space-bonus--colony) {
+  width: 34px;
+  height: 22px;
+  margin: 12px 0 0 5px;
+  background-size: 34px 22px;
 }
 
 /* Left of the bottom corner, which the oxygen sign of a greenery below covers. */
