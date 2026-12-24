@@ -1007,5 +1007,16 @@
   "Reset": "Resetuj",
   "Starting Preludes": "Początkowe preludia",
   "Read our changelog to get the latest updates.": "Zobacz, co się zmieniło w ostatnich wersjach.",
-  "Invite players": "Zaproś graczy"
+  "Invite players": "Zaproś graczy",
+  "Prepare for the first generation": "Przygotuj się do pierwszego pokolenia",
+  "Buy cards for ${0} M€ each": "Kup karty po ${0} M€",
+  "Selected: ${0}, ${1} M€ in total": "Wybrane: ${0}, razem ${1} M€",
+  "You will start with": "Zaczniesz z kwotą",
+  "Dealt cards": "Rozdane karty",
+  "Continue without buying any project cards?": "Kontynuować bez kupowania kart projektów?",
+  "You selected too many corporations": "Wybrano za dużo korporacji",
+  "You selected too many preludes": "Wybrano za dużo preludiów",
+  "Select 1 CEO": "Wybierz 1 CEO",
+  "You selected too many CEOs": "Wybrano za dużo kart CEO",
+  "These are the colony tiles Aridor may choose from:": "Kafelki kolonii, z których może wybierać Aridor:"
 }

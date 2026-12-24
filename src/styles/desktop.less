@@ -1,7 +1,7 @@
 // The desktop game screen (A2). Values come from docs/design/a2-desktop/HANDOFF.md.
 // Less can't evaluate sizes that mix units, so those are escaped with ~"".
 
-// Page-wide rules. `DesktopHome` puts this class on `html` only while it is mounted.
+// Page-wide rules. `DesktopHome` and `DesktopSetup` put this class on `html` only while they are mounted.
 html.desktop-ui {
   font-size: ~"clamp(13px, .4rem + min(.65vw, 1vh), 24px)";
 
@@ -74,8 +74,6 @@ html.desktop-ui {
 }
 
 #desktop-home {
-  .desktop-tokens();
-
   display: flex;
   flex-direction: column;
   position: relative;
@@ -86,14 +84,20 @@ html.desktop-ui {
   height: ~"max(100dvh, 600px)";
   overflow: clip;
   background: linear-gradient(#4a2436, #8f4a4a 45%, #5a2430);
-  color: var(--ink);
-  font-family: FoldingHandFan, Prototype, Arial, "Segoe UI", system-ui, sans-serif;
-  font-size: var(--t-m);
-  line-height: 1.2;
 
   &.desktop-home--plain {
     background: @grey_900;
   }
+}
+
+#desktop-home,
+#desktop-setup {
+  .desktop-tokens();
+
+  color: var(--ink);
+  font-family: FoldingHandFan, Prototype, Arial, "Segoe UI", system-ui, sans-serif;
+  font-size: var(--t-m);
+  line-height: 1.2;
 
   // The keyboard focus. The id outweighs the old components that turn their outline off, like `btn`.
   :focus-visible,
@@ -141,8 +145,8 @@ html.desktop-ui {
 }
 
 // `:where` keeps these resets as weak as the global rules they undo, so any class still wins.
-:where(#desktop-home) h1,
-:where(#desktop-home) h2 {
+:where(#desktop-home, #desktop-setup) h1,
+:where(#desktop-home, #desktop-setup) h2 {
   margin: 0;
   padding: 0;
   border-radius: 0;
@@ -151,22 +155,23 @@ html.desktop-ui {
   text-shadow: none;
 }
 
-:where(#desktop-home) a:link,
-:where(#desktop-home) a:visited,
-:where(#desktop-home) a:hover,
-:where(#desktop-home) a:active {
+:where(#desktop-home, #desktop-setup) a:link,
+:where(#desktop-home, #desktop-setup) a:visited,
+:where(#desktop-home, #desktop-setup) a:hover,
+:where(#desktop-home, #desktop-setup) a:active {
   color: inherit;
 }
 
 // The red of the old prompts is too dark for a panel.
-:where(#desktop-home .desktop-panel-body) .card-warning {
+:where(#desktop-home .desktop-panel-body, #desktop-setup) .card-warning {
   color: var(--he);
 }
 
 @media (prefers-reduced-motion: reduce) {
   // The components of this screen have their own rules for this. The old ones don't.
   // The planet and the background follow the preference `desktop_animations`, which the player can turn on anyway.
-  #desktop-home {
+  #desktop-home,
+  #desktop-setup {
     &,
     *:not(.mars-globe, .mars-globe *, .dust-background, .dust-background *),
     *::before,
@@ -177,18 +182,18 @@ html.desktop-ui {
   }
 
   // On the old boards, only the animation sets these spaces apart.
-  :where(#desktop-home) .board-space--available {
+  :where(#desktop-home, #desktop-setup) .board-space--available {
     outline: 3px solid var(--acc);
     outline-offset: -3px;
   }
 
-  :where(#desktop-home) .board-log-highlight.highlight {
+  :where(#desktop-home, #desktop-setup) .board-log-highlight.highlight {
     opacity: .6;
   }
 }
 
-:where(#desktop-home) :focus-visible,
-:where(#desktop-home) input:focus-visible + .form-icon {
+:where(#desktop-home, #desktop-setup) :focus-visible,
+:where(#desktop-home, #desktop-setup) input:focus-visible + .form-icon {
   outline-offset: 2px;
 }
 

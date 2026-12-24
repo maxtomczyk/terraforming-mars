@@ -104,4 +104,35 @@ describe('CardSummary', () => {
     });
     expect(repeated.map((card) => card.name)).deep.eq([]);
   });
+
+  for (const run of [
+    {name: 'a description', card: CardName.ALGAE, expected: 1},
+    {name: 'an action in the box of a corporation', card: CardName.UTOPIA_INVEST, expected: 2},
+    {name: 'what the points depend on', card: CardName.IO_MINING_INDUSTRIES, expected: 2},
+    {name: 'an action between the symbols, and no description', card: CardName.SECURITY_FLEET, expected: 2},
+  ]) {
+    it('has all texts: ' + run.name, () => {
+      const {texts} = new CardSummary({name: run.card});
+      expect(texts, texts.join(' | ')).has.length(run.expected);
+    });
+  }
+
+  it('has the symbols without the sentences', () => {
+    const {symbols, texts} = new CardSummary({name: CardName.IO_MINING_INDUSTRIES});
+
+    expect(texts).includes('1 VP per Jovian tag you have.');
+    expect(JSON.stringify(symbols)).contains('titanium').and.not.contains('Jovian tag');
+  });
+
+  // Otherwise a player could not see all that a card does.
+  it('loses no long text of any card', () => {
+    for (const {name, metadata} of getCards(() => true)) {
+      const {symbols, texts} = new CardSummary({name});
+      const drawn = JSON.stringify(symbols ?? {});
+      for (const [, text] of JSON.stringify(metadata.renderData ?? {}).matchAll(/"text":"((?:[^"\\]|\\.)*)"/g)) {
+        const plain = JSON.parse(`"${text}"`);
+        expect(drawn.includes(text) || texts.some((shown) => shown.includes(plain)), `${name}: ${plain}`).is.true;
+      }
+    }
+  });
 });

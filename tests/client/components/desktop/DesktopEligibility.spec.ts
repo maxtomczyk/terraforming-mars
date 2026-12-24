@@ -65,6 +65,20 @@ describe('DesktopEligibility', () => {
     });
   }
 
+  for (const run of [
+    {name: 'without a corporation', setup: true, desktopUi: true, phase: Phase.RESEARCH, expected: true},
+    {name: 'in the initial draft', setup: true, desktopUi: true, phase: Phase.INITIALDRAFTING, expected: true},
+    {name: 'with a corporation', setup: false, desktopUi: true, phase: Phase.RESEARCH, expected: false},
+    {name: 'when the preference is off', setup: true, desktopUi: false, phase: Phase.RESEARCH, expected: false},
+    {name: 'when the game is over', setup: true, desktopUi: true, phase: Phase.END, expected: false},
+  ]) {
+    it('setup ' + run.name, () => {
+      PreferencesManager.INSTANCE.set('desktop_ui', run.desktopUi);
+
+      expect(DesktopEligibility.isSetup(createView({setup: run.setup, phase: run.phase}))).eq(run.expected);
+    });
+  }
+
   for (const phase of Object.values(Phase)) {
     it(`phase ${phase}`, () => {
       expect(DesktopEligibility.isEligible(createView({phase}))).eq(phase !== Phase.END);

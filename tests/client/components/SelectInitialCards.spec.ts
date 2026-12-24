@@ -161,6 +161,84 @@ describe('SelectInitialCards', () => {
     const button = getButton(component);
     expect(button.attributes().disabled).not.to.be.undefined;
   });
+
+  describe('on the desktop screen', () => {
+    const CORPORATIONS = [CardName.ECOLINE, CardName.THARSIS_REPUBLIC];
+    const PROJECTS = [CardName.ANTS, CardName.BIRDS, CardName.COMET];
+    const PRELUDES = [CardName.ALLIED_BANK, CardName.LOAN, CardName.SUPPLY_DROP];
+    const DESKTOP = {show_alerts: true, desktop_ui: true};
+
+    type Component = ReturnType<typeof createComponent>;
+
+    async function choose(component: Component, ...cards: Array<CardName>) {
+      for (const name of cards) {
+        await component.find(`label:has([data-card="${name}"]) input`).setValue(true);
+      }
+    }
+
+    function textOf(component: Component, selector: string) {
+      const element = component.find(selector);
+      return element.exists() ? element.text() : undefined;
+    }
+
+    it('draws the cards in its own way, in a group for each kind', () => {
+      const component = createComponent(CORPORATIONS, PROJECTS, PRELUDES, [CardName.FLOYD], DESKTOP);
+
+      const cardsOf = (group: string) => component.findAll(`[data-test=${group}] [data-card]`).map((card) => card.attributes('data-card'));
+      expect(cardsOf('corporations')).deep.eq(CORPORATIONS);
+      expect(cardsOf('preludes')).has.members(PRELUDES);
+      expect(cardsOf('ceos')).deep.eq([CardName.FLOYD]);
+      expect(cardsOf('projects')).has.members(PROJECTS);
+      expect(component.findAllComponents({name: 'Card'})).is.empty;
+    });
+
+    it('has the full cards in the old view', () => {
+      const component = createComponent(CORPORATIONS, PROJECTS);
+
+      expect(component.findAllComponents({name: 'Card'})).has.length(5);
+      expect(component.find('[data-card]').exists()).is.false;
+      expect(component.find('[data-test=money]').exists()).is.false;
+    });
+
+    it('counts what is selected and what is left', async () => {
+      const component = createComponent(CORPORATIONS, PROJECTS, PRELUDES, undefined, DESKTOP);
+      expect(textOf(component, '[data-test=preludes] [data-test=count]')).eq('0 of 2');
+      expect(textOf(component, '[data-test=projects] [data-test=count]')).eq('Selected: 0, 0 M€ in total');
+      expect(textOf(component, '.select-initial-cards-foot [data-test=money]')).is.undefined;
+
+      await choose(component, CardName.THARSIS_REPUBLIC, CardName.LOAN, CardName.SUPPLY_DROP, CardName.ANTS, CardName.BIRDS);
+
+      expect(textOf(component, '[data-test=preludes] [data-test=count]')).eq('2 of 2');
+      expect(textOf(component, '[data-test=projects] [data-test=count]')).eq('Selected: 2, 6 M€ in total');
+      expect(textOf(component, '.select-initial-cards-foot [data-test=money]')).eq('64 M€');
+      expect(textOf(component, '[data-test=sum]')).eq('40 − 6 + 30');
+    });
+
+    it('uses the card cost of the corporation', async () => {
+      const component = createComponent([CardName.POLYPHEMOS], PROJECTS, undefined, undefined, DESKTOP);
+
+      await choose(component, CardName.POLYPHEMOS, CardName.ANTS);
+
+      expect(textOf(component, '[data-test=projects] h2')).eq('Buy cards for 5 M€ each');
+      expect(textOf(component, '[data-test=sum]')).eq('50 − 5');
+    });
+
+    it('saves the same data', async () => {
+      const component = createComponent(CORPORATIONS, PROJECTS, PRELUDES, undefined, DESKTOP);
+      await choose(component, CardName.ECOLINE, CardName.ALLIED_BANK);
+      expect(getButton(component).attributes().disabled).is.not.undefined;
+      expect(textOf(component, '.tm-warning')).eq('Select 2 preludes');
+
+      await choose(component, CardName.SUPPLY_DROP, CardName.COMET);
+      await getButton(component).trigger('click');
+
+      expect(savedData).deep.eq({type: 'initialCards', responses: [
+        {type: 'card', cards: [CardName.ECOLINE]},
+        {type: 'card', cards: [CardName.ALLIED_BANK, CardName.SUPPLY_DROP]},
+        {type: 'card', cards: [CardName.COMET]},
+      ]});
+    });
+  });
 });
 
 function getButton(component: VueWrapper<InstanceType<typeof SelectInitialCards>>) {
@@ -171,7 +249,7 @@ function getConfirmDialog(component: VueWrapper<InstanceType<typeof SelectInitia
   return component.vm.$refs.confirmation as InstanceType<typeof ConfirmDialog>;
 }
 
-function createComponent(corpCards: Array<CardName>, projectCards: Array<CardName>, preludeCards?: Array<CardName>, ceoCards?: Array<CardName>) {
+function createComponent(corpCards: Array<CardName>, projectCards: Array<CardName>, preludeCards?: Array<CardName>, ceoCards?: Array<CardName>, preferences: Partial<Preferences> = {show_alerts: true}) {
   const toObject = (cards: Array<CardName>) => cards.map((name) => {
     return {name} as CardModel;
   });
@@ -247,9 +325,7 @@ function createComponent(corpCards: Array<CardName>, projectCards: Array<CardNam
         savedData = data;
       },
       showsave: true,
-      preferences: {
-        show_alerts: true,
-      } as Readonly<Preferences>,
+      preferences: preferences as Readonly<Preferences>,
     },
   });
 }

@@ -4,7 +4,7 @@ import {getPreferences} from '@/client/utils/PreferencesManager';
 import {CardType} from '@/common/cards/CardType';
 import {ClientCard} from '@/common/cards/ClientCard';
 import {isDescription} from '@/common/cards/render/CardRenderDescription';
-import {ICardRenderRoot, isICardRenderItem, ItemType} from '@/common/cards/render/Types';
+import {ICardRenderEffect, ICardRenderRoot, isICardRenderItem, isICardRenderRoot, isICardRenderSymbol, ItemType} from '@/common/cards/render/Types';
 import {Tag} from '@/common/cards/Tag';
 import {CardModel} from '@/common/models/CardModel';
 
@@ -12,6 +12,8 @@ const ACTION = /^\(?Action: ./i;
 const ACTION_OR_EFFECT = /^\(?(Action|Effect): ./i;
 /** Three words or more. Anything shorter is a label for the symbols. */
 const SENTENCE = /\S\s+\S+\s+\S/;
+/** Five words or more. A shorter text may have a place between the symbols, as "Copy A". */
+const LONG_SENTENCE = /^\W*([a-z0-9]\S*\s+){4}/i;
 
 /** A card in a few words, for places without room for all of it. All text is translated. */
 export class CardSummary {
@@ -94,6 +96,22 @@ export class CardSummary {
     return textsIn(this.clientCard?.metadata.renderData, ACTION_OR_EFFECT).map((text) => $t(text));
   }
 
+  /** All that the card says, a sentence or a few in each text: `description`, `actionsAndEffects`, and what its points depend on. */
+  public get texts(): ReadonlyArray<string> {
+    const {description, renderData} = this.clientCard?.metadata ?? {};
+    // Without a description, `this.description` has all sentences.
+    const others = description === undefined ? [] :
+      textsIn(renderData, LONG_SENTENCE).filter((text) => !ACTION_OR_EFFECT.test(text)).map((text) => $t(text));
+    const texts = [this.description, ...this.actionsAndEffects, ...others].filter((text) => text !== undefined);
+    return Array.from(new Set(texts));
+  }
+
+  /** What is drawn on the card, without the sentences that are in `texts`. `undefined` when nothing is left. */
+  public get symbols(): ICardRenderRoot | undefined {
+    const symbols = withoutSentences(this.clientCard?.metadata.renderData);
+    return symbols !== undefined && isICardRenderRoot(symbols) ? symbols : undefined;
+  }
+
   /** How many resources are on the card. `undefined` for a card that can't have any. */
   public get resources(): string | undefined {
     if (this.clientCard?.resourceType === undefined && this.card.isSelfReplicatingRobotsCard !== true) {
@@ -112,4 +130,29 @@ function textsIn(item: ItemType, pattern: RegExp): Array<string> {
   }
   const {rows = []} = (item ?? {}) as Partial<ICardRenderRoot>;
   return rows.flat().flatMap((child) => textsIn(child, pattern));
+}
+
+/** `item` without long sentences, and without boxes that have no symbols then. */
+function withoutSentences(item: ItemType): ItemType {
+  if (item === undefined || typeof item === 'string') {
+    return item;
+  }
+  if (isICardRenderItem(item)) {
+    return LONG_SENTENCE.test(item.text ?? '') ? undefined : item;
+  }
+  const {is, rows} = item as Partial<ICardRenderRoot | ICardRenderEffect>;
+  if (rows === undefined) {
+    return item;
+  }
+  if (is === 'effect') {
+    // The place in `rows` says what is the cause and what the effect.
+    return rows.flat().some(isDrawn) ? item : undefined;
+  }
+  const shorter = rows.map((row) => row.map(withoutSentences).filter((child) => child !== undefined));
+  return shorter.flat().some(isDrawn) ? {...item, rows: shorter} as ItemType : undefined;
+}
+
+/** False for texts, and for punctuation such as an arrow, which mean nothing on their own. */
+function isDrawn(item: ItemType): boolean {
+  return item !== undefined && typeof item !== 'string' && (!isICardRenderSymbol(item) || item.isIcon === true);
 }

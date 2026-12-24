@@ -6,13 +6,16 @@
         <input v-if="selectOnlyOneCard" type="radio" v-model="cards" :value="card">
         <input v-else type="checkbox" v-model="cards" :value="card" :disabled="playerinput.max !== undefined && Array.isArray(cards) && cards.length >= playerinput.max && cards.includes(card) === false">
       </template>
-      <Card :card="card" :actionUsed="isCardActivated(card)" :robotCard="robotCard(card)">
-        <template v-if="playerinput.showOwner">
-          <div :class="'card-owner-label player-translucent-bg-color-'+ getOwner(card).color">
-            {{ getOwner(card).name }}
-          </div>
-        </template>
-      </Card>
+      <!-- For a screen that draws the cards in its own way. -->
+      <slot name="card" :card="card">
+        <Card :card="card" :actionUsed="isCardActivated(card)" :robotCard="robotCard(card)">
+          <template v-if="playerinput.showOwner">
+            <div :class="'card-owner-label player-translucent-bg-color-'+ getOwner(card).color">
+              {{ getOwner(card).name }}
+            </div>
+          </template>
+        </Card>
+      </slot>
     </label>
     <div v-if="hasCardWarning()" class="card-warning" v-i18n>{{ warning }}</div>
     <WarningsComponent :warnings="warnings" />

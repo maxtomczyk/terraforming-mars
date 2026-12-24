@@ -23,9 +23,9 @@ describe('App', () => {
     PreferencesManager.resetForTest();
   });
 
-  /** A two-player game that the desktop game screen supports, unless `phase` is the end. */
-  function createView(phase: Phase = Phase.ACTION): PlayerViewModel {
-    const thisPlayer = fakePublicPlayerModel({tableau: [{name: CardName.CREDICOR}]});
+  /** A two-player game that the desktop game screen supports, unless `phase` is the end or this player has no corporation. */
+  function createView(phase: Phase = Phase.ACTION, tableau = [{name: CardName.CREDICOR}]): PlayerViewModel {
+    const thisPlayer = fakePublicPlayerModel({tableau});
     return fakePlayerViewModel({
       thisPlayer,
       players: [thisPlayer, fakePublicPlayerModel()],
@@ -63,6 +63,21 @@ describe('App', () => {
 
     PreferencesManager.INSTANCE.set('desktop_ui', false);
     await wrapper.vm.$nextTick();
+    expect(shownHomes(wrapper)).deep.eq(['player-home-stub']);
+  });
+
+  it('shows the desktop setup until the player has a corporation', async () => {
+    const wrapper = await mountGame(createView(Phase.RESEARCH, []));
+    expect(shownHomes(wrapper)).deep.eq(['desktop-setup-stub']);
+
+    await wrapper.setData({playerView: createView(Phase.RESEARCH)});
+    expect(shownHomes(wrapper)).deep.eq(['desktop-home-stub']);
+  });
+
+  it('shows the old setup when the desktop preference is off', async () => {
+    PreferencesManager.INSTANCE.set('desktop_ui', false);
+    const wrapper = await mountGame(createView(Phase.RESEARCH, []));
+
     expect(shownHomes(wrapper)).deep.eq(['player-home-stub']);
   });
 

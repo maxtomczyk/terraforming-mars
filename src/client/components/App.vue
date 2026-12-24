@@ -25,6 +25,10 @@
         v-else-if="screen === 'player-home' && playerView !== undefined && DesktopEligibility.isEligible(playerView)"
         :player-view="playerView"
       />
+      <DesktopSetup
+        v-else-if="screen === 'player-home' && playerView !== undefined && DesktopEligibility.isSetup(playerView)"
+        :player-view="playerView"
+      />
       <PlayerHome
         v-else-if="screen === 'player-home' && playerView !== undefined"
         :player-view="playerView"
@@ -59,6 +63,7 @@ const AdminHome = defineAsyncComponent(() => import('@/client/components/admin/A
 const CardList = defineAsyncComponent(() => import('@/client/components/cardlist/CardList.vue'));
 const CreateGameForm = defineAsyncComponent(() => import('@/client/components/create/CreateGameForm.vue'));
 const DesktopHome = defineAsyncComponent(() => import('@/client/components/desktop/DesktopHome.vue'));
+const DesktopSetup = defineAsyncComponent(() => import('@/client/components/desktop/DesktopSetup.vue'));
 const GameEnd = defineAsyncComponent(() => import('@/client/components/GameEnd.vue'));
 const GameHome = defineAsyncComponent(() => import('@/client/components/GameHome.vue'));
 const GamesOverview = defineAsyncComponent(() => import('@/client/components/GamesOverview.vue'));
@@ -147,6 +152,7 @@ export default defineComponent({
     LoadGameForm,
     GameHome,
     DesktopHome,
+    DesktopSetup,
     PlayerHome,
     SpectatorHome,
     GameEnd,
