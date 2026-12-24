@@ -1,6 +1,6 @@
 <template>
   <section class="desktop-cards" :aria-label="$t(SECTIONS[section])">
-    <div class="desktop-cards-head">
+    <div class="desktop-cards-head desktop-list-head">
       <div class="desktop-sections">
         <button v-for="(name, key) in SECTIONS"
           :key="key"

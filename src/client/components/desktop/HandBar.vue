@@ -72,8 +72,6 @@ import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
 import {CardModel} from '@/common/models/CardModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 
-/** Part of the visible width that one click on an arrow scrolls. */
-const SCROLL_STEP = .6;
 /** Height of a line in pixels, for mice that report the wheel in lines. */
 const WHEEL_LINE = 30;
 /** Pixels a card may stick out before it counts as out of view. Positions are often not whole numbers. */
@@ -185,8 +183,14 @@ function scrollBehavior(): 'auto' | 'smooth' {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 }
 
+/** Scrolls by one card. */
 function scrollCards(direction: -1 | 1) {
-  list.value?.scrollBy({left: direction * list.value.clientWidth * SCROLL_STEP, behavior: scrollBehavior()});
+  const [first, second] = cardElements();
+  // The arrows are there only when not all cards fit, and a single card does.
+  if (second !== undefined) {
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    list.value?.scrollBy({left: direction * step, behavior: scrollBehavior()});
+  }
 }
 
 /** Scrolls sideways when the wheel turns. Zooming and sideways wheels keep working as usual. */

@@ -24,12 +24,14 @@ import turmoilTexts from '@/locales/pl/turmoil.json';
 import ui from '@/locales/pl/ui.json';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
+import {fadesOf, FakeResizeObserver, setLayout} from './FakeScrollList';
 import ownTurn from './fixtures/own-turn.json';
 
 describe('PlayersPanel', () => {
   useFakeLocalStorage();
 
   beforeEach(() => {
+    FakeResizeObserver.install();
     PreferencesManager.resetForTest();
     PreferencesManager.INSTANCE.set('learner_mode', false);
   });
@@ -38,6 +40,7 @@ describe('PlayersPanel', () => {
     global.localStorage.clear();
     PreferencesManager.resetForTest();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   /** A recorded game of four. This player is yellow. `players` changes what is known about some of them. */
@@ -71,6 +74,20 @@ describe('PlayersPanel', () => {
   }
 
   const has = (wrapper: Wrapper, row: string) => wrapper.find(`[data-test="${row}"]`).exists();
+
+  it('fades the side of the list on which there is more, in every section', async () => {
+    const wrapper = await createWrapper(view());
+    for (const section of ['results', 'resources', 'tags', 'cards', 'log']) {
+      await wrapper.find(`[data-test=section-${section}]`).trigger('click');
+      const list = wrapper.find('[data-test=standings]').element;
+      expect(fadesOf(list), section).deep.eq({before: false, after: false});
+
+      setLayout(list, {scrollTop: 0, clientHeight: 300, scrollHeight: 900});
+      await FakeResizeObserver.resize(list);
+
+      expect(fadesOf(list), section).deep.eq({before: false, after: true});
+    }
+  });
 
   it('starts with the results, in turn order', async () => {
     const wrapper = mount(PlayersPanel, {...globalConfig, props: {playerView: view(), log: new GameLogStore('p-players')}});

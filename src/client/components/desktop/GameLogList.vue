@@ -1,6 +1,6 @@
 <template>
   <div class="desktop-log">
-    <div class="desktop-sections" role="group" :aria-label="$t('Generation')">
+    <div class="desktop-sections desktop-list-head" role="group" :aria-label="$t('Generation')">
       <button v-for="generation in current"
         :key="generation"
         type="button"

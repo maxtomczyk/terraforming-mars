@@ -18,11 +18,20 @@
         @click="emit('close')">×</button>
     </div>
     <!-- Only covered by the other tabs, never unmounted: `WaitingFor` polls the server from here. -->
-    <div v-show="tab === 'now'" class="desktop-panel-body" data-test="prompt">
+    <div v-show="tab === 'now'"
+      ref="promptBody"
+      class="desktop-panel-body desktop-list"
+      :class="{'desktop-list--more-before': promptCue.before, 'desktop-list--more-after': promptCue.after}"
+      data-test="prompt">
       <slot name="prompt"></slot>
     </div>
     <!-- The key makes everything that is new on screen start at the top. -->
-    <div v-if="tab !== 'now'" :key="title ?? tab" class="desktop-panel-body" data-test="content">
+    <div v-if="tab !== 'now'"
+      :key="title ?? tab"
+      ref="contentBody"
+      class="desktop-panel-body desktop-list"
+      :class="{'desktop-list--more-before': contentCue.before, 'desktop-list--more-after': contentCue.after}"
+      data-test="content">
       <slot></slot>
     </div>
   </aside>
@@ -31,6 +40,7 @@
 <script setup lang="ts">
 import {ref} from 'vue';
 import {PANEL_TAB_NAMES, PanelTab} from '@/client/components/desktop/PanelTab';
+import {useScrollCue} from '@/client/components/desktop/ScrollCue';
 
 defineProps<{
   tab: PanelTab;
@@ -46,6 +56,11 @@ const emit = defineEmits<{
 }>();
 
 const root = ref<HTMLElement>();
+const promptBody = ref<HTMLElement>();
+const contentBody = ref<HTMLElement>();
+
+const promptCue = useScrollCue(promptBody);
+const contentCue = useScrollCue(contentBody);
 
 /** Moves the focus to the panel as a whole. From there, Tab leads to its contents. */
 function focus() {
@@ -100,8 +115,6 @@ defineExpose({focus});
   position: relative;
   min-height: 0;
   overflow: auto;
-  /* Room for the sections, which stay at the top and would cover a control that the focus scrolls to. */
-  scroll-padding-top: calc(var(--tap) + .5rem);
   scrollbar-width: thin;
   scrollbar-color: var(--mut) transparent;
 }

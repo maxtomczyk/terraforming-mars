@@ -11,11 +11,15 @@
     </div>
 
     <!-- The key makes every section start at the top. -->
-    <div :key="section" class="desktop-standings-content">
+    <div :key="section"
+      ref="content"
+      class="desktop-standings-content desktop-list"
+      :class="{'desktop-list--more-before': cue.before, 'desktop-list--more-after': cue.after}"
+      data-test="standings">
       <GameLogList v-if="section === 'log'" :playerView="playerView" :log="log" @spaceClicked="emit('spaceClicked', $event)" />
 
       <template v-else-if="section === 'cards'">
-        <div class="desktop-sections" role="group" :aria-label="$t('Players')">
+        <div class="desktop-sections desktop-list-head" role="group" :aria-label="$t('Players')">
           <button v-for="{player, name} in columns"
             :key="player.color"
             type="button"
@@ -51,8 +55,8 @@
         <table class="desktop-standings-table" :aria-label="$t(SECTIONS[section])">
           <thead>
             <tr>
-              <td></td>
-              <th v-for="{player, name} in columns" :key="player.color" scope="col" :title="name" data-test="player">
+              <td class="desktop-list-head"></td>
+              <th v-for="{player, name} in columns" :key="player.color" class="desktop-list-head" scope="col" :title="name" data-test="player">
                 <PlayerShape :color="player.color" />
                 <span class="desktop-standings-name">{{ name }}</span>
               </th>
@@ -130,6 +134,7 @@ import {PanelStart} from '@/client/components/desktop/PanelTab';
 import PlayedCardList from '@/client/components/desktop/PlayedCardList.vue';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import {ResourceSummary} from '@/client/components/desktop/ResourceSummary';
+import {useScrollCue} from '@/client/components/desktop/ScrollCue';
 import {getConditionalDiscounts} from '@/client/components/overview/discounts';
 import PointsPerTag from '@/client/components/overview/PointsPerTag.vue';
 import {InterfaceTagsType, TagDetail, TagDetails} from '@/client/components/overview/TagDetails';
@@ -194,6 +199,8 @@ const emit = defineEmits<{
 
 const section = ref<Section>(props.start === 'log' ? 'log' : 'results');
 const chosenOwner = ref<Color>();
+const content = ref<HTMLElement>();
+const cue = useScrollCue(content);
 
 const game = computed(() => props.playerView.game);
 const players = computed((): ReadonlyArray<PublicPlayerModel> => props.playerView.players);
@@ -339,10 +346,11 @@ function alliedPartyOf({partyName, agenda}: NonNullable<PublicPlayerModel['allie
 }
 
 .desktop-standings-content {
+  --list-gap: .35rem;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: .35rem;
+  gap: var(--list-gap);
   position: relative;
   min-height: 0;
   overflow: auto;

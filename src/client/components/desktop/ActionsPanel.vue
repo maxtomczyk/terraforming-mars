@@ -1,6 +1,6 @@
 <template>
   <section class="desktop-actions" :aria-label="$t(SECTIONS[section].name)">
-    <div class="desktop-sections">
+    <div class="desktop-sections desktop-list-head">
       <button v-for="({name}, key) in SECTIONS"
         :key="key"
         type="button"
@@ -49,7 +49,7 @@
     <!-- The server sends the projects and their prices only with the action menu. -->
     <p v-if="section === 'projects' && blocked !== undefined" class="desktop-lead" data-test="note">{{ $t('Standard projects appear here on your turn.') }}</p>
     <p v-if="rows.length === 0" class="desktop-lead" data-test="empty">{{ $t(SECTIONS[section].empty) }}</p>
-    <div v-if="section === 'sell' && rows.length > 0" class="desktop-actions-foot">
+    <div v-if="section === 'sell' && rows.length > 0" class="desktop-actions-foot desktop-list-foot">
       <button type="button"
         class="desktop-row-button"
         :disabled="sellBlocked !== undefined || cardsToSell.length === 0"

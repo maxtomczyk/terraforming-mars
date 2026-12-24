@@ -280,6 +280,70 @@ html.desktop-ui {
   }
 }
 
+// A list that scrolls. `ScrollCue` tells on which sides there is more, and that side fades.
+//
+// The fades lie on top instead of being a mask, so that what stays in place doesn't fade: `desktop-list-head` and
+// `desktop-list-foot`. Those cover the fade of the list, so they have their own next to them.
+.desktop-list {
+  --fade: 3rem;
+  // Keeps a control that the focus scrolls to clear of the sections, which stay at the top, and of the fades.
+  scroll-padding: ~"calc(var(--tap) + var(--fade)) 0 var(--fade)";
+
+  &--more-before::before,
+  &--more-after::after,
+  &--more-before .desktop-list-head::after,
+  &--more-after .desktop-list-foot::before {
+    content: "";
+    height: var(--fade);
+    background: linear-gradient(to var(--fade-to), var(--panel), transparent);
+    pointer-events: none;
+  }
+
+  &--more-before::before,
+  &--more-before .desktop-list-head::after {
+    --fade-to: bottom;
+  }
+
+  &--more-after::after,
+  &--more-after .desktop-list-foot::before {
+    --fade-to: top;
+  }
+
+  // These take no room, so the length of the list stays the same.
+  &--more-before::before,
+  &--more-after::after {
+    flex: none;
+    display: block;
+    position: sticky;
+  }
+
+  &--more-before::before {
+    z-index: 1;
+    top: 0;
+    margin-bottom: ~"calc(0rem - var(--fade) - var(--list-gap, 0rem))";
+  }
+
+  &--more-after::after {
+    bottom: 0;
+    margin-top: ~"calc(0rem - var(--fade) - var(--list-gap, 0rem))";
+  }
+
+  &--more-before .desktop-list-head::after,
+  &--more-after .desktop-list-foot::before {
+    position: absolute;
+    right: 0;
+    left: 0;
+  }
+
+  &--more-before .desktop-list-head::after {
+    top: 100%;
+  }
+
+  &--more-after .desktop-list-foot::before {
+    bottom: 100%;
+  }
+}
+
 .desktop-lead {
   margin: 0;
   color: var(--mut);

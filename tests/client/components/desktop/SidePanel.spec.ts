@@ -1,10 +1,19 @@
-import {shallowMount} from '@vue/test-utils';
+import {flushPromises, shallowMount} from '@vue/test-utils';
 import {expect} from 'chai';
+import {afterEach, vi} from 'vitest';
 import {PanelTab} from '@/client/components/desktop/PanelTab';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import {globalConfig} from '../getLocalVue';
+import {fadesOf, FakeResizeObserver, setLayout} from './FakeScrollList';
 
 describe('SidePanel', () => {
+  beforeEach(() => {
+    FakeResizeObserver.install();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   function createWrapper(tab: PanelTab) {
     return shallowMount(SidePanel, {
       ...globalConfig,
@@ -51,5 +60,75 @@ describe('SidePanel', () => {
 
     expect(wrapper.find('h2').text()).eq('Ants');
     expect(content() === list).to.be.false;
+  });
+
+  for (const run of [
+    {tab: 'now', list: 'prompt', contents: '.prompt'},
+    {tab: 'cards', list: 'content', contents: '.content'},
+  ] as const) {
+    it('fades the sides on which there is more: ' + run.tab, async () => {
+      const wrapper = createWrapper(run.tab);
+      const list = wrapper.find(`[data-test=${run.list}]`).element;
+      const contents = wrapper.find(run.contents).element;
+
+      setLayout(list, {scrollTop: 0, clientHeight: 300, scrollHeight: 300});
+      await FakeResizeObserver.resize(list);
+      expect(fadesOf(list)).deep.eq({before: false, after: false});
+
+      // Only the contents grow. The list itself keeps its size.
+      setLayout(list, {scrollHeight: 900});
+      await FakeResizeObserver.resize(contents);
+      expect(fadesOf(list)).deep.eq({before: false, after: true});
+
+      setLayout(list, {scrollTop: 200});
+      await wrapper.find(`[data-test=${run.list}]`).trigger('scroll');
+      expect(fadesOf(list)).deep.eq({before: true, after: true});
+
+      setLayout(list, {scrollTop: 600});
+      await wrapper.find(`[data-test=${run.list}]`).trigger('scroll');
+      expect(fadesOf(list)).deep.eq({before: true, after: false});
+
+      setLayout(list, {scrollTop: 0, clientHeight: 900});
+      await FakeResizeObserver.resize(list);
+      expect(fadesOf(list)).deep.eq({before: false, after: false});
+    });
+  }
+
+  it('follows contents that are added later', async () => {
+    const wrapper = createWrapper('now');
+    const list = wrapper.find('[data-test=prompt]').element;
+    const added = document.createElement('div');
+
+    list.append(added);
+    await flushPromises();
+
+    expect(FakeResizeObserver.isObserved(added)).to.be.true;
+  });
+
+  it('starts without a fade when something else is shown, and lets go of the old list', async () => {
+    const wrapper = createWrapper('cards');
+    const list = wrapper.find('[data-test=content]').element;
+    await flushPromises();
+    setLayout(list, {scrollTop: 200, clientHeight: 300, scrollHeight: 900});
+    await FakeResizeObserver.resize(list);
+    expect(fadesOf(list)).deep.eq({before: true, after: true});
+
+    await wrapper.setProps({tab: 'goals'});
+    await flushPromises();
+
+    const newList = wrapper.find('[data-test=content]').element;
+    expect(fadesOf(newList)).deep.eq({before: false, after: false});
+    expect(FakeResizeObserver.isObserved(newList)).to.be.true;
+    expect(FakeResizeObserver.isObserved(list)).to.be.false;
+
+    // Takes the list off the page.
+    await wrapper.setProps({tab: 'now'});
+    await flushPromises();
+    expect(FakeResizeObserver.isObserved(newList)).to.be.false;
+
+    const prompt = wrapper.find('[data-test=prompt]').element;
+    expect(FakeResizeObserver.isObserved(prompt)).to.be.true;
+    wrapper.unmount();
+    expect(FakeResizeObserver.isObserved(prompt)).to.be.false;
   });
 });

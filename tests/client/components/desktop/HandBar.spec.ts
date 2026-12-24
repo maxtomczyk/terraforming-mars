@@ -149,21 +149,24 @@ describe('HandBar', () => {
     });
   }
 
-  it('scrolls with the arrows', async () => {
+  it('scrolls by one card with the arrows', async () => {
     const {wrapper, list, scrolls} = await createHand(8);
 
-    // Now the first two cards are gone and the third is cut off.
     await wrapper.find('[data-test=scroll-right]').trigger('click');
-    expect(scrolls).deep.eq([{left: 270, behavior: 'smooth'}]);
-    expect(arrowsOf(wrapper)).deep.eq({left: '+3', right: '+1'});
+    expect(scrolls).deep.eq([{left: CARD_WIDTH, behavior: 'smooth'}]);
+    expect(arrowsOf(wrapper)).deep.eq({left: '+1', right: '+3'});
     expect(fadesOf(list)).deep.eq({left: true, right: true});
 
-    await wrapper.find('[data-test=scroll-right]').trigger('click');
+    for (let i = 0; i < 3; i++) {
+      await wrapper.find('[data-test=scroll-right]').trigger('click');
+    }
+    // The end is half a card further than three cards, so four are fully or partly gone.
     expect(arrowsOf(wrapper)).deep.eq({left: '+4', right: undefined});
     expect(fadesOf(list)).deep.eq({left: true, right: false});
 
     await wrapper.find('[data-test=scroll-left]').trigger('click');
-    expect(arrowsOf(wrapper)).deep.eq({left: '+1', right: '+3'});
+    expect(scrolls[4]).deep.eq({left: -CARD_WIDTH, behavior: 'smooth'});
+    expect(arrowsOf(wrapper)).deep.eq({left: '+3', right: '+1'});
   });
 
   it('does not animate with reduced motion', async () => {
@@ -181,11 +184,14 @@ describe('HandBar', () => {
     const right = wrapper.find<HTMLElement>('[data-test=scroll-right]');
     right.element.focus();
     await right.trigger('click');
+    expect(document.activeElement === right.element).is.true;
+    await right.trigger('click');
     expect(wrapper.find('[data-test=scroll-right]').exists()).is.false;
     expect(document.activeElement === list.lastElementChild).is.true;
 
     const left = wrapper.find<HTMLElement>('[data-test=scroll-left]');
     left.element.focus();
+    await left.trigger('click');
     await left.trigger('click');
     expect(wrapper.find('[data-test=scroll-left]').exists()).is.false;
     expect(document.activeElement === list.firstElementChild).is.true;
