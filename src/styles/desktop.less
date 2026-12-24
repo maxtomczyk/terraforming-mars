@@ -160,9 +160,10 @@ html.desktop-ui {
 
 @media (prefers-reduced-motion: reduce) {
   // The components of this screen have their own rules for this. The old ones don't.
+  // The planet and the background follow the preference `desktop_animations`, which the player can turn on anyway.
   #desktop-home {
     &,
-    *,
+    *:not(.mars-globe, .mars-globe *, .dust-background, .dust-background *),
     *::before,
     *::after {
       animation: none;

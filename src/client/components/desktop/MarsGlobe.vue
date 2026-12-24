@@ -1,5 +1,5 @@
 <template>
-  <div class="mars-globe" :style="{'--terra': greening, ...TerraformingLook.at(greening)}" aria-hidden="true">
+  <div class="mars-globe" :class="{'mars-globe--still': !getPreferences().desktop_animations}" :style="{'--terra': greening, ...TerraformingLook.at(greening)}" aria-hidden="true">
     <div class="mars-globe-glow"></div>
     <svg class="mars-globe-ground" viewBox="-318 -318 636 636">
       <defs>
@@ -37,6 +37,7 @@
 <script setup lang="ts">
 import {computed} from 'vue';
 import {TerraformingLook} from '@/client/components/desktop/TerraformingLook';
+import {getPreferences} from '@/client/utils/PreferencesManager';
 
 const PICTURE = 'assets/board/mars-large.png';
 /** Puts the centre of the planet at 0, 0. */
@@ -170,13 +171,10 @@ const isGreen = computed(() => props.greening > 0);
   background: radial-gradient(closest-side, #8fd8ff 97%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mars-globe,
-  .mars-globe-wind,
-  .mars-globe-air,
-  .mars-globe-glow {
-    animation: none;
-    transition: none;
-  }
+/* The look still follows the terraforming level, but at once. The preference is off by default with reduced motion. */
+.mars-globe--still,
+.mars-globe--still * {
+  animation: none;
+  transition: none;
 }
 </style>

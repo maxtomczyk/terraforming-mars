@@ -99,6 +99,14 @@
     </div>
     <div class="preferences-panel-item">
       <label class="form-switch">
+        <input type="checkbox" @change="updatePreferences" v-model="prefs.desktop_animations" data-test="desktop_animations">
+        <i class="form-icon"></i>
+        <span v-i18n>Animated planet and background</span>
+        <span class="tooltip tooltip-left" :data-tooltip="$t('Only on the desktop game screen.\n When off, they still change as Mars is terraformed.')">&#9432;</span>
+      </label>
+    </div>
+    <div class="preferences-panel-item">
+      <label class="form-switch">
         <input type="checkbox" @change="updatePreferences" v-model="prefs.debug_view" data-test="debug_view">
         <i class="form-icon"></i>
         <span v-i18n>Debug View</span>

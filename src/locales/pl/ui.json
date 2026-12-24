@@ -616,6 +616,8 @@
   "or the": "lub",
   "Debug View": "Tryb debugowania",
   "Add information useful for development and debugging.": "Dodaj informacje przydatne do developmentu i debugowania.",
+  "Animated planet and background": "Animacja planety i tła",
+  "Only on the desktop game screen. When off, they still change as Mars is terraformed.": "Tylko na ekranie gry na komputer.\nPo wyłączeniu nadal zmieniają się wraz z terraformowaniem Marsa.",
   "Copy the text below and then paste it in": "Skopiuj tekst i wklej go",
   "#bug-reports Discord channel": "na kanale Discorda #bug-reports",
   "a GitHub issue": "jako błąd na stronie GitHub",

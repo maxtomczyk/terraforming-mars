@@ -1,9 +1,17 @@
 import {mount} from '@vue/test-utils';
 import {expect} from 'chai';
 import DustBackground from '@/client/components/desktop/DustBackground.vue';
+import {PreferencesManager} from '@/client/utils/PreferencesManager';
+import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
 
 describe('DustBackground', () => {
+  useFakeLocalStorage();
+
+  afterEach(() => {
+    PreferencesManager.INSTANCE.set('desktop_animations', true);
+  });
+
   function createWrapper(greening: number) {
     return mount(DustBackground, {...globalConfig, props: {greening}});
   }
@@ -28,5 +36,17 @@ describe('DustBackground', () => {
 
     await wrapper.setProps({greening: 1});
     expect(values()).deep.eq(['0', '1', '1']);
+  });
+
+  it('stands still without desktop animations, but still shows the terraforming level', async () => {
+    const wrapper = createWrapper(0);
+    expect(wrapper.classes()).does.not.contain('dust-background--still');
+
+    PreferencesManager.INSTANCE.set('desktop_animations', false);
+    await wrapper.setProps({greening: 1});
+
+    expect(wrapper.classes()).to.contain('dust-background--still');
+    expect((wrapper.element as HTMLElement).style.getPropertyValue('--air')).eq('1');
+    expect(wrapper.find('.dust-background-clouds').exists()).to.be.true;
   });
 });

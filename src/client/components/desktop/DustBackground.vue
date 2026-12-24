@@ -1,5 +1,5 @@
 <template>
-  <div class="dust-background" :style="TerraformingLook.at(greening)" aria-hidden="true">
+  <div class="dust-background" :class="{'dust-background--still': !getPreferences().desktop_animations}" :style="TerraformingLook.at(greening)" aria-hidden="true">
     <div class="dust-background-sky"></div>
     <div class="dust-background-layer dust-background-dust"></div>
     <div v-if="greening > 0" class="dust-background-layer dust-background-clouds"></div>
@@ -10,6 +10,7 @@
 
 <script setup lang="ts">
 import {TerraformingLook} from '@/client/components/desktop/TerraformingLook';
+import {getPreferences} from '@/client/utils/PreferencesManager';
 
 defineProps<{
   /** How far Mars is terraformed: from 0, red and dusty, to 1, clean and blue. */
@@ -72,7 +73,7 @@ defineProps<{
   animation-duration: 180s;
 }
 
-/* A little dust always stays, so that the background never stands still. */
+/* A little dust always stays, so that the background never stands still, unless the player turned that off. */
 .dust-background-far {
   background-image:
     radial-gradient(circle at 80px 120px, #ffd9c4 0 1px, transparent 2px),
@@ -106,11 +107,9 @@ defineProps<{
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dust-background-sky,
-  .dust-background-layer {
-    animation: none;
-    transition: none;
-  }
+/* The look still follows the terraforming level, but at once. The preference is off by default with reduced motion. */
+.dust-background--still > * {
+  animation: none;
+  transition: none;
 }
 </style>

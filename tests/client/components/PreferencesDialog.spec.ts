@@ -72,6 +72,22 @@ describe('PreferencesDialog', () => {
     }
   });
 
+  it('turns off the desktop animations', async () => {
+    const wrapper = mount(PreferencesDialog, {
+      ...globalConfig,
+      props: {preferencesManager},
+    });
+    expect(getCheckbox(wrapper, 'desktop_animations').checked).is.true;
+
+    try {
+      await getDataTest(wrapper, 'desktop_animations').setValue(false);
+
+      expect(preferencesManager.values().desktop_animations).is.false;
+    } finally {
+      preferencesManager.set('desktop_animations', true);
+    }
+  });
+
   it('marks the page with the class the stylesheet uses for a preference that is on', () => {
     const target = document.createElement('div');
     target.id = 'ts-preferences-target';

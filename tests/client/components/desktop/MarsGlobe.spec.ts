@@ -2,9 +2,17 @@ import {mount} from '@vue/test-utils';
 import {expect} from 'chai';
 import MarsGlobe from '@/client/components/desktop/MarsGlobe.vue';
 import {TerraformingLook} from '@/client/components/desktop/TerraformingLook';
+import {PreferencesManager} from '@/client/utils/PreferencesManager';
+import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
 
 describe('MarsGlobe', () => {
+  useFakeLocalStorage();
+
+  afterEach(() => {
+    PreferencesManager.INSTANCE.set('desktop_animations', true);
+  });
+
   function createWrapper(greening: number) {
     return mount(MarsGlobe, {...globalConfig, props: {greening}});
   }
@@ -40,5 +48,17 @@ describe('MarsGlobe', () => {
     for (const id of references) {
       expect(wrapper.find(`#${id}`).exists(), id).to.be.true;
     }
+  });
+
+  it('stands still without desktop animations, but still shows the terraforming level', async () => {
+    const wrapper = createWrapper(0);
+    expect(wrapper.classes()).does.not.contain('mars-globe--still');
+
+    PreferencesManager.INSTANCE.set('desktop_animations', false);
+    await wrapper.setProps({greening: 1});
+
+    expect(wrapper.classes()).to.contain('mars-globe--still');
+    expect((wrapper.element as HTMLElement).style.getPropertyValue('--air')).eq('1');
+    expect(wrapper.find('[data-test=clouds]').exists()).to.be.true;
   });
 });
