@@ -13,7 +13,7 @@
       <span class="desktop-parameter-label">
         <img :src="parameter.icon" alt="">
         <span class="desktop-parameter-text">
-          <span data-test="name">{{ parameter.name }}</span>
+          <span class="desktop-parameter-name" data-test="name">{{ parameter.name }}</span>
           <span class="desktop-parameter-value" data-test="value">{{ parameter.current }}</span>
         </span>
       </span>
@@ -97,22 +97,32 @@ function caption(parameter: ParameterProgress): string {
   object-fit: contain;
 }
 
-/* With many players there is no room for both on one line. The value then goes below the name, next to the icon. */
+/*
+ * With many players there is no room for both on one line. The value then goes below the name, next to the icon.
+ *
+ * Name and value take only the height of their letters, so that both and the gap are no higher than the icon.
+ * Otherwise the whole header would grow.
+ */
 .desktop-parameter-text {
   flex: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: .4rem;
+  gap: .6rem .4rem;
   min-width: 0;
-  line-height: 1.1;
+}
+
+/* Not a smaller line height, because a name of two lines would overlap itself. */
+.desktop-parameter-name {
+  margin-block: -.15em;
+  line-height: 1;
 }
 
 .desktop-parameter-value {
   margin-left: auto;
   color: var(--ink);
   font-size: var(--t-l);
-  line-height: 1;
+  line-height: .7;
   white-space: nowrap;
 }
 

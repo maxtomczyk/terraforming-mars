@@ -118,6 +118,20 @@ describe('MapSpace', () => {
   }
 
   for (const run of [
+    {name: 'greenery', space: {tileType: TileType.GREENERY, color: 'red'}, expected: true},
+    {name: 'city', space: {tileType: TileType.CITY, color: 'red'}, expected: false},
+    {name: 'empty', space: {}, expected: false},
+  ] as const) {
+    it('has an oxygen sign above the tiles only for a greenery on screen: ' + run.name, async () => {
+      const wrapper = createWrapper(run.space);
+      expect(wrapper.find('[data-test=oxygen]').exists()).eq(run.expected);
+
+      await wrapper.setProps({tilesHidden: true});
+      expect(wrapper.find('[data-test=oxygen]').exists()).to.be.false;
+    });
+  }
+
+  for (const run of [
     {space: {gagarin: 0}, expected: {selector: '.gagarin:not(.visited)'}},
     {space: {gagarin: 1}, expected: {selector: '.gagarin.visited'}},
     {space: {cathedral: true}, expected: {selector: '.board-cube--cathedral'}},

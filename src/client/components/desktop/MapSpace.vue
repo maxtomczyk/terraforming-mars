@@ -36,6 +36,7 @@
         <PlayerShape v-if="space.color !== undefined" class="map-space-owner" :color="space.color" data-test="owner" />
       </template>
     </div>
+    <div v-if="hasOxygenSign" class="map-space-content map-space-oxygen" data-test="oxygen"></div>
   </div>
 </template>
 
@@ -48,6 +49,7 @@ import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import UndergroundToken from '@/client/components/underworld/UndergroundToken.vue';
 import {SpaceType} from '@/common/boards/SpaceType';
 import {SpaceModel} from '@/common/models/SpaceModel';
+import {TileType} from '@/common/TileType';
 import {ClaimedToken} from '@/common/underworld/UnderworldPlayerData';
 
 /** The look of an empty space. */
@@ -97,6 +99,9 @@ const isEmpty = computed(() => props.tilesHidden || (props.space.tileType === un
 const showBonus = computed(() => isEmpty.value && props.space.bonus.length > 0);
 /** The symbol would be behind the bonuses. The colour of the hex says the same. */
 const showSymbol = computed(() => isEmpty.value && !showBonus.value);
+
+/** The sign sticks out of the hex. It is shown again above all tiles, because the next tile covers part of it. */
+const hasOxygenSign = computed(() => !props.tilesHidden && props.space.tileType === TileType.GREENERY);
 
 const claimedToken = computed((): ClaimedToken | undefined => {
   const token = props.space.undergroundResource;
@@ -152,6 +157,7 @@ const claimedToken = computed((): ClaimedToken | undefined => {
 /* The common tiles have pictures that stay sharp on a large map. */
 .map-space-tile.board-space-tile--ocean,
 .map-space-tile.board-space-tile--greenery,
+.map-space-oxygen::after,
 .map-space-tile.board-space-tile--city {
   top: -1.2px;
   height: 53.4px;
@@ -164,9 +170,24 @@ const claimedToken = computed((): ClaimedToken | undefined => {
 }
 
 /* The oxygen sign sticks out on the right. */
-.map-space-tile.board-space-tile--greenery {
+.map-space-tile.board-space-tile--greenery,
+.map-space-oxygen::after {
   width: 55px;
   background-image: url(/assets/tiles/greenery.png);
+}
+
+/* Above the tiles of all spaces, which are at 1. */
+.map-space-oxygen {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* The same picture in the same place, cut to the sign. */
+.map-space-oxygen::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  clip-path: circle(8.2px at 46.3px 13.3px);
 }
 
 .map-space-tile.board-space-tile--city {
