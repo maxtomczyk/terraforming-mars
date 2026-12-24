@@ -29,11 +29,12 @@
     </span>
   </button>
   <!-- Browsers return focus only to a button that had it, and Safari doesn't focus a button on click. -->
-  <ParametersDialog ref="dialog" :parameters="parameters" @close="button?.focus()" />
+  <ParametersDialog ref="dialog" :parameters="parameters" :hazards="hazards" @close="button?.focus()" />
 </template>
 
 <script setup lang="ts">
 import {computed, ref} from 'vue';
+import {AresHazards} from '@/client/components/desktop/AresHazards';
 import {ParameterProgress} from '@/client/components/desktop/ParameterProgress';
 import ParametersDialog from '@/client/components/desktop/ParametersDialog.vue';
 import {GameModel} from '@/common/models/GameModel';
@@ -46,6 +47,7 @@ const button = ref<HTMLButtonElement>();
 const dialog = ref<InstanceType<typeof ParametersDialog>>();
 
 const parameters = computed(() => ParameterProgress.forGame(props.game));
+const hazards = computed(() => AresHazards.describe(props.game.aresData));
 
 function caption(parameter: ParameterProgress): string {
   return parameter.nextBonus === undefined ? parameter.remainder : parameter.describe(parameter.nextBonus);

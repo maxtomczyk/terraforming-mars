@@ -34,6 +34,10 @@
         </tr>
       </tbody>
     </table>
+    <section v-if="hazards.length > 0" class="desktop-parameters-hazards" data-test="hazards">
+      <h3 class="desktop-row-title">{{ $t('Ares hazards') }}</h3>
+      <div v-for="hazard in hazards" :key="hazard" data-test="hazard">{{ hazard }}</div>
+    </section>
   </dialog>
 </template>
 
@@ -44,6 +48,8 @@ import {ParameterProgress} from '@/client/components/desktop/ParameterProgress';
 
 defineProps<{
   parameters: ReadonlyArray<ParameterProgress>;
+  /** What is still to come from the Ares hazards, one text each. Empty without Ares. */
+  hazards: ReadonlyArray<string>;
 }>();
 
 const emit = defineEmits<{
@@ -106,5 +112,10 @@ tbody img {
 
 .desktop-parameters-reached {
   color: var(--z);
+}
+
+.desktop-parameters-hazards {
+  margin-top: .8rem;
+  line-height: 1.45;
 }
 </style>

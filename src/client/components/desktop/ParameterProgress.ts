@@ -125,7 +125,7 @@ export class ParameterProgress {
   }
 
   /** Formats `value` with a minus sign instead of a hyphen. */
-  private static formatNumber(value: number): string {
+  public static formatNumber(value: number): string {
     return String(value).replace('-', '−');
   }
 

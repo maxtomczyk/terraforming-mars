@@ -5,6 +5,8 @@ import {getPreferences} from '@/client/utils/PreferencesManager';
 /** A translated text about a number of things, such as "8 cards". */
 export class PluralText {
   public static readonly CARDS = new PluralText('${0} card', '${0} cards (few)', '${0} cards');
+  /** For use after "at", as the translations have the case that goes with it. */
+  public static readonly AT_OCEANS = new PluralText('${0} ocean', '${0} oceans (few)', '${0} oceans');
 
   /**
    * Each form is the English text, and the key of its translation. `${0}` stands for the number.

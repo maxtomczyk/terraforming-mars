@@ -10,12 +10,15 @@ import {fakeGameModel, fakeGameOptionsModel} from '../testHelpers';
 describe('ParametersDialog', () => {
   useFakeDialog();
 
-  function createWrapper(values: Partial<GameModel>, options?: {venus?: boolean, altVenusBoard?: boolean}) {
+  function createWrapper(values: Partial<GameModel>, options?: {venus?: boolean, altVenusBoard?: boolean, hazards?: Array<string>}) {
     const gameOptions = fakeGameOptionsModel({altVenusBoard: options?.altVenusBoard ?? false});
     gameOptions.expansions.venus = options?.venus ?? true;
     return mount(ParametersDialog, {
       ...globalConfig,
-      props: {parameters: ParameterProgress.forGame(fakeGameModel({...values, gameOptions}))},
+      props: {
+        parameters: ParameterProgress.forGame(fakeGameModel({...values, gameOptions})),
+        hazards: options?.hazards ?? [],
+      },
     });
   }
 
@@ -66,6 +69,18 @@ describe('ParametersDialog', () => {
       'At 28%: 1 standard resource',
       'At 30%: 1 standard resource and 1 resource of any kind',
     ]);
+  });
+
+  it('lists the Ares hazards', () => {
+    const hazards = createWrapper({}, {hazards: ['Reveal erosions at: 3 oceans', 'Amplify erosions at: −4°C']}).find('[data-test=hazards]');
+
+    expect(hazards.find('h3').text()).eq('Ares hazards');
+    expect(hazards.findAll('[data-test=hazard]').map((hazard) => hazard.text()))
+      .deep.eq(['Reveal erosions at: 3 oceans', 'Amplify erosions at: −4°C']);
+  });
+
+  it('has no section for Ares without hazards', () => {
+    expect(createWrapper({}).find('[data-test=hazards]').exists()).to.be.false;
   });
 
   it('opens and closes', async () => {

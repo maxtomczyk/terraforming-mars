@@ -4,6 +4,7 @@ import {afterEach, vi} from 'vitest';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import {setTranslationsForTest} from '@/client/directives/i18n';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
+import {AresData} from '@/common/ares/AresData';
 import {GameModel} from '@/common/models/GameModel';
 import iconography from '@/locales/pl/help_iconography.json';
 import cards from '@/locales/pl/UI_cards.json';
@@ -13,6 +14,16 @@ import {useFakeLocalStorage} from '../FakeLocalStorage';
 import {globalConfig} from '../getLocalVue';
 import {fakeGameModel, fakeGameOptionsModel} from '../testHelpers';
 
+const ARES_DATA: AresData = {
+  includeHazards: true,
+  hazardData: {
+    erosionOceanCount: {threshold: 3, available: true},
+    removeDustStormsOceanCount: {threshold: 6, available: true},
+    severeErosionTemperature: {threshold: -4, available: true},
+    severeDustStormOxygen: {threshold: 5, available: true},
+  },
+  milestoneResults: [],
+};
 const START = {temperature: -14, oxygenLevel: 5, oceans: 4, venusScaleLevel: 8};
 const MAXIMUM = {temperature: 8, oxygenLevel: 14, oceans: 9, venusScaleLevel: 30};
 
@@ -90,6 +101,18 @@ describe('ParameterBar', () => {
     expect(wrapper.find('[data-test=next-step]').exists()).to.be.false;
   });
 
+  it('passes the Ares hazards to the window only', () => {
+    const wrapper = createWrapper(fakeGame({...START, aresData: ARES_DATA}));
+
+    expect(wrapper.findAll('dialog [data-test=hazard]')).to.have.length(4);
+    expect(wrapper.find('[data-test=open-parameters]').html())
+      .eq(createWrapper(fakeGame(START)).find('[data-test=open-parameters]').html());
+  });
+
+  it('has no Ares hazards without the expansion', () => {
+    expect(createWrapper(fakeGame(START)).find('[data-test=hazards]').exists()).to.be.false;
+  });
+
   it('follows the game', async () => {
     const wrapper = createWrapper(fakeGame(START));
 
@@ -125,8 +148,9 @@ describe('ParameterBar', () => {
     PreferencesManager.INSTANCE.set('lang', 'pl');
     setTranslationsForTest({...iconography, ...cards, ...ui});
 
-    const wrapper = createWrapper(fakeGame(START));
+    const wrapper = createWrapper(fakeGame({...START, aresData: ARES_DATA}));
 
+    expect(wrapper.find('[data-test=hazards] h3').text()).eq('Zagrożenia Ares');
     expect(captions(wrapper))
       .deep.eq(['Przy 0°C: nowy ocean', 'Przy 8%: temperatura +2°C', 'Zostało: 5', 'Przy 16%: 1 WT']);
     // Reports of missing translations.
