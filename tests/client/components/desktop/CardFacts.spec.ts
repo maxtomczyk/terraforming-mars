@@ -14,4 +14,11 @@ describe('CardFacts', () => {
     expect(wrapper.find('[data-test=effects] .card-requirements').exists()).is.true;
     expect(wrapper.find('[data-test=tag]').attributes('alt')).eq('plant');
   });
+
+  it('marks a card with points, and only that', () => {
+    const badgeOf = (name: CardName) => mount(CardFacts, {...globalConfig, props: {card: {name}}}).find('.card-points');
+
+    expect(badgeOf(CardName.ASTEROID_MINING).text()).eq('2');
+    expect(badgeOf(CardName.ALGAE).exists()).is.false;
+  });
 });

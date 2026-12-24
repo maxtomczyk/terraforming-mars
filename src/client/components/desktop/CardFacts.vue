@@ -13,9 +13,7 @@
         :alt="$t(tag)"
         :title="$t(tag)"
         data-test="tag">
-      <div v-if="summary.points === undefined && metadata.victoryPoints !== undefined" class="desktop-facts-points card-container" data-test="points">
-        <CardVictoryPoints :victoryPoints="metadata.victoryPoints" />
-      </div>
+      <PointsBadge class="desktop-facts-points" :card="card" />
     </div>
     <p class="desktop-lead" data-test="facts">{{ facts }}</p>
     <p v-if="summary.description !== undefined" class="desktop-facts-description" data-test="description">{{ summary.description }}</p>
@@ -31,7 +29,7 @@ import {computed} from 'vue';
 import {getCardOrThrow} from '@/client/cards/ClientCardManifest';
 import CardRenderData from '@/client/components/card/CardRenderData.vue';
 import CardRequirementsComponent from '@/client/components/card/CardRequirementsComponent.vue';
-import CardVictoryPoints from '@/client/components/card/CardVictoryPoints.vue';
+import PointsBadge from '@/client/components/desktop/PointsBadge.vue';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
 import {renderMarkdown} from '@/client/markdown/markdown';
@@ -157,13 +155,8 @@ const costText = computed(() => {
   }
 }
 
-/* The badge of the full card, for points that depend on something. */
 .desktop-facts-points {
-  margin-left: auto;
-}
-
-.desktop-facts-points :deep(.card-points) {
-  position: static;
+  --points-zoom: 1;
 }
 
 .desktop-facts-description {

@@ -92,7 +92,7 @@ describe('CardDetailPanel', () => {
     expect(wrapper.findAll('[data-test=tag]').map((tag) => tag.attributes('alt'))).deep.eq(['power', 'building']);
     expect(wrapper.find('[data-test=effects] .card-requirements').exists()).is.true;
     expect(wrapper.findAll('[data-test=effects] .card-resource-energy')).has.length(3);
-    expect(textOf(wrapper, 'points')).is.undefined;
+    expect(textOf(wrapper, 'points')).eq('1');
     expect(textOf(wrapper, 'help')).is.undefined;
   });
 

@@ -21,6 +21,7 @@
       <summary>{{ $t('More about this card') }}</summary>
       <div class="card-help-text" v-html="renderMarkdown(clientCard.metadata.helpText)"></div>
     </details>
+    <PointsBadge class="setup-card-points" :card="card" />
   </div>
 </template>
 
@@ -29,6 +30,7 @@ import {computed} from 'vue';
 import {getCardOrThrow} from '@/client/cards/ClientCardManifest';
 import CardRenderData from '@/client/components/card/CardRenderData.vue';
 import CardRequirementsComponent from '@/client/components/card/CardRequirementsComponent.vue';
+import PointsBadge from '@/client/components/desktop/PointsBadge.vue';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
 import {$t} from '@/client/directives/i18n';
 import {renderMarkdown} from '@/client/markdown/markdown';
@@ -97,6 +99,8 @@ const money = computed(() => clientCard.value.type === CardType.CORPORATION ? cl
 
 .setup-card-name {
   flex: 1 1 min-content;
+  /* A very long word may use the padding of the card before it breaks. */
+  max-width: calc(100% + .5rem);
   margin: 0;
   font-size: 1.05rem;
   font-weight: 400;
@@ -173,5 +177,9 @@ const money = computed(() => clientCard.value.type === CardType.CORPORATION ? cl
   color: var(--mut);
   font-size: var(--t-s);
   line-height: 1.3;
+}
+
+.setup-card-points {
+  margin-top: auto;
 }
 </style>

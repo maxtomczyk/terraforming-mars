@@ -27,11 +27,9 @@
     </span>
     <span v-if="!folded" class="desktop-card-foot">
       <span :class="{'desktop-card-blocked': playable === false}" data-test="status">{{ status }}</span>
-      <span v-if="summary.points !== undefined" class="desktop-card-points" data-test="points">{{ summary.points }}</span>
-      <span v-else-if="victoryPoints !== undefined" class="desktop-card-points card-container" data-test="points">
-        <CardVictoryPoints :victoryPoints="victoryPoints" />
-      </span>
+      <PointsBadge :card="card" />
     </span>
+    <PointsBadge v-else :card="card" />
   </button>
 </template>
 
@@ -39,7 +37,7 @@
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {getCardOrThrow} from '@/client/cards/ClientCardManifest';
 import CardRenderData from '@/client/components/card/CardRenderData.vue';
-import CardVictoryPoints from '@/client/components/card/CardVictoryPoints.vue';
+import PointsBadge from '@/client/components/desktop/PointsBadge.vue';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
 import {$t} from '@/client/directives/i18n';
 import {isICardRenderRoot} from '@/common/cards/render/Types';
@@ -75,7 +73,6 @@ const symbols = ref<HTMLElement>();
 
 const clientCard = computed(() => getCardOrThrow(props.card.name));
 const summary = computed(() => new CardSummary(props.card));
-const victoryPoints = computed(() => clientCard.value.metadata.victoryPoints);
 
 const renderData = computed(() => {
   const {renderData} = clientCard.value.metadata;
@@ -93,7 +90,7 @@ const status = computed((): string => {
   return $t(props.playable ? 'Playable' : 'Cannot be played');
 });
 
-const description = computed(() => [summary.value.name, summary.value.price, status.value].filter(Boolean).join(', '));
+const description = computed(() => [summary.value.name, summary.value.price, summary.value.points, status.value].filter(Boolean).join(', '));
 
 /** Shows the symbols at the largest size at which all of them fit in the box, if that can be read. */
 function fitSymbols() {
@@ -137,6 +134,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .desktop-card {
+  --points-zoom: .6;
+
   display: flex;
   flex-direction: column;
   gap: .35rem;
@@ -290,7 +289,8 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: .35rem;
-  min-height: 1.5rem;
+  /* As high as the badge, so that the symbols of all cards are at the same height. */
+  min-height: max(1.5rem, 28px);
   color: var(--acc);
   font-size: var(--t-s);
   line-height: 1.1;
@@ -298,19 +298,6 @@ onBeforeUnmount(() => {
 
 .desktop-card-blocked {
   color: var(--he);
-}
-
-.desktop-card-points {
-  flex: none;
-  margin-left: auto;
-  color: var(--mc);
-  font-size: var(--t-m);
-}
-
-/* The badge of the full card, for points that depend on something. */
-.desktop-card-points :deep(.card-points) {
-  position: static;
-  zoom: .55;
 }
 
 .desktop-card--folded {

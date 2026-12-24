@@ -67,9 +67,9 @@ describe('CompactCard', () => {
     expect(tagsOf(wrapper)).deep.eq(['assets/tags/power.png', 'assets/tags/building.png']);
     expect(textOf(wrapper, 'name')).eq('Tectonic Stress Power');
     expect(wrapper.findAll('[data-test=effects] .card-resource-energy')).has.length(3);
-    expect(textOf(wrapper, 'points')).eq('1 VP');
+    expect(wrapper.find('[data-test=points] .card-points').text()).eq('1');
     expect(textOf(wrapper, 'status')).eq('Playable');
-    expect(wrapper.attributes('aria-label')).eq('Tectonic Stress Power, 18 M€, Playable');
+    expect(wrapper.attributes('aria-label')).eq('Tectonic Stress Power, 18 M€, 1 VP, Playable');
   });
 
   for (const run of [
@@ -116,10 +116,18 @@ describe('CompactCard', () => {
     expect(wrapper.find('[data-test=points] .card-points').text()).eq('1/');
   });
 
-  it('shows only the cost and the name when folded', () => {
+  it('shows nothing extra for a card without points', () => {
+    expect(createWrapper({name: CardName.ALGAE}).find('.card-points').exists()).is.false;
+    expect(createWrapper({name: CardName.ALGAE}, {folded: true}).find('.card-points').exists()).is.false;
+  });
+
+  it('shows only the cost, the name and the points when folded', () => {
     const wrapper = createWrapper({name: CardName.TECTONIC_STRESS_POWER, calculatedCost: 16}, {playable: true, folded: true});
 
-    expect(wrapper.text()).eq('16Tectonic Stress Power');
+    expect(textOf(wrapper, 'cost')).eq('16');
+    expect(textOf(wrapper, 'name')).eq('Tectonic Stress Power');
+    expect(textOf(wrapper, 'points')).eq('1');
+    expect(textOf(wrapper, 'status')).is.undefined;
     expect(tagsOf(wrapper)).is.empty;
     expect(wrapper.find<HTMLElement>('[data-test=effects]').element.style.display).eq('none');
   });
@@ -183,7 +191,7 @@ describe('CompactCard', () => {
     const wrapper = createWrapper({name: CardName.TECTONIC_STRESS_POWER}, {playable: false});
 
     expect(textOf(wrapper, 'name')).eq(baseCardsPl['Tectonic Stress Power']);
-    expect(textOf(wrapper, 'points')).eq('1 PZ');
+    expect(wrapper.find('[data-test=points]').attributes('title')).eq('1 PZ');
     expect(textOf(wrapper, 'status')).eq('Nie można zagrać');
   });
 });

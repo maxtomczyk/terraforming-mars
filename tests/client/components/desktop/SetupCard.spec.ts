@@ -1,10 +1,11 @@
 import {mount} from '@vue/test-utils';
 import {expect} from 'chai';
-import {getCards} from '@/client/cards/ClientCardManifest';
+import {byType, getCards} from '@/client/cards/ClientCardManifest';
 import SetupCard from '@/client/components/desktop/SetupCard.vue';
 import {setTranslationsForTest} from '@/client/directives/i18n';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {CardName} from '@/common/cards/CardName';
+import {CardType} from '@/common/cards/CardType';
 import {CardModel} from '@/common/models/CardModel';
 import baseCardsPl from '@/locales/pl/base_cards.json';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
@@ -51,6 +52,12 @@ describe('SetupCard', () => {
     expect(textsOf(wrapper, 'text')).has.length(2);
   });
 
+  it('marks a card with points, and only that', () => {
+    expect(createWrapper({name: CardName.BIRDS}).find('.card-points').text()).eq('1/');
+    expect(createWrapper({name: CardName.ASTEROID_MINING}).find('.card-points').text()).eq('2');
+    expect(createWrapper({name: CardName.ALGAE}).find('.card-points').exists()).is.false;
+  });
+
   it('is translated', () => {
     PreferencesManager.INSTANCE.set('lang', 'pl');
     setTranslationsForTest(baseCardsPl);
@@ -58,11 +65,13 @@ describe('SetupCard', () => {
     expect(textsOf(createWrapper({name: CardName.ALGAE}), 'name')).deep.eq([baseCardsPl['Algae']]);
   });
 
-  it('renders every card', () => {
-    for (const {name} of getCards(() => true)) {
-      const wrapper = createWrapper({name});
-      expect(textsOf(wrapper, 'name')[0], name).is.not.empty;
-      wrapper.unmount();
-    }
-  });
+  for (const type of [CardType.CORPORATION, CardType.PRELUDE, CardType.CEO, CardType.AUTOMATED, CardType.ACTIVE, CardType.EVENT]) {
+    it('renders every card of type ' + type, () => {
+      for (const {name} of getCards(byType(type))) {
+        const wrapper = createWrapper({name});
+        expect(textsOf(wrapper, 'name')[0], name).is.not.empty;
+        wrapper.unmount();
+      }
+    });
+  }
 });
