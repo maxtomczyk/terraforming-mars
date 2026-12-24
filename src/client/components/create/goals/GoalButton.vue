@@ -2,7 +2,7 @@
 <template>
   <div>
     <input type="checkbox" v-model="showPopup" id="maSelector-checkbox">
-    <label for="maSelector-checkbox">
+    <label for="maSelector-checkbox" class="create-game-opens">
       <span v-i18n>Milestones and Awards</span>&nbsp;({{ summary }})
     </label>
     <GoalPopup v-if="showPopup" v-model="goals" @close="showPopup = false" />

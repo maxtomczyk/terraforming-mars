@@ -20,7 +20,8 @@ html.desktop-ui {
   }
 }
 
-#desktop-home {
+// The colours and sizes of the design. The screens before the game use them too, see `setup.less`.
+.desktop-tokens() {
   // Colours
   --ink: #ffeae0;
   --mut: #d9b3a8;
@@ -70,6 +71,10 @@ html.desktop-ui {
   --t-m: 1rem;
   --t-l: 1.25rem;
   --t-xl: 1.75rem;
+}
+
+#desktop-home {
+  .desktop-tokens();
 
   display: flex;
   flex-direction: column;

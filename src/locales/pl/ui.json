@@ -988,5 +988,23 @@
   "Warning: this will remove your own plants": "Uwaga: usuniesz własne rośliny",
   "Warning: you are the only player that can lose production.": "Uwaga: tylko Ty możesz stracić produkcję.",
   "Warning: you do not have the 12 M€ required to act on a prelude.": "Uwaga: nie masz 12 M€ potrzebnych do użycia akcji preludium.",
-  "You will only be able to build the colony on Luna.": "Tę kolonię można założyć tylko na Księżycu."
+  "You will only be able to build the colony on Luna.": "Tę kolonię można założyć tylko na Księżycu.",
+
+  "A stronger start: two cards at the beginning": "Mocniejszy start: dwie karty na początek",
+  "A fourth parameter to raise": "Czwarty parametr do podnoszenia",
+  "Trade and settlements on the moons": "Handel i osady na księżycach",
+  "Parties, delegates and events": "Partie, delegaci i wydarzenia",
+  "You keep one card and pass the rest on": "Wybierasz jedną, resztę oddajesz dalej",
+  "The game decides the order": "Kolejność ustala gra",
+  "They only show the time and never stop the game": "Pokazują czas, niczego nie przerywają",
+  "Board and rules": "Plansza i zasady",
+  "${0} players": "${0} graczy",
+  "${0}, ${1}, expansions: ${2}": "${0}, ${1}, rozszerzenia: ${2}",
+  "random board": "losowa plansza",
+  "Upload settings": "Wczytaj ustawienia z pliku",
+  "Download settings": "Zapisz ustawienia do pliku",
+  "Remember": "Zapamiętaj",
+  "Reset": "Resetuj",
+  "Starting Preludes": "Początkowe preludia",
+  "Read our changelog to get the latest updates.": "Zobacz, co się zmieniło w ostatnich wersjach."
 }

@@ -2,7 +2,7 @@
 <template>
   <div>
     <input type="checkbox" v-model="showPopup" id="boardSelector-checkbox">
-    <label for="boardSelector-checkbox">
+    <label for="boardSelector-checkbox" class="create-game-opens">
       <span v-i18n>Board</span>
       <template v-if="boards.length === 1">
         &nbsp;&nbsp;<span class="create-game-board-hexagon" :class="boardColorClass(boards[0])">&#x2B22;</span>

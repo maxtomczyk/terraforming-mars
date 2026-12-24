@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#4a2436"/>
+<stop offset="1" stop-color="#b8776f"/>
+</linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#a5523f"/>
+<stop offset="1" stop-color="#5a2430"/>
+</linearGradient>
+<radialGradient id="sun">
+<stop offset="0" stop-color="#eaf8ff"/>
+<stop offset=".12" stop-color="#bfe6fa"/>
+<stop offset="1" stop-color="#8fc4e3" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="1440" height="330" fill="url(#sky)"/>
+<circle cx="300" cy="196" r="250" fill="url(#sun)"/>
+<circle cx="300" cy="196" r="17" fill="#fff"/>
+<path d="M0 226l130-46 90 34 120-20 150 38 170-60 130 40 190-34 160 40 140-26 160 50v120H0z" fill="#8f4a4a"/>
+<path d="M0 270C360 196 1080 196 1440 270v630H0z" fill="url(#gr)"/>
+<path d="M0 420c300-60 420 30 700-10s500-40 740 20v60c-260-60-460-20-740 10S260 440 0 500zM0 640c260-40 520 40 800 0s460-20 640 20v70c-260-50-420-10-700 10S240 680 0 720z" fill="#7a3538" opacity=".55"/>
+<g fill="#6b2c33">
+<ellipse cx="190" cy="600" rx="90" ry="34"/>
+<ellipse cx="1250" cy="410" rx="110" ry="36"/>
+<ellipse cx="1130" cy="720" rx="60" ry="20"/>
+</g>
+<g fill="none" stroke="#d58468" stroke-width="4" opacity=".7">
+<path d="M100 604c10 40 170 40 180 0M1140 414c14 42 206 42 220 0M1070 722c8 24 112 24 120 0"/>
+</g>
+</svg>
