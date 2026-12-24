@@ -1,33 +1,30 @@
 <template>
   <div id="game-home" class="game-home-container">
-    <h1><HomeLink>Terraforming Mars</HomeLink> [<span v-i18n>game id:</span> <span>{{ gameId }}</span>]</h1>
-    <h4><span v-i18n>Instructions: To start the game, separately copy and share the links with all players, and then click on your name.</span><br><span v-i18n>Save this page in case you or one of your opponents loses a link.</span></h4>
-    <ul>
-      <li v-for="(player, index) in (game === undefined ? [] : game.players)" :key="player.color">
-        <span class="turn-order" v-i18n>{{ getTurnOrder(index) }}</span>
-        <span :class="'color-square ' + getPlayerCubeColorClass(player.color)">{{ playerSymbol(player.color) }}</span>
-        <span class="player-name"><a :href="getHref(player.id)">{{ player.name }}</a></span>
-        <AppButton title="copy" size="tiny" @click="copyUrl(player.id)" />
-        <span v-if="isPlayerUrlCopied(player.id)" class="copied-notice"><span v-i18n>Copied!</span></span>
-      </li>
-      <li v-if="game !== undefined">
-        <p></p>
-        <span class="turn-order"></span>
-        <span class="color-square"></span>
-        <span class="player-name"><a :href="getHref(game.spectatorId)" v-i18n>Spectator</a></span>
-        <AppButton title="copy" size="tiny" @click="copyUrl(game.spectatorId)" />
-      </li>
-    </ul>
-
-    <div class="spacing-setup"></div>
-
-    <PurgeWarning :expectedPurgeTimeMs="game.expectedPurgeTimeMs" />
-
-    <div class="spacing-setup"></div>
-    <div v-if="game !== undefined">
-      <h1 v-i18n>Game settings</h1>
+    <section class="game-home-settings">
+      <h2 v-i18n>Game settings</h2>
       <GameSetupDetail :gameOptions="game.gameOptions" :playerNumber="game.players.length" :lastSoloGeneration="game.lastSoloGeneration" />
-    </div>
+      <PurgeWarning :expectedPurgeTimeMs="game.expectedPurgeTimeMs" />
+    </section>
+
+    <section class="game-home-invite">
+      <h1 v-i18n>Invite players</h1>
+      <p class="game-home-id"><HomeLink>Terraforming Mars</HomeLink>, <span v-i18n>game id:</span> <span>{{ gameId }}</span></p>
+      <p v-i18n>Instructions: To start the game, separately copy and share the links with all players, and then click on your name.</p>
+      <p v-i18n>Save this page in case you or one of your opponents loses a link.</p>
+      <ul>
+        <li v-for="(player, index) in game.players" :key="player.color" data-test="player">
+          <PlayerShape :color="player.color" class="game-home-shape" />
+          <a class="player-name" :href="getHref(player.id)">{{ player.name }}</a>
+          <span class="turn-order" v-i18n>{{ getTurnOrder(index) }}</span>
+          <AppButton :title="isPlayerUrlCopied(player.id) ? 'Copied!' : 'copy'" size="tiny" :aria-label="`${$t('copy')}: ${player.name}`" @click="copyUrl(player.id)" />
+        </li>
+        <li data-test="spectator">
+          <span class="game-home-shape"></span>
+          <a class="player-name" :href="getHref(game.spectatorId)" v-i18n>Spectator</a>
+          <AppButton :title="isPlayerUrlCopied(game.spectatorId) ? 'Copied!' : 'copy'" size="tiny" :aria-label="`${$t('copy')}: ${$t('Spectator')}`" @click="copyUrl(game.spectatorId)" />
+        </li>
+      </ul>
+    </section>
   </div>
 </template>
 
@@ -38,11 +35,9 @@ import {SimpleGameModel} from '@/common/models/SimpleGameModel';
 import AppButton from '@/client/components/common/AppButton.vue';
 import PurgeWarning from '@/client/components/common/PurgeWarning.vue';
 import HomeLink from '@/client/components/common/HomeLink.vue';
-import {playerColorClass} from '@/common/utils/utils';
+import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import GameSetupDetail from '@/client/components/GameSetupDetail.vue';
 import {ParticipantId} from '@/common/Types';
-import {Color} from '@/common/Color';
-import {playerSymbol} from '@/client/utils/playerSymbol';
 import {setDocumentTitle} from '../utils/documentTitle';
 
 // taken from https://stackoverflow.com/a/46215202/83336
@@ -74,6 +69,7 @@ export default defineComponent({
     HomeLink,
     AppButton,
     GameSetupDetail,
+    PlayerShape,
     PurgeWarning,
   },
 
@@ -106,9 +102,6 @@ export default defineComponent({
     setCopiedIdToDefault() {
       this.urlCopiedPlayerId = DEFAULT_COPIED_PLAYER_ID;
     },
-    getPlayerCubeColorClass(color: Color): string {
-      return playerColorClass(color, 'bg');
-    },
     getHref(playerId: ParticipantId): string {
       if (playerId === this.game.spectatorId) {
         return `spectator?id=${playerId}`;
@@ -126,9 +119,6 @@ export default defineComponent({
     },
     isPlayerUrlCopied(playerId: string): boolean {
       return playerId === this.urlCopiedPlayerId;
-    },
-    playerSymbol(color: Color) {
-      return playerSymbol(color);
     },
   },
   mounted() {
