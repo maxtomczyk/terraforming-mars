@@ -17,6 +17,125 @@ html.desktop-ui.desktop-ui--phone {
   white-space: nowrap;
 }
 
+.phone-parameters() {
+  .desktop-parameter-bar {
+    --i-par: 1.35rem;
+
+    gap: .6rem;
+  }
+
+  .desktop-parameter {
+    gap: .25rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .desktop-parameter-name {
+    .phone-hidden-text();
+  }
+
+  // Screen readers find this in the window that the bar opens.
+  .desktop-parameter-caption {
+    display: none;
+  }
+
+  .desktop-parameter-value {
+    margin-left: 0;
+    font-size: 1.05rem;
+  }
+
+  .desktop-parameter-track {
+    height: .4rem;
+  }
+}
+
+.phone-map() {
+  .mars-map {
+    container: mars-map / size;
+  }
+
+  .mars-map-zoom {
+    left: .3rem;
+  }
+
+  // Above the open drawer of a short phone, three buttons don't fit below each other.
+  @container mars-map (max-height: 160px) {
+    .mars-map-zoom {
+      flex-direction: row;
+    }
+  }
+
+  .mars-map-toggle {
+    top: auto;
+    bottom: 0;
+    left: .3rem;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+  }
+
+  .mars-map-toggle-icon {
+    margin: auto;
+  }
+
+  // Between the buttons in the corners.
+  .mars-map-messages {
+    right: 0;
+    bottom: ~"calc(var(--tap) + .4rem)";
+    align-items: center;
+    text-align: center;
+  }
+}
+
+// Room for a finger on the old controls.
+.phone-controls() {
+  .btn {
+    min-width: 4.5rem;
+    min-height: var(--tap);
+  }
+
+  .form-radio,
+  .form-checkbox,
+  .form-switch,
+  summary {
+    align-content: center;
+    min-height: var(--tap);
+  }
+
+  .form-radio .form-icon,
+  .form-checkbox .form-icon {
+    top: ~"calc(50% - .4rem)";
+  }
+
+  .form-switch .form-icon {
+    top: ~"calc(50% - .5rem)";
+  }
+
+  // The choice next to it belongs to this label.
+  dialog input[type="checkbox"] + label {
+    display: inline-block;
+    padding: .9rem 0;
+  }
+
+  // Safari zooms the page to a field with smaller text.
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+.phone-windows() {
+  .desktop-window {
+    box-sizing: border-box;
+    width: ~"calc(100vw - 1rem)";
+    min-width: 0;
+    max-width: none;
+    max-height: ~"calc(100dvh - 1rem)";
+    padding: .5rem .8rem .8rem;
+  }
+}
+
 #desktop-home.desktop-home--phone {
   --tap: 44px;
   --t-l: 1.15rem;
@@ -145,35 +264,7 @@ html.desktop-ui.desktop-ui--phone {
     margin-top: .2rem;
   }
 
-  .desktop-parameter-bar {
-    --i-par: 1.35rem;
-
-    gap: .6rem;
-  }
-
-  .desktop-parameter {
-    gap: .25rem;
-    padding: 0;
-    border: 0;
-  }
-
-  .desktop-parameter-name {
-    .phone-hidden-text();
-  }
-
-  // Screen readers find this in the window that the bar opens.
-  .desktop-parameter-caption {
-    display: none;
-  }
-
-  .desktop-parameter-value {
-    margin-left: 0;
-    font-size: 1.05rem;
-  }
-
-  .desktop-parameter-track {
-    height: .4rem;
-  }
+  .phone-parameters();
 
   .desktop-players {
     grid-column: 1 / -1;
@@ -224,41 +315,7 @@ html.desktop-ui.desktop-ui--phone {
 
   // Map
 
-  .mars-map {
-    container: mars-map / size;
-  }
-
-  .mars-map-zoom {
-    left: .3rem;
-  }
-
-  // Above the open drawer of a short phone, three buttons don't fit below each other.
-  @container mars-map (max-height: 160px) {
-    .mars-map-zoom {
-      flex-direction: row;
-    }
-  }
-
-  .mars-map-toggle {
-    top: auto;
-    bottom: 0;
-    left: .3rem;
-    width: var(--tap);
-    height: var(--tap);
-    padding: 0;
-  }
-
-  .mars-map-toggle-icon {
-    margin: auto;
-  }
-
-  // Between the buttons in the corners.
-  .mars-map-messages {
-    right: 0;
-    bottom: ~"calc(var(--tap) + .4rem)";
-    align-items: center;
-    text-align: center;
-  }
+  .phone-map();
 
   // Below the map, where it covers no space.
   .desktop-decision {
@@ -470,33 +527,7 @@ html.desktop-ui.desktop-ui--phone {
     zoom: .76;
   }
 
-  .btn {
-    min-width: 4.5rem;
-    min-height: var(--tap);
-  }
-
-  .form-radio,
-  .form-checkbox,
-  .form-switch,
-  summary {
-    align-content: center;
-    min-height: var(--tap);
-  }
-
-  .form-radio .form-icon,
-  .form-checkbox .form-icon {
-    top: ~"calc(50% - .4rem)";
-  }
-
-  .form-switch .form-icon {
-    top: ~"calc(50% - .5rem)";
-  }
-
-  // The choice next to it belongs to this label.
-  dialog input[type="checkbox"] + label {
-    display: inline-block;
-    padding: .9rem 0;
-  }
+  .phone-controls();
 
   .desktop-section {
     min-width: 3.3rem;
@@ -507,23 +538,9 @@ html.desktop-ui.desktop-ui--phone {
     height: var(--tap);
   }
 
-  // Safari zooms the page to a field with smaller text.
-  input,
-  select,
-  textarea {
-    font-size: 16px;
-  }
-
   // Windows
 
-  .desktop-window {
-    box-sizing: border-box;
-    width: ~"calc(100vw - 1rem)";
-    min-width: 0;
-    max-width: none;
-    max-height: ~"calc(100dvh - 1rem)";
-    padding: .5rem .8rem .8rem;
-  }
+  .phone-windows();
 
   // Reaches the edge of the window, so that no card shows below it.
   .desktop-buy-foot {
