@@ -1533,6 +1533,8 @@
   "Spaces outside the map": "Місця поза картою",
   "Select space ${0}": "Виберіть місце ${0}",
   "Show bonuses": "Показати бонуси",
+  "Zoom in": "Наблизити",
+  "Zoom out": "Віддалити",
   "Show tiles": "Показати тайли",
   "New on the map: ${0}": "Нове на карті: ${0}",
 

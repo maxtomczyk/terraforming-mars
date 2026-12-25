@@ -1633,6 +1633,8 @@
     "Spaces outside the map": "지도 밖 구역",
     "Select space ${0}": "구역 ${0} 선택",
     "Show bonuses": "보너스 보이기",
+    "Zoom in": "확대",
+    "Zoom out": "축소",
     "Show tiles": "타일 보이기",
     "New on the map: ${0}": "지도에 새로 추가됨: ${0}"
 }

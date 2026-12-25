@@ -818,6 +818,8 @@
     "Spaces outside the map": "Области за пределами карты",
     "Select space ${0}": "Выберите область ${0}",
     "Show bonuses": "Показать бонусы",
+    "Zoom in": "Приблизить",
+    "Zoom out": "Отдалить",
     "Show tiles": "Показать тайлы",
     "New on the map: ${0}": "Новое на карте: ${0}",
     "ocean": "океан"

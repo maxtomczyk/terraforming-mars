@@ -857,6 +857,8 @@
     "Spaces outside the map": "Áreas fuera del mapa",
     "Select space ${0}": "Selecciona el área ${0}",
     "Show bonuses": "Mostrar bonificaciones",
+    "Zoom in": "Acercar",
+    "Zoom out": "Alejar",
     "Show tiles": "Mostrar losetas",
     "New on the map: ${0}": "Nuevo en el mapa: ${0}",
     "ocean": "océano",

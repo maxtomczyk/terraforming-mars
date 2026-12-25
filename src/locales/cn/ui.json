@@ -946,6 +946,8 @@
     "Spaces outside the map": "地图外的位置",
     "Select space ${0}": "选择位置${0}",
     "Show bonuses": "显示奖励",
+    "Zoom in": "放大",
+    "Zoom out": "缩小",
     "Show tiles": "显示板块",
     "New on the map: ${0}": "地图上的新变化：${0}",
     "ocean": "海洋",

@@ -1587,6 +1587,8 @@
   "Spaces outside the map": "Emplacements hors de la carte",
   "Select space ${0}": "Sélectionnez l'emplacement ${0}",
   "Show bonuses": "Afficher les bonus",
+  "Zoom in": "Zoom avant",
+  "Zoom out": "Zoom arrière",
   "Show tiles": "Afficher les tuiles",
   "New on the map: ${0}": "Nouveau sur la carte : ${0}"
 }

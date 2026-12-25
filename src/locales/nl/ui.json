@@ -1128,6 +1128,8 @@
     "Spaces outside the map": "Velden buiten de kaart",
     "Select space ${0}": "Kies veld ${0}",
     "Show bonuses": "Bonussen tonen",
+    "Zoom in": "Inzoomen",
+    "Zoom out": "Uitzoomen",
     "Show tiles": "Tegels tonen",
     "New on the map: ${0}": "Nieuw op de kaart: ${0}",
     "ocean": "oceaan",

@@ -1309,6 +1309,8 @@
 	"Spaces outside the map": "Felt utenfor kartet",
 	"Select space ${0}": "Velg felt ${0}",
 	"Show bonuses": "Vis bonuser",
+	"Zoom in": "Zoom inn",
+	"Zoom out": "Zoom ut",
 	"Show tiles": "Vis brikker",
 	"New on the map: ${0}": "Nytt på kartet: ${0}",
 	"ocean": "hav",

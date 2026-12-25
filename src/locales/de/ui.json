@@ -1716,6 +1716,8 @@
   "Spaces outside the map": "Felder außerhalb der Karte",
   "Select space ${0}": "Wähle Feld ${0}",
   "Show bonuses": "Boni anzeigen",
+  "Zoom in": "Vergrößern",
+  "Zoom out": "Verkleinern",
   "Show tiles": "Plättchen anzeigen",
   "New on the map: ${0}": "Neu auf der Karte: ${0}"
 }

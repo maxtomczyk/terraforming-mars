@@ -666,6 +666,8 @@
   "Spaces outside the map": "Pola poza mapą",
   "Select space ${0}": "Wybierz pole ${0}",
   "Show bonuses": "Pokaż premie",
+  "Zoom in": "Powiększ",
+  "Zoom out": "Pomniejsz",
   "Show tiles": "Pokaż kafelki",
   "New on the map: ${0}": "Nowe na mapie: ${0}",
   "ocean": "",

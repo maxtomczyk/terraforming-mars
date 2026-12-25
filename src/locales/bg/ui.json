@@ -877,6 +877,8 @@
   "Spaces outside the map": "Полета извън картата",
   "Select space ${0}": "Изберете поле ${0}",
   "Show bonuses": "Покажи бонусите",
+  "Zoom in": "Приближаване",
+  "Zoom out": "Отдалечаване",
   "Show tiles": "Покажи плочките",
   "New on the map: ${0}": "Ново на картата: ${0}",
   "ocean": "океан"

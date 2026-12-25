@@ -1558,6 +1558,8 @@
   "Spaces outside the map": "Térképen kívüli mezők",
   "Select space ${0}": "Válaszd ki a(z) ${0} mezőt",
   "Show bonuses": "Bónuszok megjelenítése",
+  "Zoom in": "Nagyítás",
+  "Zoom out": "Kicsinyítés",
   "Show tiles": "Lapkák megjelenítése",
   "New on the map: ${0}": "Új a térképen: ${0}"
 }

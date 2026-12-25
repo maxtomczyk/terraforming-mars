@@ -1457,6 +1457,8 @@
     "Spaces outside the map": "マップ外のスペース",
     "Select space ${0}": "スペース${0}を選択",
     "Show bonuses": "ボーナスを表示",
+    "Zoom in": "拡大",
+    "Zoom out": "縮小",
     "Show tiles": "タイルを表示",
     "New on the map: ${0}": "マップの新着：${0}",
     "ocean": "海洋"

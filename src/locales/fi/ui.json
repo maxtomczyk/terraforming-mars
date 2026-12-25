@@ -1709,6 +1709,8 @@
   "Spaces outside the map": "Ruudut kartan ulkopuolella",
   "Select space ${0}": "Valitse ruutu ${0}",
   "Show bonuses": "Näytä bonukset",
+  "Zoom in": "Lähennä",
+  "Zoom out": "Loitonna",
   "Show tiles": "Näytä laatat",
   "New on the map: ${0}": "Uutta kartalla: ${0}"
 

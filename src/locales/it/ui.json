@@ -508,6 +508,8 @@
     "Spaces outside the map": "Spazi fuori dalla mappa",
     "Select space ${0}": "Seleziona lo spazio ${0}",
     "Show bonuses": "Mostra i bonus",
+    "Zoom in": "Ingrandisci",
+    "Zoom out": "Riduci",
     "Show tiles": "Mostra le tessere",
     "New on the map: ${0}": "Novità sulla mappa: ${0}",
     "ocean": "Oceano",
