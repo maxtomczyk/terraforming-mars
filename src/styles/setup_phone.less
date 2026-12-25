@@ -362,3 +362,154 @@
     margin: -12px 0;
   }
 }
+
+// Start choice
+
+// `html` outweighs the styles of the component.
+html #desktop-setup.desktop-setup--phone {
+  --tap: 44px;
+  --t-l: 1.2rem;
+
+  min-width: 0;
+  padding: ~"calc(.6rem + env(safe-area-inset-top)) 12px 1rem";
+
+  .phone-controls();
+  .phone-windows();
+  .phone-map();
+
+  .desktop-setup-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .5rem;
+    margin-bottom: .7rem;
+
+    h1 {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin: 0;
+      font-size: 1.4rem;
+    }
+  }
+
+  .desktop-menu {
+    padding: 0;
+  }
+
+  .desktop-menu-items {
+    max-height: 70dvh;
+    overflow: auto;
+  }
+
+  .desktop-setup-link {
+    grid-row: 1;
+    grid-column: 3;
+    padding: 0 .7rem;
+  }
+
+  .desktop-setup-header .desktop-players {
+    gap: .8rem;
+    align-items: center;
+    padding: 0 .7rem;
+    overflow: auto hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .desktop-setup-panel,
+  .select-initial-cards-group {
+    padding: 14px;
+  }
+
+  .select-initial-cards {
+    gap: 12px;
+  }
+
+  .select-initial-cards-groups {
+    display: block;
+  }
+
+  .select-initial-cards-head {
+    flex-wrap: wrap;
+    gap: .2rem .6rem;
+  }
+
+  .select-initial-cards-group .wf-component--select-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .select-initial-cards-group--projects .wf-component--select-card,
+  .desktop-setup-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  // A finger leaves the hover on what it touched, which would hide the choice.
+  .cardbox input:checked + .setup-card {
+    box-shadow: 0 0 0 3px var(--acc);
+  }
+
+  .select-initial-cards-foot {
+    flex-wrap: wrap;
+    gap: .4rem .8rem;
+    bottom: ~"calc(.4rem + env(safe-area-inset-bottom))";
+    min-height: 0;
+    padding: 10px 14px;
+  }
+
+  .select-initial-cards-money {
+    flex: none;
+    font-size: .95rem;
+  }
+
+  .select-initial-cards-foot .tm-warning {
+    flex: 1 1 0;
+    text-align: right;
+  }
+
+  .select-initial-cards-foot .label {
+    white-space: normal;
+  }
+
+  // Next to a button, it is only a hint, and has its own line.
+  .select-initial-cards-foot .tm-warning:has(+ .btn) {
+    flex: 1 0 100%;
+    order: -1;
+    margin: 0;
+  }
+
+  .select-initial-cards-foot .btn {
+    min-height: 54px;
+    margin-left: auto;
+    padding: 0 1.3rem;
+  }
+
+  .desktop-setup-details {
+    gap: 12px;
+    padding-top: 1.2rem;
+  }
+
+  // About the purge of the game.
+  .desktop-setup-details > span a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+
+  .desktop-setup-map {
+    height: ~"min(26rem, 80dvh)";
+  }
+
+  // Next to the map can be boards that are wider than a phone. They scroll in here.
+  .desktop-setup-boards {
+    justify-content: safe center;
+    position: relative;
+    overflow: auto hidden;
+  }
+
+  .desktop-setup-panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}

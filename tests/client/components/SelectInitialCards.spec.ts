@@ -1,6 +1,7 @@
 import {mount, VueWrapper} from '@vue/test-utils';
 import {globalConfig} from './getLocalVue';
 import {expect} from 'chai';
+import {afterEach, vi} from 'vitest';
 import {CardName} from '@/common/cards/CardName';
 import SelectInitialCards from '@/client/components/SelectInitialCards.vue';
 import {SelectInitialCardsResponse, InputResponse} from '@/common/inputs/InputResponse';
@@ -17,6 +18,9 @@ let savedData: InputResponse | undefined;
 describe('SelectInitialCards', () => {
   beforeEach(() => {
     savedData = undefined;
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('saves data without prelude', async () => {
@@ -238,6 +242,59 @@ describe('SelectInitialCards', () => {
         {type: 'card', cards: [CardName.COMET]},
       ]});
     });
+
+    function shownGroups(component: Component): Array<string | undefined> {
+      return component.findAll<HTMLElement>('.select-initial-cards-group')
+        .filter((group) => group.element.style.display !== 'none')
+        .map((group) => group.attributes('data-test'));
+    }
+
+    it('shows one group at a time on a phone', async () => {
+      vi.stubGlobal('innerWidth', 390);
+      const component = createComponent(CORPORATIONS, PROJECTS, PRELUDES, [CardName.FLOYD], DESKTOP);
+      const tabs = () => component.findAll('.phone-tab').map((tab) => tab.text());
+      expect(tabs()).deep.eq(['Corporation', 'Preludes 0/2', 'CEO 0/1', 'Cards 0']);
+
+      for (const group of ['preludes', 'ceos', 'projects', 'corporations']) {
+        await component.find(`[data-test=tab-${group}]`).trigger('click');
+        expect(shownGroups(component)).deep.eq([group]);
+      }
+
+      await choose(component, CardName.LOAN, CardName.FLOYD, CardName.ANTS, CardName.BIRDS);
+      expect(tabs()).deep.eq(['Corporation', 'Preludes 1/2', 'CEO 1/1', 'Cards 2']);
+    });
+
+    it('has the warning in place of the button on a phone', async () => {
+      vi.stubGlobal('innerWidth', 390);
+      const component = createComponent(CORPORATIONS, PROJECTS, undefined, undefined, DESKTOP);
+      const button = '.select-initial-cards-foot .btn';
+      await component.vm.$nextTick();
+      expect(textOf(component, '.tm-warning')).eq('Select a corporation');
+      expect(component.find(button).exists()).is.false;
+
+      await choose(component, CardName.ECOLINE, CardName.ANTS);
+
+      expect(component.find('.tm-warning').exists()).is.false;
+      await component.find(button).trigger('click');
+      expect(savedData).deep.eq({type: 'initialCards', responses: [
+        {type: 'card', cards: [CardName.ECOLINE]},
+        {type: 'card', cards: [CardName.ANTS]},
+      ]});
+    });
+
+    for (const run of [
+      {name: 'a wider screen', width: 760, preferences: DESKTOP},
+      {name: 'the old view on a phone', width: 390, preferences: {show_alerts: true}},
+    ]) {
+      it('shows all groups on ' + run.name, () => {
+        vi.stubGlobal('innerWidth', run.width);
+        const component = createComponent(CORPORATIONS, PROJECTS, PRELUDES, undefined, run.preferences);
+
+        expect(component.find('.phone-tabs').exists()).is.false;
+        expect(shownGroups(component)).deep.eq(['corporations', 'preludes', 'projects']);
+        expect(getButton(component).attributes().disabled).is.not.undefined;
+      });
+    }
   });
 });
 

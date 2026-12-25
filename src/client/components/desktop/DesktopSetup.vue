@@ -1,5 +1,9 @@
 <template>
-  <div id="desktop-setup" :class="{'desktop-setup--plain': getPreferences().remove_background, 'with-turmoil': game.turmoil !== undefined}">
+  <div id="desktop-setup" :class="{
+    'desktop-setup--phone': isPhone,
+    'desktop-setup--plain': getPreferences().remove_background,
+    'with-turmoil': game.turmoil !== undefined,
+  }">
     <header class="desktop-setup-header">
       <div class="desktop-game-info">
         <GameMenu :playerView="playerView" />
@@ -36,7 +40,7 @@
           :players="playerView.players"
           :boardsOnly="true">
           <template #mars>
-            <MarsMap v-model:tilesHidden="tilesHidden" class="desktop-setup-map" :game="game" />
+            <MarsMap v-model:tilesHidden="tilesHidden" class="desktop-setup-map" :game="game" :zoomable="isPhone" />
           </template>
         </GameBoardView>
       </div>
@@ -60,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import GameBoardView from '@/client/components/GameBoardView.vue';
 import WaitingFor from '@/client/components/WaitingFor.vue';
 import PurgeWarning from '@/client/components/common/PurgeWarning.vue';
@@ -70,6 +74,7 @@ import GoalsPanel from '@/client/components/desktop/GoalsPanel.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import PoliticsPanel from '@/client/components/desktop/PoliticsPanel.vue';
+import {useScreenLayout} from '@/client/components/desktop/ScreenLayout';
 import SetupCard from '@/client/components/desktop/SetupCard.vue';
 import {getPreferences} from '@/client/utils/PreferencesManager';
 import {CardModel} from '@/common/models/CardModel';
@@ -78,12 +83,15 @@ import {Phase} from '@/common/Phase';
 
 /** Class on `html` that turns on the page-wide rules in `desktop.less`. */
 const PAGE_CLASS = 'desktop-ui';
+/** Class on `html` that turns on the page-wide rules in `desktop_phone.less`. */
+const PHONE_PAGE_CLASS = 'desktop-ui--phone';
 
 /** The game until the player has a corporation: the initial draft, the choice of the first cards, and the wait after it. */
 const props = defineProps<{
   playerView: PlayerViewModel;
 }>();
 
+const {isPhone} = useScreenLayout();
 const details = ref<HTMLElement>();
 /** True while the map shows the bonuses under the tiles. */
 const tilesHidden = ref(false);
@@ -111,8 +119,11 @@ const cardGroups = computed((): ReadonlyArray<{title: string, cards: ReadonlyArr
   ].filter(({cards}) => cards.length > 0);
 });
 
-onMounted(() => document.documentElement.classList.add(PAGE_CLASS));
-onBeforeUnmount(() => document.documentElement.classList.remove(PAGE_CLASS));
+onMounted(() => {
+  document.documentElement.classList.add(PAGE_CLASS);
+  watch(isPhone, (isPhone) => document.documentElement.classList.toggle(PHONE_PAGE_CLASS, isPhone), {immediate: true});
+});
+onBeforeUnmount(() => document.documentElement.classList.remove(PAGE_CLASS, PHONE_PAGE_CLASS));
 </script>
 
 <style scoped>

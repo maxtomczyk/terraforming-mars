@@ -4,8 +4,17 @@
       message="Continue without buying any project cards?"
       ref="confirmation"
       @accept="confirmSelection" />
+    <div v-if="isPhone" class="phone-tabs" role="group" :aria-label="$t('Cards')">
+      <button v-for="{name, title, count} in tabs"
+        :key="name"
+        type="button"
+        class="phone-tab"
+        :aria-pressed="tab === name"
+        :data-test="'tab-' + name"
+        @click="openTab(name)">{{ $t(title) }} {{ count }}</button>
+    </div>
     <div class="select-initial-cards-groups" :class="{'select-initial-cards-groups--ceo': hasCeo}">
-      <section class="select-initial-cards-group select-initial-cards-group--corporations" data-test="corporations">
+      <section v-show="isShown('corporations')" class="select-initial-cards-group select-initial-cards-group--corporations" data-test="corporations">
         <div v-if="isDesktop" class="select-initial-cards-head">
           <h2>{{ $t('Select a corporation') }}</h2>
         </div>
@@ -21,7 +30,7 @@
           </div>
         </div>
       </section>
-      <section v-if="hasPrelude" class="select-initial-cards-group select-initial-cards-group--preludes" data-test="preludes">
+      <section v-if="hasPrelude" v-show="isShown('preludes')" class="select-initial-cards-group select-initial-cards-group--preludes" data-test="preludes">
         <div v-if="isDesktop" class="select-initial-cards-head">
           <h2>{{ $t('Preludes') }}</h2>
           <span data-test="count">{{ countOf(selectedPreludes, preludeCardOption) }}</span>
@@ -30,7 +39,7 @@
           <template v-if="isDesktop" #card="{card}"><SetupCard :card="card" /></template>
         </SelectCard>
       </section>
-      <section v-if="hasCeo" class="select-initial-cards-group select-initial-cards-group--ceos" data-test="ceos">
+      <section v-if="hasCeo" v-show="isShown('ceos')" class="select-initial-cards-group select-initial-cards-group--ceos" data-test="ceos">
         <div v-if="isDesktop" class="select-initial-cards-head">
           <h2>{{ $t('CEO') }}</h2>
           <span data-test="count">{{ countOf(selectedCeos, ceoCardOption) }}</span>
@@ -39,7 +48,7 @@
           <template v-if="isDesktop" #card="{card}"><SetupCard :card="card" /></template>
         </SelectCard>
       </section>
-      <section class="select-initial-cards-group select-initial-cards-group--projects" data-test="projects">
+      <section v-show="isShown('projects')" class="select-initial-cards-group select-initial-cards-group--projects" data-test="projects">
         <div v-if="isDesktop" class="select-initial-cards-head">
           <h2>{{ translateTextWithParams('Buy cards for ${0} M€ each', [String(cardCost)]) }}</h2>
           <span data-test="count">{{ translateTextWithParams('Selected: ${0}, ${1} M€ in total', [String(selectedCards.length), String(selectedCards.length * cardCost)]) }}</span>
@@ -65,7 +74,8 @@
         <label class="label label-error">{{ $t(warning) }}</label>
       </div>
       <!-- :key=warning is a way of validating that the state of the button should change. If the warning changes, or disappears, that's a signal that the button might change. -->
-      <AppButton :disabled="!valid" v-if="showsave" @click="saveIfConfirmed" type="submit" :title="playerinput.buttonLabel" />
+      <!-- On a phone, the warning takes its place. -->
+      <AppButton :disabled="!valid" v-if="showsave && (valid || !isPhone)" @click="saveIfConfirmed" type="submit" :title="playerinput.buttonLabel" />
     </div>
   </div>
 </template>
@@ -81,6 +91,7 @@ import * as constants from '@/common/constants';
 import {PlayerInputModel, SelectCardModel, SelectInitialCardsModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import SelectCard from '@/client/components/SelectCard.vue';
+import {useScreenLayout} from '@/client/components/desktop/ScreenLayout';
 import SetupCard from '@/client/components/desktop/SetupCard.vue';
 import {translateTextWithParams} from '@/client/directives/i18n';
 import ConfirmDialog from '@/client/components/common/ConfirmDialog.vue';
@@ -94,8 +105,12 @@ import {ColonyModel, simpleColonyModel} from '@/common/models/ColonyModel';
 import * as titles from '@/common/inputs/SelectInitialCards';
 import {sum} from '@/common/utils/utils';
 
+/** A group of cards to choose from. On a phone, only one is on screen. */
+type CardGroup = 'corporations' | 'preludes' | 'ceos' | 'projects';
 
 type DataModel = {
+  /** The group that is open on a phone. */
+  tab: CardGroup,
   selectedCards: Array<CardName>,
   // End result will be a single CEO, but the player may select multiple while deciding what to keep.
   selectedCeos: Array<CardName>,
@@ -112,6 +127,10 @@ type Refs = {
 
 export default defineComponent({
   name: 'SelectInitialCards',
+  setup() {
+    const {isPhone} = useScreenLayout('none');
+    return {isNarrow: isPhone};
+  },
   props: {
     playerView: {
       type: Object as () => PlayerViewModel,
@@ -147,6 +166,7 @@ export default defineComponent({
   },
   data(): DataModel {
     return {
+      tab: 'corporations',
       selectedCards: [],
       selectedCeos: [],
       selectedCorporations: [],
@@ -156,6 +176,13 @@ export default defineComponent({
     };
   },
   methods: {
+    isShown(group: CardGroup): boolean {
+      return !this.isPhone || this.tab === group;
+    },
+    openTab(group: CardGroup) {
+      this.tab = group;
+      document.documentElement.scrollTop = 0;
+    },
     noop() {
       throw new Error('should not be called');
     },
@@ -374,6 +401,19 @@ export default defineComponent({
     /** True on the desktop screen. The old view shows the full cards below each other. */
     isDesktop(): boolean {
       return this.preferences.desktop_ui;
+    },
+    /** True on the desktop screen when it has its phone layout. */
+    isPhone(): boolean {
+      return this.isDesktop && this.isNarrow;
+    },
+    /** `title` is in English. `count` tells how many cards are selected, and how many the player has to select. */
+    tabs(): ReadonlyArray<{name: CardGroup, title: string, count: string}> {
+      return [
+        {name: 'corporations', title: 'Corporation', count: ''},
+        ...(this.hasPrelude ? [{name: 'preludes', title: 'Preludes', count: `${this.selectedPreludes.length}/${this.preludeCardOption.min}`} as const] : []),
+        ...(this.hasCeo ? [{name: 'ceos', title: 'CEO', count: `${this.selectedCeos.length}/${this.ceoCardOption.min}`} as const] : []),
+        {name: 'projects', title: 'Cards', count: String(this.selectedCards.length)},
+      ];
     },
     /** What each project card costs with the selected corporation. */
     cardCost(): number {

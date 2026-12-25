@@ -133,6 +133,29 @@ describe('DesktopSetup', () => {
     expect(document.documentElement.classList.contains('desktop-ui')).is.false;
   });
 
+  it('has the phone layout on a narrow screen, until the phone is turned', async () => {
+    vi.stubGlobal('innerWidth', 390);
+    const wrapper = await createWrapper(createView({waitingFor: SELECTION}));
+    const phoneParts = () => [
+      wrapper.classes('desktop-setup--phone'),
+      document.documentElement.classList.contains('desktop-ui--phone'),
+      wrapper.find('.phone-tabs').exists(),
+      wrapper.find('[data-test=zoom-in]').exists(),
+    ];
+    expect(phoneParts()).deep.eq([true, true, true, true]);
+
+    vi.stubGlobal('innerWidth', 844);
+    window.dispatchEvent(new Event('resize'));
+    await flushPromises();
+    expect(phoneParts()).deep.eq([false, false, false, false]);
+
+    vi.stubGlobal('innerWidth', 390);
+    window.dispatchEvent(new Event('resize'));
+    await flushPromises();
+    wrapper.unmount();
+    expect(document.documentElement.classList.contains('desktop-ui--phone')).is.false;
+  });
+
   it('shows the dealt and the drafted cards in the initial draft', async () => {
     const wrapper = await createWrapper(createView({
       draftedCards: toCards(CardName.ANTS),
