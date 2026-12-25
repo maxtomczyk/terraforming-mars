@@ -23,6 +23,10 @@ export type Preferences = {
   symbol_overlay: boolean,
   animated_title: boolean,
   experimental_ui: boolean,
+  /** True when the player asked for the desktop game screen. `DesktopEligibility` decides if a game can use it. */
+  desktop_ui: boolean,
+  /** False to show the planet and the background of the desktop game screen as a still picture. */
+  desktop_animations: boolean,
   remember_create_game_settings: boolean,
   lang: string,
 }
@@ -54,10 +58,18 @@ const defaults: Preferences = {
   animated_title: true,
 
   experimental_ui: false,
+  desktop_ui: true,
+  desktop_animations: true,
   debug_view: false,
 
   remember_create_game_settings: false,
 };
+
+/** What the player asked of the operating system or browser. */
+function prefersReducedMotion(): boolean {
+  // jsdom has no `matchMedia`.
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
 
 export class PreferencesManager {
   public static INSTANCE = new PreferencesManager();
@@ -69,7 +81,7 @@ export class PreferencesManager {
 
   private constructor() {
     // Reactive so components update when preferences change, without a page refresh.
-    this._values = reactive({...defaults});
+    this._values = reactive({...defaults, desktop_animations: !prefersReducedMotion()});
     for (const key of Object.keys(defaults) as Array<Preference>) {
       const value = safeLocalStorage.getItem(key);
       if (value) {

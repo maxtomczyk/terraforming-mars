@@ -20,6 +20,8 @@
   "Show sidebar notification": "Zeige Benachrichtigungen in Seitenleiste",
   "Symbol Overlay": "Symbole für Farben",
   "Add symbols on top of player colors.": "Fügt Symbole zu den Spielerfarben hinzu.",
+  "Desktop game screen": "Spielansicht für den Computer",
+  "Show the whole game on one screen. Only in games with 2 to 5 players, after setup. Otherwise the current view is used.": "Das ganze Spiel auf einem Bildschirm anzeigen. Nur in Spielen mit 2 bis 5 Spielern, nach dem Spielaufbau. Sonst wird die bisherige Ansicht verwendet.",
   "Experimental UI": "Experimentelle Benutzeroberfläche",
   "Language": "Sprache",
   "refresh page": "Seite aktualisieren",

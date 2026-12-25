@@ -1,29 +1,32 @@
 <template>
-  <tr>
-
-    <!-- single item in GamesOverview -->
-    <td><span :class="statusClass"></span></td>
-    <td><a :href="'game?id='+id" class="game-id">{{ id }}</a></td>
+  <!-- single item in GamesOverview -->
+  <li class="game-overview">
+    <span class="game-overview-status" :class="statusClass" v-i18n>{{ statusText }}</span>
+    <a :href="'game?id='+id" class="game-id">{{ id }}</a>
     <template v-if="game !== undefined">
-      <td v-for="player in game.players" :key="player.color">
-        <span class="player-name" :class="'player-bg-color-'+ player.color">
-          <a calassc target="blank" :href="'player?id=' + player.id">{{ player.name }}</a>
-        </span>
-      </td>
-      <td><a target="blank" :href="'spectator?id=' + game.spectatorId" v-i18n class="player-name spectator">Spectator</a></td>
+      <span class="game-overview-players">
+        <a v-for="player in game.players" :key="player.color" class="player-name" target="blank" :href="'player?id=' + player.id">
+          <PlayerShape :color="player.color" class="game-overview-shape" />{{ player.name }}
+        </a>
+      </span>
+      <a target="blank" :href="'spectator?id=' + game.spectatorId" v-i18n class="spectator">Spectator</a>
     </template>
-  </tr>
+  </li>
 </template>
 
 <script lang="ts">
 import {defineComponent} from 'vue';
 import {SimpleGameModel} from '@/common/models/SimpleGameModel';
 import {Phase} from '@/common/Phase';
+import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 
 type Status = 'loading' | 'error' | 'done';
 
 export default defineComponent({
   name: 'GameOverview',
+  components: {
+    PlayerShape,
+  },
   props: {
     status: {
       type: String as () => Status,
@@ -31,7 +34,7 @@ export default defineComponent({
     },
     game: {
       type: Object as () => SimpleGameModel | undefined,
-      required: true,
+      default: undefined, // Until it has loaded.
     },
     id: {
       type: String,
@@ -53,6 +56,16 @@ export default defineComponent({
         }
       default:
         return '';
+      }
+    },
+    statusText(): string {
+      switch (this.status) {
+      case 'loading':
+        return 'Loading';
+      case 'error':
+        return 'Error';
+      default:
+        return this.isRunning ? 'In progress' : 'Finished';
       }
     },
     isRunning(): boolean {

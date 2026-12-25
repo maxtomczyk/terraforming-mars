@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rdza – widok gry, 4 graczy, komputer</title>
+<style>
+/* Prototype.ttf nie ma ą ę ś ż ź ć ń; pełny polski zestaw ma tylko Prototype-pl.ttf */
+@font-face{font-family:Prototype;src:url(../../../assets/Prototype-pl.ttf) format("truetype"),url(../../../assets/Prototype.ttf) format("truetype");font-weight:100 900;font-display:swap}
+@property --terra{syntax:"<number>";inherits:true;initial-value:0}
+:root{
+/* kolory */
+--ink:#ffeae0;--mut:#d9b3a8;--panel:#2c1421;--cell:#432030;--line:#6b3a47;--acc:#a9dbf5;--on:#10222e;--me:#ff6a4d;--z:#7ddc8b;--b:#6f9dff;--f:#cf9bff;--mc:#ffd166;--he:#ff8a66;--prod:#8a5236;
+/* symbole */
+--i-res:3.1rem;--i-row:2.7rem;--i-tag:2.2rem;--i-fx:2.1rem;--i-par:2.1rem;--i-tab:1.8rem;--i-own:1.25rem;--i-big:4rem;
+/* odstępy i kształt */
+--gap:.7rem;--pad:1rem;--r:.7rem;--r-s:.5rem;--tap:2.6rem;
+/* tekst */
+--t-s:max(12px,.88rem);--t-m:1rem;--t-l:1.25rem;--t-xl:1.75rem}
+*{box-sizing:border-box}
+html{height:100%;font-size:clamp(13px,.4rem + min(.65vw,1vh),24px);background:#4a2436}
+body{margin:0;height:max(100dvh,600px);min-width:1024px;overflow:hidden;position:relative;isolation:isolate;display:flex;flex-direction:column;font-family:Prototype,Arial,"Segoe UI",system-ui,sans-serif;font-size:var(--t-m);line-height:1.2;color:var(--ink);background:linear-gradient(#4a2436,#8f4a4a 45%,#5a2430)}
+h1,h2,h3,p,ul,table{margin:0;padding:0;font-weight:400}
+button,select{font:inherit;color:inherit;border:0;background:none;padding:0}
+button,summary{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+b{font-weight:400;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}
+.i{width:var(--i-row);height:var(--i-row);object-fit:contain;flex:none;display:block}
+.m{width:var(--i-own);height:var(--i-own);flex:none;display:inline-block;vertical-align:-.25em}
+.go{background:var(--acc);color:var(--on);min-height:var(--tap);min-width:5.2rem;padding:0 .8rem;border-radius:var(--r-s);white-space:nowrap}
+.go:hover:enabled{filter:brightness(1.1)}
+.go:disabled{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.go[aria-pressed=true]{background:none;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.lt{min-height:var(--tap);padding:0 .8rem;border-radius:var(--r-s);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.lt:hover,.x:hover,nav button:hover{background:var(--cell)}
+
+/* tło: dryfujący pył, tylko transform */
+.dust{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.dust i{position:absolute;inset:0 -640px -640px 0;background-size:640px 640px;animation:drift 150s linear infinite}
+.dust i:first-child{opacity:.4;background-image:radial-gradient(circle at 80px 120px,#ffd9c4 0 1px,transparent 2px),radial-gradient(circle at 310px 60px,#ffd9c4 0 1px,transparent 2px),radial-gradient(circle at 520px 260px,#ffd9c4 0 1px,transparent 2px),radial-gradient(circle at 210px 380px,#ffd9c4 0 1px,transparent 2px),radial-gradient(circle at 430px 520px,#ffd9c4 0 1px,transparent 2px),radial-gradient(circle at 40px 560px,#ffd9c4 0 1px,transparent 2px)}
+.dust i:last-child{opacity:.3;animation-duration:85s;background-image:radial-gradient(circle at 150px 220px,#ffc7a6 0 1.5px,transparent 4px),radial-gradient(circle at 470px 120px,#ffc7a6 0 2px,transparent 5px),radial-gradient(circle at 590px 430px,#ffc7a6 0 1.5px,transparent 4px),radial-gradient(circle at 290px 570px,#ffc7a6 0 2px,transparent 5px)}
+@keyframes drift{to{transform:translate(-640px,-640px)}}
+
+/* góra */
+header{flex:none;display:flex;gap:var(--gap);padding:var(--gap) var(--pad) 0}
+header>*{background:var(--panel);border-radius:var(--r)}
+.game{flex:none;padding:.5rem 1rem;font-size:var(--t-s);color:var(--mut);display:flex;flex-direction:column;justify-content:center;gap:.15rem;white-space:nowrap}
+.game h1{font-size:var(--t-l);color:var(--ink)}
+.params{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
+.params>span{padding:.45rem .75rem;display:flex;flex-direction:column;justify-content:center;gap:.3rem;min-width:0}
+.params>span+span{border-left:1px solid var(--line)}
+.params .l{display:flex;align-items:center;gap:.4rem;font-size:var(--t-s);color:var(--mut)}
+.params .i{width:var(--i-par);height:var(--i-par)}
+.params .l b{margin-left:auto;font-size:var(--t-l);line-height:1;color:var(--ink);white-space:nowrap}
+.params .nx{font-size:var(--t-s);line-height:1.1}
+.bar{display:block;position:relative;height:.55rem;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--n) - 2px),var(--panel) 0 calc(100%/var(--n))),linear-gradient(var(--acc),var(--acc)) 0 0/calc(var(--v)/var(--n)*100%) 100% no-repeat,var(--line)}
+.bar i{position:absolute;inset:0 auto 0 calc(var(--k)/var(--n)*100%);width:calc(100%/var(--n) - 2px);background:var(--he)}
+.players{flex:none;display:flex;gap:2px;padding:.25rem}
+.players button{min-width:5.2rem;padding:.2rem .4rem;border-radius:.55rem;font-size:var(--t-s)}
+.players button.now{box-shadow:inset 0 0 0 2px var(--c)}
+.players span{display:block}
+.players .w{display:flex;justify-content:center;align-items:center;gap:.3rem;font-size:var(--t-l)}
+
+/* środek */
+main{flex:1;min-height:0;display:flex;gap:var(--gap);padding:var(--gap) var(--pad)}
+.res{flex:none;display:flex;flex-direction:column;gap:.4rem;justify-content:center}
+.res div{flex:1;max-height:7rem;min-height:0;background:var(--panel);border-radius:var(--r);padding:.2rem .7rem;display:grid;grid-template-columns:var(--i-res) minmax(2.2rem,1fr) auto;align-content:center;align-items:center;column-gap:.6rem}
+.res .i{width:var(--i-res);height:var(--i-res);grid-row:1/3}
+.res b{font-size:var(--t-xl);line-height:1.1}
+.res small{grid-column:2/-1;font-size:var(--t-s);color:var(--mut)}
+.pr{padding:.15rem .35rem;border-radius:.3rem;background:var(--prod) url(../../../assets/misc/production.png) center/4rem}
+.map{flex:1;min-width:0;min-height:0;position:relative}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eye{position:absolute;left:0;top:0;min-height:var(--tap);padding:0 .8rem;border-radius:var(--r-s);background:var(--panel)}
+.eye[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.bare .tiles{display:none}
+.slots{display:none}
+.slots use{cursor:pointer;animation:hx 1.2s ease-in-out infinite alternate}
+@keyframes hx{to{opacity:.5}}
+[data-state=O] .slots.O,[data-state=G] .slots.G,[data-state=C] .slots.C{display:block}
+.orb0{opacity:.45}.orbm{display:none}
+.orbit .orb0{opacity:1}.orbit .orbm{display:block}
+.msg{position:absolute;left:0;bottom:0;max-width:100%;background:var(--ink);color:var(--panel);padding:.5rem 1rem;border-radius:99px;pointer-events:none}
+.msg:empty{display:none}
+
+/* zazielenianie: --temp, --oxy i --oce z gry, reszta liczy się sama */
+.map{--terra:calc(((var(--temp) + 30)/38 + var(--oxy)/14 + var(--oce)/9)/3);transition:--terra 1.2s ease-out}
+.map.scrub{transition:none}
+.mars{filter:saturate(calc(1 + .3*var(--terra)))}
+.sea{fill:#176f8c;opacity:calc(.65*var(--terra))}
+.veg{fill:#3f9a35;mix-blend-mode:color;opacity:calc(.85*var(--terra))}
+.lush{fill:#4fae45;mix-blend-mode:soft-light;opacity:calc(.6*var(--terra))}
+.air{opacity:calc(.75*var(--terra))}
+.m-hi{filter:grayscale(1) brightness(2.6)}
+.m-lo{filter:grayscale(1) brightness(2.4) contrast(2.2) invert(1)}
+
+/* panel */
+aside{width:clamp(26rem,29vw,34rem);flex:none;background:var(--panel);border-radius:var(--r);padding:.6rem .9rem;min-height:0}
+.noside aside{display:none}
+.pane{height:100%;display:flex;flex-direction:column;gap:.45rem;min-height:0}
+.hd{flex:none;display:flex;align-items:center;gap:.3rem;min-height:var(--tap)}
+.hd h2{font-size:var(--t-l);margin-right:auto}
+.seg{flex:none;display:flex;gap:.25rem;margin-right:auto}
+.seg button{min-height:var(--tap);padding:0 .65rem;border-radius:var(--r-s);white-space:nowrap;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--cell);color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.x{width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-s);font-size:1.5rem;line-height:1}
+.lead{flex:none;font-size:var(--t-s);line-height:1.3;color:var(--mut)}
+.sub{flex:1;min-height:0;display:flex;flex-direction:column;gap:.45rem}
+.rows{flex:0 1 auto;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;gap:.35rem;list-style:none;scrollbar-width:thin;scrollbar-color:var(--mut) transparent}
+.rows:not(.m0,.m1){scrollbar-width:none}
+.rows.m1{mask-image:linear-gradient(#000 calc(100% - 3rem),#0003)}
+.rows.m0{mask-image:linear-gradient(#0003,#000 3rem)}
+.rows.m0.m1{mask-image:linear-gradient(#0003,#000 3rem calc(100% - 3rem),#0003)}
+.rows :focus-visible{outline-offset:-3px}
+.row{flex:none;display:flex;align-items:center;gap:.65rem;background:var(--cell);border-radius:var(--r);padding:.2rem .5rem .2rem .6rem;min-height:3.45rem}
+.row .t{flex:1;min-width:0;font-size:var(--t-s);color:var(--mut)}
+.row h3{font-size:1.05rem;color:var(--ink)}
+.no{font-size:var(--t-s);color:var(--he);white-space:nowrap}
+.pro{display:block;height:.4rem;border-radius:.2rem;margin-top:.25rem;background:linear-gradient(var(--acc),var(--acc)) 0 0/var(--v) 100% no-repeat,var(--line)}
+.ma{width:5.2rem;height:3.1rem;object-fit:contain;flex:none}
+.pl{width:3.6rem;height:3.6rem;border-radius:50%;object-fit:cover;flex:none}
+.pa{width:4.4rem;height:3.1rem;object-fit:contain;flex:none}
+.pips{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.25rem}
+.pip{height:1.65rem;min-width:1.65rem;padding:0 .2rem;border-radius:.3rem;background:var(--panel);display:inline-flex;align-items:center;justify-content:center;gap:.1rem}
+.pip.e{box-shadow:inset 0 0 0 1px var(--mut);background:none}
+.pip img{height:1.35rem;width:1.05rem}
+.foot{flex:none;margin-top:auto;display:flex;gap:.5rem}
+.foot .go{flex:1}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;text-align:left}
+thead th{text-align:center;font-size:var(--t-s);padding-bottom:.2rem}
+tbody th{height:2.2rem;white-space:nowrap}
+tbody tr{border-top:1px solid var(--line)}
+tbody th .i{display:inline-block;width:var(--i-tab);height:var(--i-tab);vertical-align:middle;margin-right:.6rem}
+td{width:15%;text-align:center;font-size:1.15rem;color:var(--mut);font-variant-numeric:tabular-nums}
+td.w{color:var(--mc)}
+.log{gap:0}
+.log li{flex:none;min-height:2.4rem;display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--line)}
+.log span:first-child{width:3.6rem;color:var(--mut);font-size:var(--t-s)}
+.vp{width:var(--i-tab);text-align:center;font-size:.8rem;color:var(--mc);display:inline-block;margin-right:.6rem}
+
+/* szczegóły karty */
+.sy{flex:none;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.8rem;border-radius:var(--r);background:var(--cell)}
+.sy .tags{margin:0;gap:.5rem}
+.sy .tags .i{width:var(--i-big);height:var(--i-big)}
+.sy .fxs{margin:0;gap:.5rem}
+.sy .fx{height:auto;padding:.25rem .5rem;font-size:var(--t-xl)}
+.sy .fx .i{width:3.2rem;height:3.2rem}
+.big{font-size:1.2rem;line-height:1.35}
+.st{display:flex;align-items:center;gap:.5rem}
+.st button{width:2.9rem;height:2.9rem;border-radius:var(--r-s);box-shadow:inset 0 0 0 1px var(--mut);font-size:1.5rem}
+.st b{font-size:var(--t-l);min-width:1.2rem;text-align:center}
+.st .pay{margin-left:auto}
+#play,#buyok{flex-shrink:0;min-height:3.3rem;font-size:1.15rem}
+
+/* nawigacja */
+nav{width:6rem;flex:none;display:flex;flex-direction:column;gap:.4rem;justify-content:center}
+nav button{position:relative;flex:1;max-height:5.6rem;min-height:0;border-radius:var(--r);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem}
+nav button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+nav button[aria-pressed=true] .wh{filter:brightness(0)}
+/* preferences_colony.png ma czarne, kryjące tło */
+nav .sh{mix-blend-mode:screen}
+nav button[aria-pressed=true] .sh{filter:invert(1);mix-blend-mode:multiply}
+nav .i{width:3.8rem;height:2.3rem}
+nav .dot{position:absolute;top:.45rem;right:.55rem;width:.8rem;height:.8rem;border-radius:50%;background:var(--me)}
+nav button[aria-pressed=true] .dot{display:none}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:.1rem .3rem}
+.quad .m{width:1.1rem;height:1.1rem}
+
+/* ręka */
+footer{flex:none;display:flex;gap:1.2rem;padding:.4rem var(--pad) .7rem;background:var(--panel)}
+.hw{flex:1;min-width:0;position:relative;container:hand/inline-size}
+.hh{display:flex;align-items:center;gap:.6rem;min-height:2.1rem}
+.hh h2{font-size:1.1rem}
+.cnt{background:var(--acc);color:var(--on);border-radius:99px;padding:.15rem .7rem;margin-right:auto;white-space:nowrap}
+.hh .lt{min-height:1.9rem;font-size:var(--t-s)}
+.hh select{background:var(--panel)}
+/* --vis zawsze kończy się na ,5: ostatnia widoczna karta jest przecięta */
+.hand{--vis:4.5;--g:.6rem;--cw:calc((100cqw - (var(--vis) - .5)*var(--g))/var(--vis));display:flex;gap:var(--g);overflow:auto hidden;padding:.55rem 0 .3rem;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:calc(var(--cw)/2 + var(--g))}
+.hand::-webkit-scrollbar{display:none}
+@container hand (min-width:62rem){.hand{--vis:5.5}}
+@container hand (min-width:84rem){.hand{--vis:6.5}}
+.hand.m1{mask-image:linear-gradient(90deg,#000 calc(100% - 9rem),#0002)}
+.hand.m0{mask-image:linear-gradient(90deg,#0002,#000 9rem)}
+.hand.m0.m1{mask-image:linear-gradient(90deg,#0002,#000 9rem calc(100% - 9rem),#0002)}
+.arr{position:absolute;right:0;bottom:calc((100% - 2.1rem)/2);transform:translateY(50%);min-width:3.2rem;height:3.6rem;padding:0 .5rem;border-radius:var(--r);background:var(--acc);color:var(--on);display:flex;align-items:center;justify-content:center;gap:.25rem;font-size:1.15rem;box-shadow:0 0 1rem .3rem var(--panel)}
+.arr:hover{filter:brightness(1.1)}
+.arr svg{width:.8rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:3}
+.arr.l{right:auto;left:0}
+.card{flex:0 0 var(--cw);min-width:0;text-align:left;border-radius:var(--r);background:var(--cell);display:flex;flex-direction:column;padding:.5rem .65rem;gap:.35rem;box-shadow:inset 0 0 0 1px var(--line);scroll-snap-align:start}
+.card:hover{box-shadow:inset 0 0 0 2px var(--mut)}
+.card[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--acc);transform:translateY(-.45rem)}
+.card:focus-visible{outline-offset:-3px}
+.card .top{display:flex;align-items:center;gap:.35rem;width:100%}
+.card .top b{font-size:var(--t-xl);line-height:1;color:var(--mc)}
+.card s{color:var(--mut)}
+.tags{margin-left:auto;display:flex;gap:.25rem}
+.tags .i{width:var(--i-tag);height:var(--i-tag)}
+.nm{font-size:1.05rem;line-height:1.15}
+.fxs{margin-top:auto;display:flex;gap:.35rem;align-items:center}
+.fx{display:inline-flex;align-items:center;gap:.2rem;height:2.4rem;padding:0 .3rem;white-space:nowrap;border-radius:.35rem;font-size:1.15rem}
+.fx.p{background:var(--prod) url(../../../assets/misc/production.png) center/5rem}
+.fx .i{width:var(--i-fx);height:var(--i-fx)}
+.pkt{margin-left:auto;white-space:nowrap;color:var(--mc)}
+.stat{font-size:var(--t-s);line-height:1.1;color:var(--acc)}
+.stat.n{color:var(--he)}
+.turn{width:15rem;flex:none;display:flex;flex-direction:column;gap:.45rem;justify-content:center;position:relative}
+.turn #acts{min-height:1.2rem}
+.end{background:var(--me);color:#2a0b08;font-size:1.15rem;min-height:3.1rem;width:100%}
+.nohand .card{flex-direction:row;align-items:center;gap:.6rem;min-height:3rem;padding:.25rem .65rem}
+.nohand .card .top{width:auto}
+.nohand .card .tags,.nohand .card s,.nohand .fxs,.nohand .stat{display:none}
+.nohand .arr{height:2.6rem}
+.nohand .turn{width:27rem;display:grid;grid-template-columns:auto auto 1fr;align-content:center;align-items:center}
+.nohand #undo,.nohand #end{grid-row:1/3}
+.nohand #acts,.nohand #mk{grid-column:1}
+.nohand #undo{grid-column:2}
+.nohand #end{grid-column:3}
+
+/* menu makiety: nie jest częścią gry */
+.demo summary{list-style:none;font-size:var(--t-s);color:var(--acc);text-align:center;padding:.4rem;border-radius:var(--r-s);box-shadow:inset 0 0 0 1px var(--line)}
+.demo summary::-webkit-details-marker{display:none}
+.demo>div{position:absolute;z-index:5;right:0;bottom:calc(100% + 1rem);width:21rem;display:flex;flex-direction:column;gap:.6rem;padding:1rem;background:var(--panel);border-radius:var(--r);box-shadow:0 0 0 1px var(--acc),0 1rem 3rem #000a}
+.demo label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem;font-size:var(--t-s);color:var(--mut)}
+.demo select,.demo input{width:100%}
+.demo select{color:var(--ink);background:var(--panel)}
+.demo input{accent-color:var(--z);height:1.6rem;margin:0}
+.demo output{color:var(--ink)}
+option{background:var(--panel);color:var(--ink)}
+
+@media (max-width:1180px){.params{--i-par:1.6rem}.params>span{padding-inline:.45rem}.players button{min-width:4.4rem}.game{padding-inline:.7rem}}
+
+/* okna */
+dialog{border:0;border-radius:var(--r);background:var(--panel);color:var(--ink);padding:1rem 1.3rem 1.3rem;width:min(62rem,100vw - 2.5rem);max-height:calc(100dvh - 2rem);overflow:auto;box-shadow:0 0 0 1px var(--line),0 24px 80px #000a}
+#dparam{width:min(50rem,100vw - 2.5rem)}
+dialog::backdrop{background:#1c0c1499}
+.buy{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem;margin:.8rem 0}
+.buy>div{background:var(--cell);border-radius:var(--r);padding:.8rem;display:flex;flex-direction:column;gap:.55rem;min-height:16rem}
+.buy .top{display:flex;align-items:center}
+.buy .go{margin-top:auto}
+.buy h3{font-size:1.15rem}
+.buy .on{box-shadow:inset 0 0 0 2px var(--acc)}
+.pt td{width:auto;text-align:left;font-size:var(--t-m);line-height:1.45;color:var(--ink);padding:.6rem .7rem}
+.pt th{padding:.6rem .7rem .6rem 0;white-space:nowrap}
+.pt thead th{height:auto;text-align:left;color:var(--mut)}
+.pt .i{--i-tab:2.4rem}
+.ok{color:var(--z)}
+@media (prefers-reduced-motion:reduce){.dust i,.slots use{animation:none}.map{transition:none}}
+</style>
+</head>
+<body data-state="mine">
+<div class="dust" aria-hidden="true"><i></i><i></i></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="y" viewBox="-9 -9 18 18"><path d="M0-7.500L7.500 0 0 7.500-7.500 0z" fill="#ff6a4d" stroke="#1c0c14"/></symbol>
+<symbol id="z" viewBox="-9 -9 18 18"><circle r="6.500" fill="#7ddc8b" stroke="#1c0c14"/></symbol>
+<symbol id="b" viewBox="-9 -9 18 18"><path d="M-6-6H6V6H-6z" fill="#6f9dff" stroke="#1c0c14"/></symbol>
+<symbol id="f" viewBox="-9 -9 18 18"><path d="M0-7.500L7.500 6h-15z" fill="#cf9bff" stroke="#1c0c14"/></symbol>
+<symbol id="n" viewBox="-9 -9 18 18"><path d="M0-7.500L7.500 0 0 7.500-7.500 0z" fill="#d9b3a8" stroke="#1c0c14"/></symbol>
+<g id="e"><path d="M0-37l32 18.500v37L0 37l-32-18.500v-37z" fill="#3a1520" fill-opacity=".45"/><image href="../../../assets/hex_white.png" x="-34" y="-38.500" width="68" height="77" preserveAspectRatio="none" opacity=".75"/></g>
+<g id="o"><path d="M0-37l32 18.500v37L0 37l-32-18.500v-37z" fill="#1f4a66" fill-opacity=".8"/><image href="../../../assets/hex_blue.png" x="-34" y="-38.500" width="68" height="77" preserveAspectRatio="none"/><image href="../../../assets/tiles/ocean.png" x="-18" y="-21" width="36" height="42" opacity=".8"/></g>
+<g id="v"><path d="M0-37l32 18.500v37L0 37l-32-18.500v-37z" fill="#3a1520" fill-opacity=".45"/><image href="../../../assets/hex_volcanic.png" x="-34" y="-38.500" width="68" height="77" preserveAspectRatio="none"/><svg x="-20" y="-23" width="40" height="46" viewBox="246 25 47 54"><image href="../../../assets/board_icons.png" width="630" height="150"/></svg></g>
+<image id="s" href="../../../assets/resources/steel.png" x="-20" y="-20" width="40" height="40"/>
+<image id="t" href="../../../assets/resources/titanium.png" x="-20" y="-20" width="40" height="40"/>
+<image id="p" href="../../../assets/resources/plant.png" x="-20" y="-20" width="40" height="40"/>
+<image id="k" href="../../../assets/resources/card.png" x="-17" y="-22" width="34" height="44"/>
+<image id="O" href="../../../assets/tiles/ocean.png" x="-34.500" y="-40" width="69" height="80"/>
+<image id="G" href="../../../assets/tiles/greenery.png" x="-34.500" y="-40" width="82.200" height="80"/>
+<image id="C" href="../../../assets/tiles/city.png" x="-34.500" y="-40" width="69" height="80"/>
+<path id="q" d="M0-38l33 19v38L0 38l-33-19v-38z" fill="#a9dbf5" stroke="#fff" stroke-width="2"/>
+<symbol id="ps" viewBox="0 0 24 24"><path d="M4 4l11 8-11 8zM17 4h3v16h-3z" fill="#ffeae0"/></symbol>
+<mask id="hi" maskUnits="userSpaceOnUse" x="-116.700" y="-144" width="862" height="792"><image class="m-hi" href="../../../assets/board/mars-large.png" x="-116.700" y="-144" width="862" height="792"/></mask>
+<mask id="lo" maskUnits="userSpaceOnUse" x="-116.700" y="-144" width="862" height="792"><image class="m-lo" href="../../../assets/board/mars-large.png" x="-116.700" y="-144" width="862" height="792"/></mask>
+<radialGradient id="rim"><stop offset=".86" stop-color="#8fe3e0" stop-opacity="0"/><stop offset="1" stop-color="#8fe3e0"/></radialGradient>
+<clipPath id="globe"><circle cx="312" cy="280" r="316"/></clipPath>
+</defs></svg>
+
+<header>
+<div class="game">
+<h1>Rdza</h1>
+<div>Generacja <span id="gen">6</span>, <span id="who">twoja tura</span></div>
+<div title="Talia 182, odrzucone 24">Talia 182, odrzucone 24</div>
+</div>
+<button type="button" class="params" data-dlg="dparam" aria-label="Parametry planety, pokaż wszystkie premie" title="Pokaż wszystkie premie">
+<span><span class="l"><img class="i s" src="../../../assets/global-parameters/temperature.png" alt="">Temperatura<b>−14°C</b></span><span class="bar" style="--n:19;--v:8"><i style="--k:14"></i></span><span class="nx">Przy 0°C: nowy ocean</span></span>
+<span><span class="l"><img class="i s" src="../../../assets/global-parameters/oxygen.png" alt="">Tlen<b>5%</b></span><span class="bar" style="--n:14;--v:5"><i style="--k:7"></i></span><span class="nx">Przy 8%: temperatura +2°C</span></span>
+<span><span class="l"><img class="i s" src="../../../assets/tiles/ocean.png" alt="">Oceany<b>4 z 9</b></span><span class="bar" style="--n:9;--v:4"></span><span class="nx">Zostało: 5</span></span>
+<span><span class="l"><img class="i s" src="../../../assets/global-parameters/venus.png" alt="">Wenus<b>8%</b></span><span class="bar" style="--n:15;--v:4"><i style="--k:7"></i></span><span class="nx">Przy 16%: 1 WT</span></span>
+</button>
+<section class="players" aria-label="Gracze w kolejności tury">
+<button type="button" class="now" id="py" style="--c:var(--me)" data-go="gracze" title="Ty: WT 27, czas 12:40"><span class="w"><svg class="m" aria-hidden="true"><use href="#y"/></svg><b>27</b></span><span>Ty</span><span class="mut">12:40</span></button>
+<button type="button" id="pz" style="--c:var(--z)" data-go="gracze" title="Ola: WT 25, czas 15:05"><span class="w"><svg class="m" aria-hidden="true"><use href="#z"/></svg><b>25</b></span><span>Ola</span><span class="mut">15:05</span></button>
+<button type="button" style="--c:var(--b)" data-go="gracze" title="Marek: WT 28, czas 11:28"><span class="w"><svg class="m" aria-hidden="true"><use href="#b"/></svg><b>28</b></span><span>Marek</span><span class="mut">11:28</span></button>
+<button type="button" style="--c:var(--f)" data-go="gracze" title="Iga: WT 23, czas 16:52"><span class="w"><svg class="m" aria-hidden="true"><use href="#f"/></svg><b>23</b></span><span>Iga</span><span class="mut">16:52</span></button>
+</section>
+</header>
+
+<main>
+<section class="res" aria-label="Zasoby i produkcja">
+<div><img class="i" src="../../../assets/resources/megacredit.png" alt=""><b>34</b><span class="pr">+12</span><small>M€</small></div>
+<div><img class="i" src="../../../assets/resources/steel.png" alt=""><b>3</b><span class="pr">+2</span><small>Stal</small></div>
+<div><img class="i" src="../../../assets/resources/titanium.png" alt=""><b>2</b><span class="pr">+1</span><small>Tytan</small></div>
+<div><img class="i" src="../../../assets/resources/plant.png" alt=""><b>6</b><span class="pr">+3</span><small>Rośliny</small></div>
+<div><img class="i" src="../../../assets/resources/power.png" alt=""><b>1</b><span class="pr">+1</span><small>Energia</small></div>
+<div><img class="i" src="../../../assets/resources/heat.png" alt=""><b>9</b><span class="pr">+4</span><small>Ciepło</small></div>
+</section>
+
+<section class="map" id="map" aria-label="Mapa" style="--temp:-14;--oxy:5;--oce:4">
+<svg viewBox="-14 -46 692 652" aria-hidden="true"><g clip-path="url(#globe)">
+<image class="mars" href="../../../assets/board/mars-large.png" x="-116.700" y="-144" width="862" height="792"/>
+<circle class="veg" cx="312" cy="280" r="318"/>
+<circle class="lush" cx="312" cy="280" r="318" mask="url(#hi)"/>
+<circle class="sea" cx="312" cy="280" r="318" mask="url(#lo)"/>
+<circle class="air" cx="312" cy="280" r="318" fill="url(#rim)"/>
+</g></svg>
+<svg viewBox="-14 -46 692 652" role="group" aria-label="Plansza: 4 oceany, 5 pól zieleni, 4 miasta">
+<g>
+<use href="#e" x="173.400" y="40"/><use href="#e" x="242.700" y="40"/><use href="#o" x="312" y="40"/><use href="#o" x="381.300" y="40"/><use href="#e" x="450.600" y="40"/>
+<use href="#e" x="138.750" y="100"/><use href="#e" x="208.050" y="100"/><use href="#v" x="277.350" y="100"/><use href="#e" x="346.650" y="100"/><use href="#e" x="415.950" y="100"/><use href="#e" x="485.250" y="100"/>
+<use href="#e" x="104.100" y="160"/><use href="#v" x="173.400" y="160"/><use href="#e" x="242.700" y="160"/><use href="#e" x="312" y="160"/><use href="#e" x="381.300" y="160"/><use href="#e" x="450.600" y="160"/><use href="#e" x="519.900" y="160"/>
+<use href="#e" x="69.450" y="220"/><use href="#e" x="138.750" y="220"/><use href="#e" x="208.050" y="220"/><use href="#e" x="277.350" y="220"/><use href="#e" x="346.650" y="220"/><use href="#o" x="415.950" y="220"/><use href="#e" x="485.250" y="220"/><use href="#e" x="554.550" y="220"/>
+<use href="#e" x="34.800" y="280"/><use href="#e" x="104.100" y="280"/><use href="#o" x="173.400" y="280"/><use href="#o" x="242.700" y="280"/><use href="#e" x="312" y="280"/><use href="#e" x="381.300" y="280"/><use href="#e" x="450.600" y="280"/><use href="#o" x="519.900" y="280"/><use href="#e" x="589.200" y="280"/>
+<use href="#e" x="69.450" y="340"/><use href="#e" x="138.750" y="340"/><use href="#e" x="208.050" y="340"/><use href="#e" x="277.350" y="340"/><use href="#o" x="346.650" y="340"/><use href="#e" x="415.950" y="340"/><use href="#e" x="485.250" y="340"/><use href="#o" x="554.550" y="340"/>
+<use href="#e" x="104.100" y="400"/><use href="#e" x="173.400" y="400"/><use href="#e" x="242.700" y="400"/><use href="#e" x="312" y="400"/><use href="#e" x="381.300" y="400"/><use href="#e" x="450.600" y="400"/><use href="#e" x="519.900" y="400"/>
+<use href="#e" x="138.750" y="460"/><use href="#e" x="208.050" y="460"/><use href="#e" x="277.350" y="460"/><use href="#e" x="346.650" y="460"/><use href="#o" x="415.950" y="460"/><use href="#e" x="485.250" y="460"/>
+<use href="#e" x="173.400" y="520"/><use href="#e" x="242.700" y="520"/><use href="#e" x="312" y="520"/><use href="#e" x="381.300" y="520"/><use href="#e" x="450.600" y="520"/>
+</g>
+<g>
+<use href="#s" x="242.700" y="40"/><use href="#s" x="138.750" y="100"/><use href="#k" x="485.250" y="100"/><use href="#p" x="312" y="160"/><use href="#t" x="519.900" y="160"/>
+<use href="#k" x="69.450" y="220"/><use href="#p" x="208.050" y="220"/><use href="#p" x="277.350" y="220"/><use href="#p" x="485.250" y="220"/>
+<use href="#p" x="34.800" y="280"/><use href="#p" x="312" y="280"/><use href="#p" x="381.300" y="280"/><use href="#p" x="450.600" y="280"/><use href="#s" x="589.200" y="280"/>
+<use href="#s" x="208.050" y="340"/><use href="#p" x="277.350" y="340"/><use href="#p" x="415.950" y="340"/>
+<use href="#s" x="104.100" y="400"/><use href="#p" x="173.400" y="400"/><use href="#k" x="381.300" y="400"/><use href="#t" x="138.750" y="460"/><use href="#s" x="485.250" y="460"/><use href="#t" x="173.400" y="520"/><use href="#s" x="381.300" y="520"/>
+</g>
+<g class="tiles">
+<use href="#O" x="415.950" y="220"/><use href="#O" x="173.400" y="280"/><use href="#O" x="242.700" y="280"/><use href="#O" x="519.900" y="280"/>
+<use href="#G" x="381.300" y="160"/><use href="#G" x="277.350" y="220"/><use href="#G" x="312" y="280"/><use href="#G" x="138.750" y="340"/><use href="#G" x="173.400" y="400"/>
+<use href="#C" x="346.650" y="220"/><use href="#C" x="208.050" y="340"/><use href="#C" x="415.950" y="100"/><use href="#C" x="208.050" y="460"/>
+<use href="#y" x="369.300" y="174" width="24" height="24"/><use href="#y" x="265.350" y="234" width="24" height="24"/><use href="#y" x="300" y="294" width="24" height="24"/><use href="#y" x="334.650" y="230" width="24" height="24"/>
+<use href="#z" x="126.750" y="354" width="24" height="24"/><use href="#z" x="196.050" y="350" width="24" height="24"/><use href="#b" x="161.400" y="414" width="24" height="24"/><use href="#b" x="196.050" y="470" width="24" height="24"/><use href="#f" x="403.950" y="110" width="24" height="24"/>
+</g>
+<g fill="#ffeae0" font-size="15" font-weight="600" text-anchor="middle">
+<path d="M588 7l28 16v34l-28 16-28-16v-34z" fill="none" stroke="#ffeae0" stroke-width="2" stroke-dasharray="5 4"/><image href="../../../assets/tiles/city.png" x="567" y="16" width="42" height="48" opacity=".45"/><text x="588" y="92">Fobos</text>
+<path d="M588 455l28 16v34l-28 16-28-16v-34z" fill="none" stroke="#ffeae0" stroke-width="2" stroke-dasharray="5 4"/><image class="orb0" href="../../../assets/tiles/city.png" x="567" y="464" width="42" height="48"/><use class="orbm" href="#y" x="577" y="490" width="22" height="22"/><text x="588" y="540">Orbita</text>
+</g>
+<g class="slots O"><use href="#q" x="312" y="40"/><use href="#q" x="381.300" y="40"/><use href="#q" x="346.650" y="340"/><use href="#q" x="554.550" y="340"/><use href="#q" x="415.950" y="460"/></g>
+<g class="slots G"><use href="#q" x="346.650" y="100"/><use href="#q" x="242.700" y="160"/><use href="#q" x="312" y="160"/><use href="#q" x="450.600" y="160"/><use href="#q" x="208.050" y="220"/><use href="#q" x="381.300" y="280"/><use href="#q" x="277.350" y="340"/></g>
+<g class="slots C"><use href="#q" x="173.400" y="40"/><use href="#q" x="242.700" y="40"/><use href="#q" x="138.750" y="100"/><use href="#q" x="208.050" y="100"/><use href="#q" x="104.100" y="160"/><use href="#q" x="242.700" y="160"/><use href="#q" x="519.900" y="160"/><use href="#q" x="69.450" y="220"/><use href="#q" x="138.750" y="220"/><use href="#q" x="208.050" y="220"/><use href="#q" x="485.250" y="220"/><use href="#q" x="554.550" y="220"/><use href="#q" x="34.800" y="280"/><use href="#q" x="104.100" y="280"/><use href="#q" x="450.600" y="280"/><use href="#q" x="589.200" y="280"/><use href="#q" x="69.450" y="340"/><use href="#q" x="415.950" y="340"/><use href="#q" x="485.250" y="340"/><use href="#q" x="104.100" y="400"/><use href="#q" x="312" y="400"/><use href="#q" x="381.300" y="400"/><use href="#q" x="450.600" y="400"/><use href="#q" x="519.900" y="400"/><use href="#q" x="346.650" y="460"/><use href="#q" x="485.250" y="460"/><use href="#q" x="312" y="520"/><use href="#q" x="381.300" y="520"/><use href="#q" x="450.600" y="520"/></g>
+</svg>
+<button type="button" class="eye" id="eye" aria-pressed="false" title="Ukryj kafelki i pokaż premie">Pokaż premie</button>
+<div class="msg" id="msg" role="status"></div>
+</section>
+
+<aside aria-label="Panel">
+<section class="pane" data-pane="teraz">
+<div class="hd"><h2>Teraz możesz</h2><button type="button" class="x" data-hide aria-label="Zwiń panel" title="Zwiń panel">»</button></div>
+<p class="lead" id="lead">Najważniejsze ruchy w tej turze.</p>
+<div class="rows">
+<div class="row"><img class="i" src="../../../assets/resources/heat.png" alt=""><div class="t"><h3>Ogrzej planetę</h3>8 ciepła daje +2°C i 1 WT</div><button type="button" class="go act" data-say="Temperatura rośnie o 2°C.">Ogrzej</button></div>
+<div class="row"><img class="ma" src="../../../assets/ma/gardener.png" alt=""><div class="t"><h3>Tytuł: Ogrodnik</h3>Warunek spełniony, koszt 8 M€</div><button type="button" class="go" data-go="cele">Zobacz</button></div>
+<div class="row"><img class="i" src="../../../assets/resources/card.png" alt=""><div class="t"><h3>Karty do zagrania</h3>6 z 8 w ręce</div><button type="button" class="go" data-go="karty">Zobacz</button></div>
+<div class="row"><img class="i wh" src="../../../assets/sidebar/preferences_actions.png" alt=""><div class="t"><h3>Akcje z kart</h3>Niewykorzystane: <span id="left">3</span></div><button type="button" class="go" data-go="akcje/zkart">Zobacz</button></div>
+<div class="row" id="shiprow"><img class="i" src="../../../assets/tiles/trade.png" alt=""><div class="t"><h3>Statek handlowy</h3>Czeka, handel kosztuje 9 M€</div><button type="button" class="go" data-go="kolonie">Zobacz</button></div>
+<div class="row"><img class="i" src="../../../assets/tiles/dust_storm_mild.png" alt=""><div class="t"><h3>Idzie burza pyłowa</h3>Po tej generacji: −1 energii</div><button type="button" class="go" data-go="polityka">Zobacz</button></div>
+<div class="row"><svg class="i" aria-hidden="true"><use href="#z"/></svg><div class="t"><h3>Ostatni ruch rywala</h3>Ola: nowe miasto.</div><button type="button" class="go" data-go="gracze/log">Dziennik</button></div>
+</div>
+</section>
+
+<section class="pane" data-pane="karty" hidden>
+<div class="hd"><div class="seg"><button type="button" data-sub="reka">W ręce</button><button type="button" data-sub="zagrane">Zagrane</button></div><button type="button" class="x" data-go="teraz" aria-label="Zamknij panel">×</button></div>
+<div class="sub" data-s="reka">
+<div class="rows" id="hlist">
+<div class="row"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"><div class="t"><h3>Lodowa kometa</h3>Umieść ocean i podnieś temperaturę o 2°C.</div><button type="button" class="go" data-card="0">23 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><div class="t"><h3>Szklarnie w kanionie</h3>Zwiększ produkcję roślin o 2.</div><button type="button" class="go" data-card="1">13 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><div class="t"><h3>Kopalnia regolitu</h3>Zwiększ produkcję stali o 1. Weź 2 stali.</div><button type="button" class="go" data-card="2">10 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"><div class="t"><h3>Mchy pionierskie <span class="no">Brakuje 2°C</span></h3>Zwiększ produkcję roślin o 1. Weź 3 rośliny.</div><button type="button" class="go" data-card="3">8 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"><div class="t"><h3>Stacja przeładunkowa</h3>Postaw miasto na orbicie. Zwiększ produkcję tytanu o 1.</div><button type="button" class="go" data-card="4">17 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><div class="t"><h3>Kominy cieplne</h3>Zwiększ produkcję energii o 2 i ciepła o 2.</div><button type="button" class="go" data-card="5">19 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><div class="t"><h3>Tabor łazików</h3>Zwiększ produkcję M€ o 2.</div><button type="button" class="go" data-card="6">8 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"><div class="t"><h3>Porosty skalne <span class="no">Brakuje 1% tlenu</span></h3>Zwiększ produkcję roślin o 1.</div><button type="button" class="go" data-card="7">6 M€</button></div>
+</div>
+</div>
+<div class="sub" data-s="zagrane" hidden>
+<p class="lead">Talia: 182 karty, odrzucone: 24.</p>
+<div class="seg" id="kinds"><button type="button" data-kind="" aria-pressed="true">Wszystkie</button><button type="button" data-kind="a" aria-pressed="false">Z akcją</button><button type="button" data-kind="n" aria-pressed="false">Stałe</button><button type="button" data-kind="e" aria-pressed="false">Wydarzenia</button></div>
+<div class="rows tight" id="played">
+<div class="row" data-k="k"><div class="t"><h3>Spółdzielnia Halna</h3>Korporacja. Budynki tańsze o 1 M€</div><span class="tags"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></div>
+<div class="row" data-k="a"><div class="t"><h3>Laboratorium gruntu</h3>Akcja: 1 roślina daje 3 M€</div><span class="tags"><img class="i" src="../../../assets/tags/science.png" alt="Nauka"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></div>
+<div class="row" data-k="a"><div class="t"><h3>Hodowla glonów</h3>Akcja: weź 1 roślinę</div><span class="tags"><img class="i" src="../../../assets/tags/microbe.png" alt="Mikrob"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"></span></div>
+<div class="row" data-k="a"><div class="t"><h3>Ośrodek obliczeniowy</h3>Akcja: 1 energia daje 4 M€</div><span class="tags"><img class="i" src="../../../assets/tags/science.png" alt="Nauka"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></div>
+<div class="row" data-k="n"><div class="t"><h3>Sonda jowiszowa</h3>Produkcja tytanu +1</div><span class="tags"><img class="i" src="../../../assets/tags/jovian.png" alt="Jowisz"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"></span></div>
+<div class="row" data-k="n"><div class="t"><h3>Winda ładunkowa</h3>Produkcja M€ +3</div><span class="tags"><img class="i" src="../../../assets/tags/earth.png" alt="Ziemia"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></div>
+<div class="row" data-k="n"><div class="t"><h3>Osiedle w kraterze</h3>Miasto, produkcja M€ +2</div><span class="tags"><img class="i" src="../../../assets/tags/city.png" alt="Miasto"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></div>
+<div class="row" data-k="n"><div class="t"><h3>Farma wiatrowa</h3>Produkcja energii +1</div><span class="tags"><img class="i" src="../../../assets/tags/power.png" alt="Energia"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></div>
+<div class="row" data-k="e"><div class="t"><h3>Deszcz meteorów</h3>Wydarzenie: temperatura +4°C</div><span class="tags"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"><img class="i" src="../../../assets/tags/event.png" alt="Wydarzenie"></span></div>
+</div>
+</div>
+</section>
+
+<section class="pane" data-pane="karta" hidden>
+<div class="hd"><h2 id="cn"></h2><button type="button" class="x" data-go="teraz" aria-label="Zamknij panel">×</button></div>
+<div class="sy"><div class="fxs" id="cf"></div><div class="tags" id="ca"></div></div>
+<p class="mut" id="ct"></p>
+<p class="big" id="cx"></p>
+<p class="mut" id="cr"></p>
+<div class="st" id="cs"><img class="i" id="csi" src="../../../assets/resources/steel.png" alt=""><span id="csn"></span><button type="button" id="less" aria-label="Mniej">−</button><b id="cu"></b><button type="button" id="more" aria-label="Więcej">+</button><span class="pay">i <b id="cm"></b></span></div>
+<button type="button" class="go" id="play"></button>
+</section>
+
+<section class="pane" data-pane="akcje" hidden>
+<div class="hd"><div class="seg"><button type="button" data-sub="projekty">Projekty</button><button type="button" data-sub="zkart">Z kart</button><button type="button" data-sub="sprzedaj">Sprzedaj</button></div><button type="button" class="x" data-go="teraz" aria-label="Zamknij panel">×</button></div>
+<div class="sub" data-s="projekty">
+<p class="lead">Każda pozycja to jedna akcja.</p>
+<div class="rows">
+<div class="row"><img class="i" src="../../../assets/resources/heat.png" alt=""><div class="t"><h3>Ogrzej planetę</h3>Temperatura +2°C, WT +1</div><button type="button" class="go act" data-say="Temperatura rośnie o 2°C.">8 ciepła</button></div>
+<div class="row"><img class="i" src="../../../assets/tiles/greenery.png" alt=""><div class="t"><h3>Zasadź zieleń</h3>Tlen +1%, WT +1</div><button type="button" class="go" disabled title="Masz 6 z 8 roślin">8 roślin</button></div>
+<div class="row"><img class="i" src="../../../assets/resources/power.png" alt=""><div class="t"><h3>Elektrownia</h3>Produkcja energii +1</div><button type="button" class="go act" data-say="Produkcja energii rośnie o 1.">11 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/resources/asteroid.png" alt=""><div class="t"><h3>Asteroida</h3>Temperatura +2°C, WT +1</div><button type="button" class="go act" data-say="Temperatura rośnie o 2°C.">14 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tiles/ocean.png" alt=""><div class="t"><h3>Warstwa wodonośna</h3>Połóż ocean, WT +1</div><button type="button" class="go act" data-set="O">18 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tiles/greenery.png" alt=""><div class="t"><h3>Park</h3>Połóż zieleń</div><button type="button" class="go act" data-set="G">23 M€</button></div>
+<div class="row"><img class="i" src="../../../assets/tiles/city.png" alt=""><div class="t"><h3>Miasto</h3>Produkcja M€ +1</div><button type="button" class="go act" data-set="C">25 M€</button></div>
+<div class="row"><svg class="i" aria-hidden="true"><use href="#ps"/></svg><div class="t"><h3>Spasuj</h3>Kończysz tę generację</div><button type="button" class="go" id="pass">Pasuj</button></div>
+</div>
+</div>
+<div class="sub" data-s="zkart" hidden>
+<p class="lead">Każdej karty użyjesz raz na generację.</p>
+<div class="rows">
+<div class="row"><img class="i" src="../../../assets/tags/science.png" alt="Nauka"><div class="t"><h3>Laboratorium gruntu</h3>1 roślina daje 3 M€</div><button type="button" class="go act use" data-say="Laboratorium gruntu: +3 M€.">Użyj</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/microbe.png" alt="Mikrob"><div class="t"><h3>Hodowla glonów</h3>Weź 1 roślinę</div><button type="button" class="go act use" data-say="Hodowla glonów: +1 roślina.">Użyj</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/science.png" alt="Nauka"><div class="t"><h3>Ośrodek obliczeniowy</h3>1 energia daje 4 M€</div><button type="button" class="go act use" data-say="Ośrodek obliczeniowy: +4 M€.">Użyj</button></div>
+</div>
+</div>
+<div class="sub" data-s="sprzedaj" hidden>
+<p class="lead">Każda karta daje 1 M€. Cała sprzedaż to jedna akcja.</p>
+<div class="rows tight">
+<div class="row"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"><div class="t"><h3>Lodowa kometa</h3>Koszt 23 M€</div><button type="button" class="go act sel" aria-pressed="false">Wybierz</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><div class="t"><h3>Szklarnie w kanionie</h3>Koszt 13 M€</div><button type="button" class="go act sel" aria-pressed="false">Wybierz</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><div class="t"><h3>Kopalnia regolitu</h3>Koszt 10 M€</div><button type="button" class="go act sel" aria-pressed="false">Wybierz</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"><div class="t"><h3>Mchy pionierskie</h3>Koszt 8 M€</div><button type="button" class="go act sel" aria-pressed="false">Wybierz</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"><div class="t"><h3>Stacja przeładunkowa</h3>Koszt 17 M€</div><button type="button" class="go act sel" aria-pressed="false">Wybierz</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><div class="t"><h3>Kominy cieplne</h3>Koszt 19 M€</div><button type="button" class="go act sel" aria-pressed="false">Wybierz</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><div class="t"><h3>Tabor łazików</h3>Koszt 8 M€</div><button type="button" class="go act sel" aria-pressed="false">Wybierz</button></div>
+<div class="row"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"><div class="t"><h3>Porosty skalne</h3>Koszt 6 M€</div><button type="button" class="go act sel" aria-pressed="false">Wybierz</button></div>
+</div>
+<div class="foot"><button type="button" class="go" id="sell" disabled>Wybierz karty</button></div>
+</div>
+</section>
+
+<section class="pane" data-pane="kolonie" hidden>
+<div class="hd"><h2>Kolonie</h2><button type="button" class="x" data-go="teraz" aria-label="Zamknij panel">×</button></div>
+<p class="lead" id="shiplead">Jeden handel na generację, koszt 9 M€.</p>
+<div class="rows" id="cols">
+<div class="row"><img class="pl" src="../../../assets/colonies-planets/ceres.png" alt=""><div class="t"><h3>Ceres</h3>Handel da 3 stali<div class="pips"><span class="pip"><svg class="m" role="img" aria-label="Ola"><use href="#z"/></svg></span><span class="pip"><svg class="m" role="img" aria-label="Ola"><use href="#z"/></svg></span><span class="pip e" title="Wolne miejsce"></span></div></div><img class="i" src="../../../assets/resources/steel.png" alt=""><button type="button" class="go act trade" data-say="Statek przywiózł 3 stali.">Handluj</button></div>
+<div class="row"><img class="pl" src="../../../assets/colonies-planets/ganymede.jpg" alt=""><div class="t"><h3>Ganimedes</h3>Handel da 4 rośliny<div class="pips"><span class="pip"><svg class="m" role="img" aria-label="Ty"><use href="#y"/></svg></span><span class="pip"><svg class="m" role="img" aria-label="Marek"><use href="#b"/></svg></span><span class="pip e" title="Wolne miejsce"></span></div></div><img class="i" src="../../../assets/resources/plant.png" alt=""><button type="button" class="go act trade" data-say="Statek przywiózł 4 rośliny.">Handluj</button></div>
+<div class="row"><img class="pl" src="../../../assets/colonies-planets/io.jpg" alt=""><div class="t"><h3>Io</h3>Handel da 6 ciepła<div class="pips"><span class="pip"><svg class="m" role="img" aria-label="Ty"><use href="#y"/></svg></span><span class="pip"><svg class="m" role="img" aria-label="Ola"><use href="#z"/></svg></span><span class="pip e" title="Wolne miejsce"></span></div></div><img class="i" src="../../../assets/resources/heat.png" alt=""><button type="button" class="go act trade" data-say="Statek przywiózł 6 ciepła.">Handluj</button></div>
+<div class="row"><img class="pl" src="../../../assets/colonies-planets/callisto.png" alt=""><div class="t"><h3>Kallisto</h3>Handel da 5 energii<div class="pips"><span class="pip"><svg class="m" role="img" aria-label="Iga"><use href="#f"/></svg></span><span class="pip e" title="Wolne miejsce"></span><span class="pip e" title="Wolne miejsce"></span></div></div><img class="i" src="../../../assets/resources/power.png" alt=""><button type="button" class="go act trade" data-say="Statek przywiózł 5 energii.">Handluj</button></div>
+</div>
+</section>
+
+<section class="pane" data-pane="polityka" hidden>
+<div class="hd"><h2>Polityka</h2><button type="button" class="x" data-go="teraz" aria-label="Zamknij panel">×</button></div>
+<p class="lead">Następne zdarzenie: burza pyłowa, każdy traci 1 energię. Delegat kosztuje 5 M€.</p>
+<div class="rows">
+<div class="row"><img class="pa" src="../../../assets/parties/greens.png" alt=""><div class="t"><h3>Ogrodnicy</h3>Rządzą. 4 M€ za każdą zieleń<div class="pips"><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Ola"><use href="#z"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Ola"><use href="#z"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Neutralny"><use href="#n"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Marek"><use href="#b"/></svg></span></div></div><button type="button" class="go act" data-say="Twój delegat jest w partii Ogrodnicy.">Wyślij</button></div>
+<div class="row"><img class="pa" src="../../../assets/parties/scientists.png" alt=""><div class="t"><h3>Badacze</h3>1 M€ za znacznik nauki<div class="pips"><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Ty"><use href="#y"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Iga"><use href="#f"/></svg></span></div></div><button type="button" class="go act" data-say="Twój delegat jest w partii Badacze.">Wyślij</button></div>
+<div class="row"><img class="pa" src="../../../assets/parties/mars-first.png" alt=""><div class="t"><h3>Osadnicy</h3>1 M€ za budynek<div class="pips"><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Ty"><use href="#y"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Ty"><use href="#y"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Ola"><use href="#z"/></svg></span></div></div><button type="button" class="go act" data-say="Twój delegat jest w partii Osadnicy.">Wyślij</button></div>
+<div class="row"><img class="pa" src="../../../assets/parties/unity.png" alt=""><div class="t"><h3>Unia Orbitalna</h3>1 M€ za znacznik kosmosu<div class="pips"><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Neutralny"><use href="#n"/></svg></span></div></div><button type="button" class="go act" data-say="Twój delegat jest w partii Unia Orbitalna.">Wyślij</button></div>
+<div class="row"><img class="pa" src="../../../assets/parties/kelvinists.png" alt=""><div class="t"><h3>Cieplarze</h3>1 M€ za produkcję ciepła<div class="pips"><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Ty"><use href="#y"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Neutralny"><use href="#n"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Marek"><use href="#b"/></svg></span></div></div><button type="button" class="go act" data-say="Twój delegat jest w partii Cieplarze.">Wyślij</button></div>
+<div class="row"><img class="pa" src="../../../assets/parties/reds.png" alt=""><div class="t"><h3>Strażnicy</h3>Terraformacja kosztuje 3 M€ więcej<div class="pips"><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Ola"><use href="#z"/></svg></span><span class="pip"><img src="../../../assets/misc/delegate.png" alt=""><svg class="m" role="img" aria-label="Neutralny"><use href="#n"/></svg></span></div></div><button type="button" class="go act" data-say="Twój delegat jest w partii Strażnicy.">Wyślij</button></div>
+</div>
+</section>
+
+<section class="pane" data-pane="cele" hidden>
+<div class="hd"><h2>Cele</h2><button type="button" class="x" data-go="teraz" aria-label="Zamknij panel">×</button></div>
+<p class="lead">Tytuł kosztuje 8 M€ i daje 5 punktów. Zostały: <span id="mleft">3</span>.</p>
+<div class="rows">
+<div class="row"><img class="ma" src="../../../assets/ma/mayor.png" alt=""><div class="t"><h3>Burmistrz</h3>1 z 3, miasta<span class="pro" style="--v:33%"></span></div></div>
+<div class="row"><img class="ma" src="../../../assets/ma/gardener.png" alt=""><div class="t"><h3>Ogrodnik</h3>3 z 3, pola zieleni<span class="pro" style="--v:100%"></span></div><button type="button" class="go act" id="claim" data-say="Tytuł zdobyty: Ogrodnik.">8 M€</button></div>
+<div class="row"><img class="ma" src="../../../assets/ma/builder.png" alt=""><div class="t"><h3>Budowniczy</h3>6 z 8, budynki<span class="pro" style="--v:75%"></span></div></div>
+<div class="row"><img class="ma" src="../../../assets/ma/planner.png" alt=""><div class="t"><h3>Planista</h3>8 z 16, karty w ręce<span class="pro" style="--v:50%"></span></div></div>
+<div class="row"><img class="ma" src="../../../assets/ma/terraformer.png" alt=""><div class="t"><h3>Terraformer</h3>27 z 35, WT<span class="pro" style="--v:77%"></span></div></div>
+<div class="row"><img class="ma" src="../../../assets/tiles/colony.png" alt=""><div class="t"><h3>Kolonizator</h3>2 z 3, kolonie<span class="pro" style="--v:67%"></span></div></div>
+</div>
+</section>
+
+<section class="pane" data-pane="gracze" hidden>
+<div class="hd"><div class="seg"><button type="button" data-sub="wynik">Wynik</button><button type="button" data-sub="znaczniki">Znaczniki</button><button type="button" data-sub="log">Dziennik</button></div><button type="button" class="x" data-go="teraz" aria-label="Zamknij panel">×</button></div>
+<div class="sub" data-s="wynik">
+<p class="lead">Kolejność tury: Ty, Ola, Marek, Iga.</p>
+<div class="rows"><table>
+<thead><tr><td></td><th scope="col"><svg class="m" aria-hidden="true"><use href="#y"/></svg><br>Ty</th><th scope="col"><svg class="m" aria-hidden="true"><use href="#z"/></svg><br>Ola</th><th scope="col"><svg class="m" aria-hidden="true"><use href="#b"/></svg><br>Marek</th><th scope="col"><svg class="m" aria-hidden="true"><use href="#f"/></svg><br>Iga</th></tr></thead>
+<tbody>
+<tr><th scope="row"><img class="i" src="../../../assets/resources/tr.png" alt="">WT</th><td>27</td><td>25</td><td class="w">28</td><td>23</td></tr>
+<tr><th scope="row"><span class="vp" aria-hidden="true">PKT</span>Punkty</th><td>32</td><td>30</td><td class="w">33</td><td>26</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/resources/megacredit.png" alt="">Produkcja M€</th><td>12</td><td>15</td><td>9</td><td class="w">18</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tiles/city.png" alt="">Miasta</th><td class="w">1</td><td class="w">1</td><td class="w">1</td><td class="w">1</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tiles/greenery.png" alt="">Zieleń</th><td class="w">3</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/resources/card.png" alt="">Karty w ręce</th><td>8</td><td>6</td><td>4</td><td class="w">9</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tiles/colony.png" alt="">Kolonie</th><td>2</td><td class="w">3</td><td>1</td><td>1</td></tr>
+</tbody>
+</table></div>
+</div>
+<div class="sub" data-s="znaczniki" hidden>
+<p class="lead">Budynki kosztują Cię 1 M€ mniej.</p>
+<div class="rows"><table class="tg">
+<thead><tr><td></td><th scope="col"><svg class="m" aria-hidden="true"><use href="#y"/></svg><br>Ty</th><th scope="col"><svg class="m" aria-hidden="true"><use href="#z"/></svg><br>Ola</th><th scope="col"><svg class="m" aria-hidden="true"><use href="#b"/></svg><br>Marek</th><th scope="col"><svg class="m" aria-hidden="true"><use href="#f"/></svg><br>Iga</th></tr></thead>
+<tbody>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/building.png" alt="">Budynek</th><td class="w">6</td><td>4</td><td>5</td><td>2</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/space.png" alt="">Kosmos</th><td>2</td><td>5</td><td>2</td><td class="w">6</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/science.png" alt="">Nauka</th><td>2</td><td>1</td><td class="w">3</td><td>2</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/power.png" alt="">Energia</th><td>1</td><td class="w">3</td><td>2</td><td>1</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/plant.png" alt="">Roślina</th><td>1</td><td class="w">4</td><td>1</td><td>2</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/microbe.png" alt="">Mikrob</th><td>1</td><td class="w">2</td><td>0</td><td>1</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/animal.png" alt="">Zwierzę</th><td>0</td><td class="w">1</td><td class="w">1</td><td>0</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/earth.png" alt="">Ziemia</th><td>1</td><td>2</td><td class="w">3</td><td>2</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/jovian.png" alt="">Jowisz</th><td>1</td><td>0</td><td>1</td><td class="w">3</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tags/city.png" alt="">Miasto</th><td class="w">1</td><td class="w">1</td><td class="w">1</td><td class="w">1</td></tr>
+</tbody>
+</table></div>
+</div>
+<div class="sub" data-s="log" hidden>
+<ul class="rows log">
+<li><span>Gen. 6</span><svg class="m" aria-hidden="true"><use href="#z"/></svg>Ola: nowe miasto.</li>
+<li><span>Gen. 6</span><svg class="m" aria-hidden="true"><use href="#y"/></svg>Zagrano: Farma wiatrowa.</li>
+<li><span>Gen. 6</span><svg class="m" aria-hidden="true"><use href="#n"/></svg>Twój dochód: 38 M€.</li>
+<li><span>Gen. 5</span><svg class="m" aria-hidden="true"><use href="#z"/></svg>Ola: pas.</li>
+<li><span>Gen. 5</span><svg class="m" aria-hidden="true"><use href="#y"/></svg>Nowa zieleń. Tlen rośnie o 1%.</li>
+<li><span>Gen. 5</span><svg class="m" aria-hidden="true"><use href="#y"/></svg>Zagrano: Deszcz meteorów.</li>
+<li><span>Gen. 5</span><svg class="m" aria-hidden="true"><use href="#z"/></svg>Ola: delegat do Ogrodników.</li>
+<li><span>Gen. 5</span><svg class="m" aria-hidden="true"><use href="#z"/></svg>Ola: nowy ocean.</li>
+<li><span>Gen. 4</span><svg class="m" aria-hidden="true"><use href="#y"/></svg>Zagrano: Osiedle w kraterze.</li>
+<li><span>Gen. 4</span><svg class="m" aria-hidden="true"><use href="#y"/></svg>Zagrano: Winda ładunkowa.</li>
+<li><span>Gen. 4</span><svg class="m" aria-hidden="true"><use href="#z"/></svg>Ola: nowa zieleń.</li>
+<li><span>Gen. 3</span><svg class="m" aria-hidden="true"><use href="#y"/></svg>Zagrano: Hodowla glonów.</li>
+<li><span>Gen. 2</span><svg class="m" aria-hidden="true"><use href="#y"/></svg>Zagrano: Laboratorium gruntu.</li>
+<li><span>Gen. 1</span><svg class="m" aria-hidden="true"><use href="#y"/></svg>Korporacja: Spółdzielnia Halna.</li>
+</ul>
+</div>
+</section>
+</aside>
+
+<nav aria-label="Panele">
+<button type="button" data-go="teraz"><img class="i" src="../../../assets/misc/circle-checkmark.png" alt="">Teraz</button>
+<button type="button" data-go="karty"><img class="i wh" src="../../../assets/sidebar/preferences_cards.png" alt="">Karty</button>
+<button type="button" data-go="akcje"><img class="i wh" src="../../../assets/sidebar/preferences_actions.png" alt="">Akcje</button>
+<button type="button" data-go="kolonie"><img class="i sh" src="../../../assets/sidebar/preferences_colony.png" alt="">Kolonie<i class="dot" id="shipdot" title="Statek czeka"></i></button>
+<button type="button" data-go="polityka"><img class="i" src="../../../assets/parties/parties.png" alt="">Polityka</button>
+<button type="button" data-go="cele"><img class="i" src="../../../assets/ma/terraformer.png" alt="">Cele<i class="dot" id="celdot" title="Tytuł do wzięcia"></i></button>
+<button type="button" data-go="gracze"><span class="quad" aria-hidden="true"><svg class="m"><use href="#y"/></svg><svg class="m"><use href="#z"/></svg><svg class="m"><use href="#b"/></svg><svg class="m"><use href="#f"/></svg></span>Gracze</button>
+</nav>
+</main>
+
+<footer>
+<section class="hw" aria-labelledby="hht">
+<div class="hh"><h2 id="hht">Twoja ręka</h2><span class="cnt" id="cnt">8 kart</span><select class="lt" id="sort" aria-label="Sortuj karty"><option value="">Sortuj</option><option value="c">Wg kosztu</option><option value="ok">Najpierw grywalne</option><option value="tt">Wg typu</option><option value="vp">Wg punktów</option></select><button type="button" class="lt" id="fold" aria-expanded="true" aria-controls="hand">Zwiń karty</button></div>
+<div class="hand" id="hand">
+<button type="button" class="card" data-c="23" data-base="23" data-m="ti" data-mx="2" data-vp="0" data-tt="Kosmos, wydarzenie" data-x="Umieść ocean i podnieś temperaturę o 2°C." data-r="Bez wymagań." data-tile="O"><span class="top"><b>23</b><span class="tags"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"><img class="i" src="../../../assets/tags/event.png" alt="Wydarzenie"></span></span><span class="nm">Lodowa kometa</span><span class="fxs"><span class="fx">1<img class="i" src="../../../assets/tiles/ocean.png" alt="ocean"></span><span class="fx">+2°<img class="i" src="../../../assets/global-parameters/temperature.png" alt="temperatura"></span></span><span class="stat">Do zagrania</span></button>
+<button type="button" class="card" data-c="13" data-base="14" data-m="st" data-mx="3" data-vp="1" data-tt="Budynek, roślina" data-x="Zwiększ produkcję roślin o 2." data-r="Wymaga 4% tlenu, teraz jest 5%."><span class="top"><b>13</b><s>14</s><span class="tags"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"></span></span><span class="nm">Szklarnie w kanionie</span><span class="fxs"><span class="fx p">+2<img class="i" src="../../../assets/resources/plant.png" alt="produkcja roślin"></span><span class="pkt">1 pkt</span></span><span class="stat">Do zagrania</span></button>
+<button type="button" class="card" data-c="10" data-base="11" data-m="st" data-mx="3" data-vp="0" data-tt="Budynek" data-x="Zwiększ produkcję stali o 1. Weź 2 stali." data-r="Bez wymagań."><span class="top"><b>10</b><s>11</s><span class="tags"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></span><span class="nm">Kopalnia regolitu</span><span class="fxs"><span class="fx p">+1<img class="i" src="../../../assets/resources/steel.png" alt="produkcja stali"></span><span class="fx">+2<img class="i" src="../../../assets/resources/steel.png" alt="stal"></span></span><span class="stat">Do zagrania</span></button>
+<button type="button" class="card" data-c="8" data-base="8" data-vp="0" data-no="Brakuje 2°C" data-tt="Roślina" data-x="Zwiększ produkcję roślin o 1. Weź 3 rośliny." data-r="Wymaga −12°C, teraz jest −14°C."><span class="top"><b>8</b><span class="tags"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"></span></span><span class="nm">Mchy pionierskie</span><span class="fxs"><span class="fx p">+1<img class="i" src="../../../assets/resources/plant.png" alt="produkcja roślin"></span><span class="fx">+3<img class="i" src="../../../assets/resources/plant.png" alt="rośliny"></span></span><span class="stat n">Brakuje 2°C</span></button>
+<button type="button" class="card" data-c="17" data-base="17" data-m="ti" data-mx="2" data-vp="2" data-orb="1" data-tt="Kosmos" data-x="Postaw miasto na orbicie. Zwiększ produkcję tytanu o 1." data-r="Bez wymagań."><span class="top"><b>17</b><span class="tags"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"></span></span><span class="nm">Stacja przeładunkowa</span><span class="fxs"><span class="fx p">+1<img class="i" src="../../../assets/resources/titanium.png" alt="produkcja tytanu"></span><span class="fx">1<img class="i" src="../../../assets/tiles/city.png" alt="miasto"></span><span class="pkt">2 pkt</span></span><span class="stat">Do zagrania</span></button>
+<button type="button" class="card" data-c="19" data-base="20" data-m="st" data-mx="3" data-vp="0" data-tt="Budynek, energia" data-x="Zwiększ produkcję energii o 2 i ciepła o 2." data-r="Bez wymagań."><span class="top"><b>19</b><s>20</s><span class="tags"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"><img class="i" src="../../../assets/tags/power.png" alt="Energia"></span></span><span class="nm">Kominy cieplne</span><span class="fxs"><span class="fx p">+2<img class="i" src="../../../assets/resources/power.png" alt="produkcja energii"></span><span class="fx p">+2<img class="i" src="../../../assets/resources/heat.png" alt="produkcja ciepła"></span></span><span class="stat">Do zagrania</span></button>
+<button type="button" class="card" data-c="8" data-base="9" data-m="st" data-mx="3" data-vp="0" data-tt="Budynek" data-x="Zwiększ produkcję M€ o 2." data-r="Bez wymagań."><span class="top"><b>8</b><s>9</s><span class="tags"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></span><span class="nm">Tabor łazików</span><span class="fxs"><span class="fx p">+2<img class="i" src="../../../assets/resources/megacredit.png" alt="produkcja M€"></span></span><span class="stat">Do zagrania</span></button>
+<button type="button" class="card" data-c="6" data-base="6" data-vp="1" data-no="Brakuje 1% tlenu" data-tt="Roślina" data-x="Zwiększ produkcję roślin o 1." data-r="Wymaga 6% tlenu, teraz jest 5%."><span class="top"><b>6</b><span class="tags"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"></span></span><span class="nm">Porosty skalne</span><span class="fxs"><span class="fx p">+1<img class="i" src="../../../assets/resources/plant.png" alt="produkcja roślin"></span><span class="pkt">1 pkt</span></span><span class="stat n">Brakuje 1% tlenu</span></button>
+</div>
+<button type="button" class="arr l" id="prev" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg><span></span></button>
+<button type="button" class="arr" id="next" hidden><span></span><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg></button>
+</section>
+<section class="turn" aria-label="Tura">
+<span id="acts" role="status">Pozostałe akcje: 2</span>
+<button type="button" class="lt" id="undo">Cofnij</button>
+<button type="button" class="go end" id="end">Zakończ turę</button>
+<details class="demo" id="mk"><summary>Makieta</summary><div>
+<label>Stan ekranu<select class="lt" id="demo"><option value="mine">Twoja tura</option><option value="other">Gra Ola</option><option value="none">Brak akcji</option><option value="O">Połóż ocean</option><option value="G">Połóż zieleń</option><option value="C">Połóż miasto</option><option value="buy">Zakup kart</option></select></label>
+<label for="terra">Zazielenienie Marsa <output id="tout" for="terra"></output><input type="range" id="terra" min="0" max="1" step="0.01"></label>
+<button type="button" class="lt" id="treset">Wróć do stanu gry</button>
+</div></details>
+</section>
+</footer>
+
+<dialog id="dparam" aria-labelledby="dpt">
+<div class="hd"><h2 id="dpt">Parametry planety</h2><button type="button" class="x" data-close aria-label="Zamknij okno">×</button></div>
+<table class="pt">
+<thead><tr><th scope="col">Parametr</th><th scope="col">Teraz</th><th scope="col">Premie</th></tr></thead>
+<tbody>
+<tr><th scope="row"><img class="i" src="../../../assets/global-parameters/temperature.png" alt="">Temperatura</th><td><b>−14°C</b></td><td><span class="ok">✓ Przy −24°C: +1 produkcja ciepła</span><br><span class="ok">✓ Przy −20°C: +1 produkcja ciepła</span><br>Przy 0°C: nowy ocean</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/global-parameters/oxygen.png" alt="">Tlen</th><td><b>5%</b></td><td>Przy 8%: temperatura +2°C</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/tiles/ocean.png" alt="">Oceany</th><td><b>4 z 9</b></td><td>Zostało: 5</td></tr>
+<tr><th scope="row"><img class="i" src="../../../assets/global-parameters/venus.png" alt="">Wenus</th><td><b>8%</b></td><td><span class="ok">✓ Przy 8%: karta</span><br>Przy 16%: 1 WT</td></tr>
+</tbody>
+</table>
+</dialog>
+
+<dialog id="dbuy" aria-labelledby="dbt">
+<div class="hd"><h2 id="dbt">Kup karty na generację 7</h2></div>
+<p class="lead">Dochód: 39 M€. Burza pyłowa: każdy traci 1 energię.<br>Każda karta kosztuje 3 M€. Masz 73 M€.</p>
+<div class="buy">
+<div><span class="top"><span class="fx p">+1<img class="i" src="../../../assets/resources/titanium.png" alt="produkcja tytanu"></span><span class="tags"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></span><h3>Huta tytanu</h3><p>Zwiększ produkcję tytanu o 1.</p><p class="mut">Koszt zagrania 11 M€</p><button type="button" class="go pick" aria-pressed="false">3 M€</button></div>
+<div><span class="top"><span class="fx p">+3<img class="i" src="../../../assets/resources/megacredit.png" alt="produkcja M€"></span><span class="tags"><img class="i" src="../../../assets/tags/space.png" alt="Kosmos"></span></span><h3>Prom towarowy</h3><p>Zwiększ produkcję M€ o 3.</p><p class="mut">Koszt zagrania 16 M€, 1 pkt</p><button type="button" class="go pick" aria-pressed="false">3 M€</button></div>
+<div><span class="top"><span class="fx p">+3<img class="i" src="../../../assets/resources/heat.png" alt="produkcja ciepła"></span><span class="tags"><img class="i" src="../../../assets/tags/building.png" alt="Budynek"></span></span><h3>Odwierty parowe</h3><p>Zwiększ produkcję ciepła o 3.</p><p class="mut">Koszt zagrania 12 M€</p><button type="button" class="go pick" aria-pressed="false">3 M€</button></div>
+<div><span class="top"><span class="fx">+4<img class="i" src="../../../assets/resources/plant.png" alt="rośliny"></span><span class="tags"><img class="i" src="../../../assets/tags/plant.png" alt="Roślina"></span></span><h3>Ogród we mgle</h3><p>Weź 4 rośliny.</p><p class="mut">Koszt zagrania 7 M€, 1 pkt</p><button type="button" class="go pick" aria-pressed="false">3 M€</button></div>
+</div>
+<div class="foot"><button type="button" class="go" id="buyok">Nie kupuj żadnej</button></div>
+</dialog>
+
+<script>
+(function(){
+var B=document.body,$=function(i){return document.getElementById(i)},A=function(s,r){return Array.from((r||document).querySelectorAll(s))};
+var cards=A('#hand .card'),cur=null,u=0,tm,back;
+function say(t,keep){clearTimeout(tm);$('msg').textContent=t;if(t&&!keep)tm=setTimeout(function(){$('msg').textContent=''},3500)}
+function go(to){
+  var p=to.split('/'),pane=document.querySelector('[data-pane="'+p[0]+'"]'),subs=A('[data-s]',pane);
+  B.classList.remove('noside');
+  A('.pane').forEach(function(x){x.hidden=x!==pane});
+  if(subs.length){var s=p[1]||subs[0].dataset.s;subs.forEach(function(x){x.hidden=x.dataset.s!==s});A('[data-sub]',pane).forEach(function(x){x.setAttribute('aria-pressed',x.dataset.sub===s)})}
+  A('nav button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.go===(p[0]==='karta'?'karty':p[0]))});
+  if(p[0]!=='karta'){cur=null;cards.forEach(function(c){c.setAttribute('aria-pressed',false)})}
+}
+function pick(c){
+  if(cur===c&&!B.classList.contains('noside')){go('teraz');return}
+  cur=c;u=+(c.dataset.mx||0);cards.forEach(function(x){x.setAttribute('aria-pressed',x===c)});go('karta');draw();c.scrollIntoView({block:'nearest',inline:'nearest',behavior:calm()});
+}
+function draw(){
+  if(!cur)return;var d=cur.dataset,can=B.dataset.state==='mine',m=d.c-u*(d.m==='st'?2:3);
+  $('cn').textContent=cur.querySelector('.nm').textContent;
+  $('ca').innerHTML=cur.querySelector('.tags').innerHTML;
+  $('ct').textContent=d.tt+(d.vp>0?', na koniec gry '+d.vp+' pkt':'')+'. Koszt '+d.c+' M€'+(d.base!==d.c?' (zamiast '+d.base+')':'')+'.';
+  $('cf').innerHTML=A('.fx',cur).map(function(x){return x.outerHTML}).join('');
+  $('cx').textContent=d.x;$('cr').textContent=d.r+(d.m?'':' Zapłacisz '+m+' M€.');
+  $('cs').hidden=!d.m;
+  if(d.m){$('csi').src='../../../assets/resources/'+(d.m==='st'?'steel':'titanium')+'.png';$('csn').textContent=d.m==='st'?'Stal':'Tytan';$('cu').textContent=u;$('cm').textContent=m+' M€'}
+  $('play').disabled=!can||!!d.no;$('play').textContent=d.no||(can?'Zagraj kartę':'Czekaj na swoją turę');
+}
+function state(s){
+  clearTimeout(back);B.dataset.state=s;$('demo').value=s;var mine=s==='mine',pend='OGC'.indexOf(s)>=0;
+  A('.act').forEach(function(x){x.disabled=!mine||x.dataset.used==='1'});
+  $('pass').disabled=!(mine||s==='none');$('pass').textContent='Pasuj';
+  $('end').disabled=!(mine||s==='none');
+  $('who').textContent=s==='other'?'gra Ola':'twoja tura';$('gen').textContent=s==='buy'?7:6;
+  $('py').classList.toggle('now',s!=='other');$('pz').classList.toggle('now',s==='other');
+  $('acts').textContent={mine:'Pozostałe akcje: 2',other:'Gra Ola.',none:'Brak akcji. Zakończ turę.',buy:'Kup karty.'}[s]||'Wskaż pole na mapie.';
+  $('lead').textContent=pend?'Najpierw wskaż pole na mapie.':s==='none'?'Nie masz już akcji. Zakończ turę.':'Najważniejsze ruchy w tej turze.';
+  say({O:'Wskaż pole na ocean',G:'Wskaż pole na zieleń',C:'Wskaż pole na miasto'}[s]||'',true);
+  if(s==='buy'){if(!$('dbuy').open)$('dbuy').showModal()}else if($('dbuy').open)$('dbuy').close();
+  sell();draw();
+}
+function sell(){var n=A('.sel[aria-pressed=true]').length;$('sell').disabled=!n||B.dataset.state!=='mine';$('sell').textContent=n?'Sprzedaj '+n+' za '+n+' M€':'Wybierz karty'}
+function buy(){var n=A('.pick[aria-pressed=true]').length;$('buyok').textContent=n?'Kup '+n+' za '+n*3+' M€':'Nie kupuj żadnej'}
+function flip(b,on,off){var v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);b.textContent=v?on:off;return v}
+function used(b,t){b.dataset.used='1';b.disabled=true;b.textContent=t}
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.go)go(d.go);
+  if(d.sub)go(b.closest('.pane').dataset.pane+'/'+d.sub);
+  if(d.card)pick(cards[d.card]);
+  if(d.dlg)$(d.dlg).showModal();
+  if('close' in d)b.closest('dialog').close();
+  if('hide' in d){B.classList.add('noside');A('nav button').forEach(function(x){x.setAttribute('aria-pressed',false)})}
+  if(d.set)state(d.set);
+  if(d.say)say(d.say);
+  if('kind' in d){A('#kinds button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});A('#played .row').forEach(function(r){r.hidden=!!d.kind&&r.dataset.k!==d.kind})}
+  if(b.classList.contains('use')){used(b,'Użyta');$('left').textContent=A('.use:not([data-used])').length}
+  if(b.classList.contains('trade')){A('.trade').forEach(function(x){used(x,x===b?'Statek tu jest':'Handluj')});$('shiplead').textContent='Statek wróci w następnej generacji.';$('shiprow').hidden=$('shipdot').hidden=true}
+  if(b.id==='claim'){used(b,'Twój');$('mleft').textContent=2;$('celdot').hidden=true}
+  if(b.classList.contains('sel')){flip(b,'Wybrana','Wybierz');sell()}
+  if(b.classList.contains('pick')){b.parentNode.classList.toggle('on',flip(b,'Wybrana','3 M€'));buy()}
+});
+cards.forEach(function(c){c.setAttribute('aria-pressed',false);c.addEventListener('click',function(){pick(c)})});
+$('less').onclick=function(){u=Math.max(0,u-1);draw()};
+$('more').onclick=function(){u=Math.min(+cur.dataset.mx,u+1);draw()};
+$('play').onclick=function(){var c=cur,n=$('cn').textContent;if(c.dataset.orb)B.classList.add('orbit');go('teraz');if(c.dataset.tile)state(c.dataset.tile);else say('Zagrano: '+n+'.')};
+$('sell').onclick=function(){var n=A('.sel[aria-pressed=true]');n.forEach(function(b){flip(b,'','Wybierz')});sell();say('Sprzedane karty: '+n.length+'.')};
+$('pass').onclick=function(){if(this.textContent==='Pasuj')this.textContent='Na pewno?';else state('buy')};
+$('buyok').onclick=function(){state('mine');go('teraz');say('Generacja 7 trwa. Twoja tura.')};
+$('dbuy').addEventListener('close',function(){if(B.dataset.state==='buy')state('mine')});
+$('end').onclick=function(){state('other');back=setTimeout(function(){state('mine');say('Twoja tura.')},2500)};
+$('undo').onclick=function(){if(B.dataset.state==='other')return;state('mine');say('Cofnięto ostatnią akcję.')};
+$('demo').onchange=function(){state(this.value)};
+$('sort').onchange=function(){
+  var k=this.value,l=cards.slice();
+  if(k)l.sort(function(a,b){a=a.dataset;b=b.dataset;return k==='c'?a.base-b.base:k==='vp'?b.vp-a.vp:k==='ok'?!!a.no-!!b.no:a.tt.localeCompare(b.tt,'pl')});
+  var rows=A('#hlist .row'),by={};rows.forEach(function(r){by[r.querySelector('[data-card]').dataset.card]=r});
+  l.forEach(function(c){$('hand').appendChild(c);$('hlist').appendChild(by[cards.indexOf(c)])});
+  $('hand').scrollLeft=0;edges($('hand'));
+};
+$('fold').onclick=function(){var f=B.classList.toggle('nohand');this.setAttribute('aria-expanded',!f);this.textContent=f?'Rozwiń karty':'Zwiń karty'};
+$('eye').onclick=function(){var v=$('map').classList.toggle('bare');this.setAttribute('aria-pressed',v);this.textContent=this.title=v?'Pokaż kafelki':'Pokaż premie'};
+A('.slots use').forEach(function(s){
+  var r=(s.getAttribute('y')-40)/60,n=9-Math.abs(4-r),i=Math.round((s.getAttribute('x')-312)/69.3+(n-1)/2);
+  s.setAttribute('role','button');s.setAttribute('tabindex','0');s.setAttribute('aria-label','Połóż tutaj, rząd '+(r+1)+', pole '+(i+1));
+  function put(){var k=B.dataset.state;state('mine');say({O:'Nowy ocean. WT rośnie o 1.',G:'Nowa zieleń. Tlen rośnie o 1%.',C:'Miasto założone.'}[k])}
+  s.addEventListener('click',put);s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();put()}});
+});
+
+// przewijanie: klasy m0 (jest coś wcześniej) i m1 (jest coś dalej)
+function calm(){return matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}
+function plural(n){var d=n%10,s=n%100;return n+(n===1?' karta':d>1&&d<5&&(s<12||s>14)?' karty':' kart')}
+var H=$('hand');
+function edges(el){
+  var x=el===H,p=x?el.scrollLeft:el.scrollTop,rest=x?el.scrollWidth-el.clientWidth-p:el.scrollHeight-el.clientHeight-p;
+  el.classList.toggle('m0',p>2);el.classList.toggle('m1',rest>2);
+  if(!x)return;
+  var r=H.getBoundingClientRect(),q=A('.card',H).map(function(c){return c.getBoundingClientRect()});
+  arrow($('prev'),q.filter(function(c){return c.left<r.left-2}).length,'lewo');
+  arrow($('next'),q.filter(function(c){return c.right>r.right+2}).length,'prawo');
+  $('cnt').textContent=plural(q.length);
+}
+function arrow(b,n,side){if(!n&&b===document.activeElement)H.querySelector(side==='lewo'?'.card':'.card:last-child').focus({preventScroll:true});b.hidden=!n;b.querySelector('span').textContent='+'+n;b.setAttribute('aria-label','Przewiń w '+side+', poza widokiem: '+plural(n))}
+var ro=new ResizeObserver(function(l){l.forEach(function(x){edges(x.target)})});
+[H].concat(A('.rows')).forEach(function(el){ro.observe(el);el.addEventListener('scroll',function(){edges(el)},{passive:true})});
+new MutationObserver(function(){A('.rows').forEach(edges)}).observe($('played'),{subtree:true,attributeFilter:['hidden']});
+function slide(k){H.scrollBy({left:k*H.clientWidth*.6,behavior:calm()})}
+$('prev').onclick=function(){slide(-1)};$('next').onclick=function(){slide(1)};
+H.addEventListener('wheel',function(e){
+  if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY)||H.scrollWidth<=H.clientWidth)return;
+  e.preventDefault();H.scrollLeft+=e.deltaY*(e.deltaMode?30:1);
+},{passive:false});
+H.addEventListener('keydown',function(e){
+  var c=e.target.closest('.card'),t=c&&{ArrowRight:c.nextElementSibling,ArrowLeft:c.previousElementSibling,Home:H.firstElementChild,End:H.lastElementChild}[e.key];
+  if(t){e.preventDefault();t.focus()}
+});
+
+// makieta: suwak nadpisuje --terra, w grze liczy ją CSS z --temp, --oxy, --oce
+var M=$('map');
+function terra(v){
+  M.classList.add('scrub');
+  if(v===null)M.style.removeProperty('--terra');else M.style.setProperty('--terra',v);
+  var t=+getComputedStyle(M).getPropertyValue('--terra');$('terra').value=t;$('tout').textContent=Math.round(t*100)+'%';
+  requestAnimationFrame(function(){M.classList.remove('scrub')});
+}
+$('terra').oninput=function(){terra(this.value)};
+$('treset').onclick=function(){terra(null)};
+$('mk').addEventListener('keydown',function(e){if(e.key==='Escape'){this.open=false;this.firstElementChild.focus()}});
+document.addEventListener('pointerdown',function(e){if(!$('mk').contains(e.target)&&!M.contains(e.target))$('mk').open=false});
+
+// ?terra=0..1&go=akcje/zkart&card=0..7&state=O&fold=1&menu=1
+var Q=new URLSearchParams(location.search),v=parseFloat(Q.get('terra'));
+go(document.querySelector('[data-pane="'+CSS.escape((Q.get('go')||'').split('/')[0])+'"]')?Q.get('go'):'teraz');
+state($('demo').querySelector('[value="'+CSS.escape(Q.get('state')||'')+'"]')?Q.get('state'):'mine');
+terra(isNaN(v)?null:Math.min(1,Math.max(0,v)));
+if(cards[Q.get('card')])pick(cards[Q.get('card')]);
+if(Q.get('fold'))$('fold').click();
+$('mk').open=!!Q.get('menu');
+})();
+</script>
+</body>
+</html>

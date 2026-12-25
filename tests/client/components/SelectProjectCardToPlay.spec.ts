@@ -782,12 +782,38 @@ describe('SelectProjectCardToPlay', () => {
     expect(wrapper.findAll('.payments_cards')).has.length(1);
   });
 
+  it('pays for a preselected card without showing the cards', async () => {
+    const wrapper = setupCardForPurchase(
+      CardName.BIRDS, 10,
+      {megacredits: 20, steel: 4},
+      {
+        cards: [
+          {name: CardName.BIRDS, calculatedCost: 10},
+          {name: CardName.REGO_PLASTICS, calculatedCost: 9, reserveUnits: Units.of({steel: 1})},
+        ],
+      },
+      undefined,
+      CardName.REGO_PLASTICS);
+
+    expect(wrapper.find('.payments_cards').exists()).is.false;
+    const tester = new PaymentTester(wrapper);
+    tester.expectPayment({steel: 3, megacredits: 3});
+
+    await tester.clickSave();
+    expect(saveResponse).deep.eq({
+      type: 'projectCard',
+      card: CardName.REGO_PLASTICS,
+      payment: Payment.of({steel: 3, megacredits: 3}),
+    });
+  });
+
   const setupCardForPurchase = function(
     cardName: CardName,
     cardCost: number,
     playerFields: Partial<PublicPlayerModel>,
     playerInputFields: Partial<SelectProjectCardToPlayModel>,
-    options?: {reserveUnits?: Units, canPayWith?: CardModel['standardProjectCanPayWith']}) {
+    options?: {reserveUnits?: Units, canPayWith?: CardModel['standardProjectCanPayWith']},
+    preselectedCard?: CardName) {
     const thisPlayer: Partial<PublicPlayerModel> = Object.assign({
       cards: [{name: cardName, calculatedCost: cardCost}],
       steel: 0,
@@ -836,6 +862,7 @@ describe('SelectProjectCardToPlay', () => {
         },
         showsave: true,
         showtitle: true,
+        preselectedCard,
       },
     });
   };

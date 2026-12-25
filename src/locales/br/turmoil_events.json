@@ -34,5 +34,15 @@
   "Gain 2 M€ for each city tile (max 5) and influence.": "Ganhe 2 M€ por tile de cidade (máx. 5) e influência.",
   "Increase temperature 2 steps. Increase heat production 1 step per influence.": "Aumente a temperatura 2 níveis. Aumente sua produção de calor 1 nível por influência.",
   "Reduce TR 4 steps. Each influence prevents 1 step.": "Diminua seu IT 4 níveis. Cada influência previne 1 nível.",
-  "Diaspora": "Diáspora"
+  "Diaspora": "Diáspora",
+  "Fair Trade Complaint": "Queixa de Comércio Justo",
+  "Lose 1 M€ for each card in your hand over 6 (no limit) reduced by 2 M€ per influence (min 0M€). Draw 2 cards if your hand contains 6 cards or less.": "Perca 1 M€ por cada carta na mão acima de 6 (sem limite), reduzido em 2 M€ por influência (mín. 0 M€). Compre 2 cartas se tiver 6 cartas ou menos na mão.",
+  "Lagging Regulation": "Regulamentação Tardia",
+  "Count crime tags (INCLUDING EVENTS) and ADD influence. Players with the most get 1 corruption and 9 M€. Players with 2nd most get 1 corruption and 3 M€. Min 1 to place. (SOLO: Place 1st with sum of 5 or more.)": "Conte os ícones de crime (INCLUINDO EVENTOS) e SOME a influência. Os jogadores com mais ganham 1 corrupção e 9 M€. Os segundos colocados ganham 1 corrupção e 3 M€. Mínimo de 1 para se classificar. (SOLO: 1º lugar com soma de 5 ou mais.)",
+  "Media Stir": "Agitação na Mídia",
+  "Lose 3 M€ per corruption resource you have (max 5), minus influence. Players with 0 corruption gain 1 TR.": "Perca 3 M€ por cada recurso de corrupção que você tiver (máx. 5), menos a influência. Jogadores sem corrupção ganham 1 IT.",
+  "Migration Underground": "Migração Subterrânea",
+  "Gain 1 M€ production (max 5) for every 2 underworld tokens you own. Each point of influence counts as an extra underworld token.": "Aumente sua produção de M€ 1 nível (máx. 5) por cada 2 fichas subterrâneas que você possuir. Cada ponto de influência conta como uma ficha subterrânea extra.",
+  "Seismic Predictions": "Previsões Sísmicas",
+  "Discard all unclaimed underground resources. Lose 2 M€ for each building tag (max 7) minus influence and claimed underground resource tokens.": "Descarte todos os recursos subterrâneos não reivindicados. Perca 2 M€ por cada ícone de construção (máx. 7), menos a influência e as fichas de recursos subterrâneos reivindicadas."
 }

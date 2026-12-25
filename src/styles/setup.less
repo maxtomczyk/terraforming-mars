@@ -1,0 +1,131 @@
+// The screens around a game: the start screen, the new game form, the lobby, the end of the game and the game list.
+// They follow docs/design/a2-desktop/reference/S-*.
+// Everyone gets this look, so unlike the desktop game screen, these also have to fit on a phone.
+
+.setup-screen() {
+  .desktop-tokens();
+  // Sizes in the mockups are in px, for a root of 16px.
+  --t-s: 14px;
+  --t-m: 16px;
+
+  color: var(--ink);
+  font-family: FoldingHandFan, Prototype, Arial, "Segoe UI", system-ui, sans-serif;
+  font-size: var(--t-m);
+  line-height: 1.25;
+}
+
+.setup-panel() {
+  box-sizing: border-box;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.setup-heading(@size) {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  filter: none;
+  color: inherit;
+  font-size: @size;
+  font-weight: 400;
+  line-height: 1.1;
+  text-shadow: none;
+}
+
+// Outweighs `btn`, whose colours are important everywhere.
+.setup-button() {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: inherit !important;
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cell) !important;
+  }
+}
+
+.topmost-start-screen,
+.topmost-create-game-form,
+.topmost-game-home,
+.topmost-games-overview,
+.topmost-the-end {
+  .setup-screen();
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  // Hidden tooltips can stick out past the right edge; don't scroll sideways for them.
+  overflow-x: clip;
+  background: #6d3036 url(./assets/board/mars-landscape.svg) center / cover fixed;
+
+  .main-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    min-height: 0;
+  }
+
+  .notice {
+    position: static;
+    padding: 0 16px 10px;
+    text-align: center;
+  }
+
+  :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .sidebar-item--settings {
+    flex: none;
+    position: relative;
+    bottom: auto;
+    margin: 0;
+    background: var(--panel);
+
+    &:has(.sidebar-item--is-active) {
+      z-index: 3;
+    }
+  }
+
+  .sidebar-item--is-active::after {
+    display: none;
+  }
+
+  .preferences-panel {
+    // `preferences.less` pins it to the bottom of narrow screens.
+    @media only screen and (min-width: 768px) {
+      inset: ~"calc(100% + 6px) 0 auto auto";
+    }
+
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line), 0 24px 80px #000a;
+    color: inherit;
+  }
+}
+
+// The planet that the players made.
+.topmost-the-end:has(.game-end-container--terraformed) {
+  background-color: #2c5a3c;
+  background-image: url(./assets/board/mars-green-landscape.svg);
+}
+
+// The choices of the old alert dialog keep their white window.
+.topmost-start-screen .alert-dialog,
+.topmost-create-game-form .alert-dialog,
+.topmost-game-home .alert-dialog,
+.topmost-games-overview .alert-dialog,
+.topmost-the-end .alert-dialog {
+  color: @text_dark;
+}

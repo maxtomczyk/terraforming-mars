@@ -34,5 +34,15 @@
   "Gain 2 M€ for each city tile (max 5) and influence.": "每有1个城市板块(最多5个)和影响力,获得2 M€",
   "Increase temperature 2 steps. Increase heat production 1 step per influence.": "提升火星温度2级。每有1点影响力,提升1级热能产量",
   "Reduce TR 4 steps. Each influence prevents 1 step.": "降低最多4改造度(TR)。每有1点影响力少降低1改造度(TR)",
-  "Diaspora": "流散"
+  "Diaspora": "流散",
+  "Fair Trade Complaint": "公平贸易投诉",
+  "Lose 1 M€ for each card in your hand over 6 (no limit) reduced by 2 M€ per influence (min 0M€). Draw 2 cards if your hand contains 6 cards or less.": "手牌超过6张时，每多1张失去1 M€(无上限)，每点影响力减少2 M€(最少0 M€)。如果手牌不超过6张，抽2张牌。",
+  "Lagging Regulation": "滞后的监管",
+  "Count crime tags (INCLUDING EVENTS) and ADD influence. Players with the most get 1 corruption and 9 M€. Players with 2nd most get 1 corruption and 3 M€. Min 1 to place. (SOLO: Place 1st with sum of 5 or more.)": "计算犯罪标志(包括事件)并加上影响力。最多的玩家获得1腐败和9 M€。第二多的玩家获得1腐败和3 M€。至少为1才能获得名次。(单人：总和达到5即为第1名)",
+  "Media Stir": "媒体风波",
+  "Lose 3 M€ per corruption resource you have (max 5), minus influence. Players with 0 corruption gain 1 TR.": "你每有1个腐败资源失去3 M€(最多5个)，减去影响力。没有腐败的玩家获得1改造度。",
+  "Migration Underground": "地下迁移",
+  "Gain 1 M€ production (max 5) for every 2 underworld tokens you own. Each point of influence counts as an extra underworld token.": "你每有2个地下标记，M€产量增加1点(最多5点)。每点影响力视为额外1个地下标记。",
+  "Seismic Predictions": "地震预测",
+  "Discard all unclaimed underground resources. Lose 2 M€ for each building tag (max 7) minus influence and claimed underground resource tokens.": "弃掉所有未被占有的地下资源。每个建筑物标志失去2 M€(最多7个)，减去影响力和已占有的地下资源标记。"
 }

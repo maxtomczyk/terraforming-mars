@@ -1,4 +1,5 @@
 import {expect} from 'chai';
+import {vi} from 'vitest';
 import {useFakeLocalStorage} from './components/FakeLocalStorage';
 import {PreferencesManager} from '../../src/client/utils/PreferencesManager';
 
@@ -11,6 +12,7 @@ describe('PreferencesManager', () => {
     instance = PreferencesManager.INSTANCE;
   });
   afterEach(() => {
+    vi.unstubAllGlobals();
     PreferencesManager.resetForTest();
   });
 
@@ -20,6 +22,8 @@ describe('PreferencesManager', () => {
     expect(values.lang).eq('en');
     expect(values.enable_sounds).eq(true);
     expect(values.animated_title).eq(true);
+    expect(values.desktop_ui).eq(true);
+    expect(values.desktop_animations).eq(true);
   });
 
   it('setter updates storage and references', () => {
@@ -62,4 +66,22 @@ describe('PreferencesManager', () => {
 
     expect(values.lang).eq('fr');
   });
+
+  for (const run of [
+    {reducedMotion: false, stored: undefined, expected: true},
+    {reducedMotion: true, stored: undefined, expected: false},
+    {reducedMotion: true, stored: '1', expected: true},
+    {reducedMotion: false, stored: '0', expected: false},
+  ] as const) {
+    it('animates the desktop screen by default unless the system asks for less motion: ' + JSON.stringify(run), () => {
+      vi.stubGlobal('matchMedia', (query: string) => ({matches: run.reducedMotion && query === '(prefers-reduced-motion: reduce)'}));
+      if (run.stored !== undefined) {
+        global.localStorage.setItem('desktop_animations', run.stored);
+      }
+      PreferencesManager.resetForTest();
+
+      expect(PreferencesManager.INSTANCE.values().desktop_animations).eq(run.expected);
+      expect(global.localStorage.getItem('desktop_animations')).eq(run.stored ?? null);
+    });
+  }
 });

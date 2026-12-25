@@ -1,30 +1,72 @@
 <template>
-  <div class="select-initial-cards">
+  <div class="select-initial-cards" :class="{'select-initial-cards--desktop': isDesktop}">
     <ConfirmDialog
       message="Continue without buying any project cards?"
       ref="confirmation"
       @accept="confirmSelection" />
-    <SelectCard :playerView="playerView" :playerinput="corpCardOption" :showtitle="true" :onsave="noop" @cardschanged="corporationChanged" />
-    <div v-if="playerCanChooseAridor" class="player-home-colony-cont">
-      <div v-i18n>These are the colony tiles Aridor may choose from:</div>
-      <div class="discarded-colonies-for-aridor">
-        <div class="player-home-colony small-colony" v-for="colonyName in playerView.game.discardedColonies" :key="colonyName">
-          <Colony :colony="getColony(colonyName)" :active="getColony(colonyName).isActive" />
+    <div class="select-initial-cards-groups" :class="{'select-initial-cards-groups--ceo': hasCeo}">
+      <section class="select-initial-cards-group select-initial-cards-group--corporations" data-test="corporations">
+        <div v-if="isDesktop" class="select-initial-cards-head">
+          <h2>{{ $t('Select a corporation') }}</h2>
         </div>
+        <SelectCard :playerView="playerView" :playerinput="corpCardOption" :showtitle="!isDesktop" :onsave="noop" @cardschanged="corporationChanged">
+          <template v-if="isDesktop" #card="{card}"><SetupCard :card="card" /></template>
+        </SelectCard>
+        <div v-if="playerCanChooseAridor" class="player-home-colony-cont">
+          <div v-i18n>These are the colony tiles Aridor may choose from:</div>
+          <div class="discarded-colonies-for-aridor">
+            <div class="player-home-colony small-colony" v-for="colonyName in playerView.game.discardedColonies" :key="colonyName">
+              <Colony :colony="getColony(colonyName)" :active="getColony(colonyName).isActive" />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section v-if="hasPrelude" class="select-initial-cards-group select-initial-cards-group--preludes" data-test="preludes">
+        <div v-if="isDesktop" class="select-initial-cards-head">
+          <h2>{{ $t('Preludes') }}</h2>
+          <span data-test="count">{{ countOf(selectedPreludes, preludeCardOption) }}</span>
+        </div>
+        <SelectCard :playerView="playerView" :playerinput="preludeCardOption" :showtitle="!isDesktop" :onsave="noop" @cardschanged="preludesChanged">
+          <template v-if="isDesktop" #card="{card}"><SetupCard :card="card" /></template>
+        </SelectCard>
+      </section>
+      <section v-if="hasCeo" class="select-initial-cards-group select-initial-cards-group--ceos" data-test="ceos">
+        <div v-if="isDesktop" class="select-initial-cards-head">
+          <h2>{{ $t('CEO') }}</h2>
+          <span data-test="count">{{ countOf(selectedCeos, ceoCardOption) }}</span>
+        </div>
+        <SelectCard :playerView="playerView" :playerinput="ceoCardOption" :showtitle="!isDesktop" :onsave="noop" @cardschanged="ceosChanged">
+          <template v-if="isDesktop" #card="{card}"><SetupCard :card="card" /></template>
+        </SelectCard>
+      </section>
+      <section class="select-initial-cards-group select-initial-cards-group--projects" data-test="projects">
+        <div v-if="isDesktop" class="select-initial-cards-head">
+          <h2>{{ translateTextWithParams('Buy cards for ${0} M€ each', [String(cardCost)]) }}</h2>
+          <span data-test="count">{{ translateTextWithParams('Selected: ${0}, ${1} M€ in total', [String(selectedCards.length), String(selectedCards.length * cardCost)]) }}</span>
+        </div>
+        <SelectCard :playerView="playerView" :playerinput="projectCardOption" :showtitle="!isDesktop" :onsave="noop" @cardschanged="cardsChanged">
+          <template v-if="isDesktop" #card="{card}"><SetupCard :card="card" /></template>
+        </SelectCard>
+      </section>
+    </div>
+    <div :class="{'select-initial-cards-foot': isDesktop}">
+      <template v-if="selectedCorporations.length === 1">
+        <div v-if="isDesktop" class="select-initial-cards-money">
+          <div>{{ $t('You will start with') }}</div>
+          <strong data-test="money">{{ getStartingMegacredits() + getAfterPreludes() }} M€</strong>
+          <span data-test="sum">{{ sum }}</span>
+        </div>
+        <template v-else>
+          <div><span v-i18n>Starting M€:</span> <div class="starting-megacredits">{{ getStartingMegacredits() }}</div></div>
+          <div v-if="hasPrelude"><span v-i18n>After Preludes:</span> <div class="starting-megacredits">{{ getStartingMegacredits() + getAfterPreludes() }}</div></div>
+        </template>
+      </template>
+      <div v-if="warning !== undefined" class="tm-warning">
+        <label class="label label-error">{{ $t(warning) }}</label>
       </div>
+      <!-- :key=warning is a way of validating that the state of the button should change. If the warning changes, or disappears, that's a signal that the button might change. -->
+      <AppButton :disabled="!valid" v-if="showsave" @click="saveIfConfirmed" type="submit" :title="playerinput.buttonLabel" />
     </div>
-    <SelectCard v-if="hasPrelude" :playerView="playerView" :playerinput="preludeCardOption" :onsave="noop" :showtitle="true" @cardschanged="preludesChanged" />
-    <SelectCard v-if="hasCeo" :playerView="playerView" :playerinput="ceoCardOption" :onsave="noop" :showtitle="true" @cardschanged="ceosChanged" />
-    <SelectCard :playerView="playerView" :playerinput="projectCardOption" :onsave="noop" :showtitle="true" @cardschanged="cardsChanged" />
-    <template v-if="selectedCorporations.length === 1">
-      <div><span v-i18n>Starting M€:</span> <div class="starting-megacredits">{{ getStartingMegacredits() }}</div></div>
-      <div v-if="hasPrelude"><span v-i18n>After Preludes:</span> <div class="starting-megacredits">{{ getStartingMegacredits() + getAfterPreludes() }}</div></div>
-    </template>
-    <div v-if="warning !== undefined" class="tm-warning">
-      <label class="label label-error">{{ $t(warning) }}</label>
-    </div>
-    <!-- :key=warning is a way of validating that the state of the button should change. If the warning changes, or disappears, that's a signal that the button might change. -->
-    <AppButton :disabled="!valid" v-if="showsave" @click="saveIfConfirmed" type="submit" :title="playerinput.buttonLabel" />
   </div>
 </template>
 
@@ -39,6 +81,8 @@ import * as constants from '@/common/constants';
 import {PlayerInputModel, SelectCardModel, SelectInitialCardsModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import SelectCard from '@/client/components/SelectCard.vue';
+import SetupCard from '@/client/components/desktop/SetupCard.vue';
+import {translateTextWithParams} from '@/client/directives/i18n';
 import ConfirmDialog from '@/client/components/common/ConfirmDialog.vue';
 import {getPreferences, Preferences, PreferencesManager} from '@/client/utils/PreferencesManager';
 import {Tag} from '@/common/cards/Tag';
@@ -97,6 +141,7 @@ export default defineComponent({
   components: {
     AppButton,
     SelectCard,
+    SetupCard,
     ConfirmDialog,
     Colony,
   },
@@ -202,8 +247,7 @@ export default defineComponent({
       // The ?? 0 is only because ClientCard applies to _all_ cards.
 
       let starting = corporation.startingMegaCredits ?? 0;
-      const cardCost = corporation.cardCost === undefined ? constants.CARD_COST : corporation.cardCost;
-      starting -= this.selectedCards.length * cardCost;
+      starting -= this.selectedCards.length * this.cardCost;
 
       if (corpName === CardName.SAGITTA_FRONTIER_SERVICES) {
         // Effect for playing itself.
@@ -315,11 +359,38 @@ export default defineComponent({
     confirmSelection() {
       this.saveData();
     },
+    /** How many cards of `option` are selected, and how many the player has to select. */
+    countOf(selected: ReadonlyArray<CardName>, option: SelectCardModel): string {
+      return translateTextWithParams('${0} of ${1}', [String(selected.length), String(option.min)]);
+    },
     getColony(colonyName: ColonyName): ColonyModel {
       return simpleColonyModel(colonyName);
     },
   },
   computed: {
+    translateTextWithParams(): typeof translateTextWithParams {
+      return translateTextWithParams;
+    },
+    /** True on the desktop screen. The old view shows the full cards below each other. */
+    isDesktop(): boolean {
+      return this.preferences.desktop_ui;
+    },
+    /** What each project card costs with the selected corporation. */
+    cardCost(): number {
+      const [corporation] = this.selectedCorporations;
+      const cardCost = this.selectedCorporations.length === 1 ? getCardOrThrow(corporation).cardCost : undefined;
+      return cardCost ?? constants.CARD_COST;
+    },
+    /** How the M€ at the start add up, such as "42 − 12 + 20". */
+    sum(): string {
+      const spent = this.selectedCards.length * this.cardCost;
+      const preludes = this.getAfterPreludes();
+      const parts = [String(this.getStartingMegacredits() + spent), `− ${spent}`];
+      if (preludes !== 0) {
+        parts.push(`${preludes > 0 ? '+' : '−'} ${Math.abs(preludes)}`);
+      }
+      return parts.join(' ');
+    },
     typedRefs(): Refs {
       return this.$refs as Refs;
     },
@@ -379,3 +450,154 @@ function hasOption(options: Array<PlayerInputModel>, title: string): boolean {
   return option !== undefined;
 }
 </script>
+
+<style scoped>
+.select-initial-cards--desktop {
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+
+.select-initial-cards--desktop .select-initial-cards-groups {
+  display: grid;
+  grid-template-columns: 17.5rem 14rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.select-initial-cards--desktop .select-initial-cards-groups--ceo {
+  grid-template-columns: 16rem 13rem 13rem minmax(0, 1fr);
+}
+
+.select-initial-cards--desktop .select-initial-cards-group {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: .9rem;
+  background: var(--panel);
+}
+
+/* Takes the columns of the groups that the game doesn't have. */
+.select-initial-cards--desktop .select-initial-cards-group--projects {
+  grid-column-end: -1;
+}
+
+.select-initial-cards--desktop .select-initial-cards-group--corporations + .select-initial-cards-group--projects {
+  grid-column-start: 2;
+}
+
+.select-initial-cards-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-bottom: .8rem;
+  color: var(--mut);
+}
+
+.select-initial-cards-head h2 {
+  color: var(--ink);
+  font-size: var(--t-l);
+}
+
+/* The colours are those of the cards of the design. `SelectCard` puts each card in a label, after its hidden input. */
+.select-initial-cards--desktop :deep(.wf-component--select-card) {
+  display: grid;
+  gap: .7rem;
+}
+
+.select-initial-cards--desktop .select-initial-cards-group--projects :deep(.wf-component--select-card) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.select-initial-cards--desktop .select-initial-cards-groups--ceo .select-initial-cards-group--projects :deep(.wf-component--select-card) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.select-initial-cards--desktop :deep(.wf-component--select-card > :not(label)) {
+  grid-column: 1 / -1;
+}
+
+.select-initial-cards--desktop :deep(.cardbox) {
+  display: block;
+  margin: 0;
+  cursor: pointer;
+}
+
+.select-initial-cards--desktop :deep(.cardbox:hover .setup-card) {
+  box-shadow: 0 0 0 2px var(--mut);
+}
+
+.select-initial-cards--desktop :deep(input:checked + .setup-card) {
+  box-shadow: 0 0 0 3px var(--acc);
+}
+
+.select-initial-cards--desktop :deep(input:disabled + .setup-card) {
+  box-shadow: none;
+  cursor: default;
+}
+
+/* Stays in sight while the cards scroll. */
+.select-initial-cards-foot {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  position: sticky;
+  z-index: 2;
+  bottom: .6rem;
+  min-height: 4.6rem;
+  padding: .6rem 1.2rem;
+  box-sizing: border-box;
+  border-radius: .9rem;
+  background: var(--panel);
+  box-shadow: 0 0 1.5rem #1c0c1499;
+}
+
+.select-initial-cards-money {
+  color: var(--mut);
+}
+
+.select-initial-cards-money strong {
+  margin-right: .7rem;
+  color: var(--mc);
+  font-size: var(--t-xl);
+  font-weight: 400;
+}
+
+.select-initial-cards-foot .tm-warning {
+  margin-left: auto;
+}
+
+.select-initial-cards-foot .label {
+  padding: 0;
+  background: none;
+  color: var(--he);
+  font-size: 1.05rem;
+}
+
+.select-initial-cards-foot .btn {
+  height: auto;
+  min-height: 3.4rem;
+  margin: 0;
+  padding: 0 1.8rem;
+  border: 0;
+  border-radius: .65rem;
+  background: var(--me) !important;
+  color: #2a0b08 !important;
+  font: inherit;
+  font-size: 1.15rem;
+}
+
+.select-initial-cards-foot .btn:not(.tm-warning + .btn) {
+  margin-left: auto;
+}
+
+.select-initial-cards-foot .btn:hover:enabled {
+  filter: brightness(1.1);
+}
+
+.select-initial-cards-foot .btn:disabled {
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--mut) !important;
+  opacity: 1;
+}
+</style>

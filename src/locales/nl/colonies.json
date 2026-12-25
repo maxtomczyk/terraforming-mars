@@ -18,6 +18,7 @@
 
   "Europa": "",
   "Place an ocean tile": "Plaats een oceaantegel",
+  "Gain 2 M€": "Ontvang 2 M€",
   "Gain 1 unit of production of the type under the track marker": "Verhoog 1 productie van het type onder de spoormarker",
 
   "Ganymede": "",
@@ -31,6 +32,8 @@
 
   "Luna": "",
   "Gain 2 M€ production": "Verhoog je M€-productie met 2",
+  "Gain 3 titanium": "Ontvang 3 titanium",
+  "Gain 1 TR": "Verhoog je TN met 1",
   "Gain n M€": "Ontvang n M€",
 
   "Miranda": "",
@@ -58,6 +61,7 @@
 
   "Hygiea": "",
   "Choose opponent to discard 1 card": "Kies een tegenstander die 1 kaart moet afleggen",
+  "Draw 2 cards": "Trek 2 kaarten",
   "Steal 3 units of the listed type": "Steel 3 eenheden van het aangegeven type",
   "Gain 3 M€": "Ontvang 3 M€",
 
@@ -74,6 +78,7 @@
   "Increase Venus 1 step": "Verhoog Venus met 1 stap",
   "Add n resources to ANY Venus card": "Voeg n grondstoffen toe aan EEN WILLEKEURIGE Venuskaart",
   "Add 1 resource to ANY Venus card": "Voeg 1 grondstof toe aan EEN WILLEKEURIGE Venuskaart",
+  "Draw 1 card": "Trek 1 kaart",
 
   "Pallas": "",
   "Gain +1 influence": "Krijg +1 invloed",
@@ -81,9 +86,35 @@
   "Gain 1 M€ for each delegate in any party": "Ontvang 1 M€ voor elke afgevaardigde in een partij",
 
   "Iapetus II": "",
+  "Gain ${0} energy": "Ontvang ${0} energie",
+  "Gain ${0} steel": "Ontvang ${0} staal",
+  "Gain ${0} titanium": "Ontvang ${0} titanium",
+  "Gain ${0} plants": "Ontvang ${0} planten",
+  "Gain ${0} heat": "Ontvang ${0} warmte",
+  "Gain ${0} M€": "Ontvang ${0} M€",
+  "Gain ${0} TR": "Verhoog je TN met ${0}",
+  "Gain ${0} VP": "Ontvang ${0} OP",
+  "Gain ${0} ${1} production": "Verhoog je ${1}-productie met ${0}",
+  "Steal ${0} ${1}": "Steel ${0} ${1}",
+  "Add ${0} microbes to ANY card": "Voeg ${0} microben toe aan EEN WILLEKEURIGE kaart",
+  "Add ${0} animals to ANY card": "Voeg ${0} dieren toe aan EEN WILLEKEURIGE kaart",
+  "Add ${0} floaters to ANY card": "Voeg ${0} zwevers toe aan EEN WILLEKEURIGE kaart",
+  "Add ${0} asteroids to ANY card": "Voeg ${0} asteroïden toe aan EEN WILLEKEURIGE kaart",
+  "Add ${0} data to ANY card": "Voeg ${0} data toe aan EEN WILLEKEURIGE kaart",
+  "Add ${0} resources to ANY Venus card": "Voeg ${0} grondstoffen toe aan EEN WILLEKEURIGE Venuskaart",
+  "Draw ${0} cards": "Trek ${0} kaarten",
+  "Draw ${0} cards, keep 1": "Trek ${0} kaarten, houd er 1",
+  "Place ${0} delegates": "Plaats ${0} afgevaardigden",
+  "Erode ${0} spaces adjacent to hazard tiles (gaining placement bonuses)": "Erodeer ${0} velden aangrenzend aan gevarentegels (met plaatsingsbonussen)",
+  "Raise any planetary track ${0} steps": "Verhoog een planetair spoor naar keuze met ${0} stappen",
+  "The World Government raises the temperature": "De wereldregering verhoogt de temperatuur",
+  "The World Government raises the oxygen level": "De wereldregering verhoogt het zuurstofniveau",
+  "The World Government places an ocean": "De wereldregering plaatst een oceaan",
   "Add 3 data to ANY card": "Voeg 3 data toe aan EEN WILLEKEURIGE kaart",
   "Add n data to ANY card": "Voeg n data toe aan EEN WILLEKEURIGE kaart",
   "Add 1 data to ANY card": "Voeg 1 data toe aan EEN WILLEKEURIGE kaart",
+  "Add 1 floater to ANY card": "Voeg 1 zwever toe aan EEN WILLEKEURIGE kaart",
+  "Add 1 microbe to ANY card": "Voeg 1 microbe toe aan EEN WILLEKEURIGE kaart",
 
   "Kuiper": "",
   "Add 2 asteroids to ANY card": "Voeg 2 asteroïden toe aan EEN WILLEKEURIGE kaart",
@@ -95,6 +126,7 @@
   "Gain 1 M€ per 3 Earth tags in play": "Ontvang 1 M€ per 3 Aardelabels in het spel",
 
   "Deimos": "",
+  "Leavitt II": "Leavitt-station II",
   "Place a hazard tile next to no other tile": "Plaats een gevarentegel niet naast een andere tegel",
   "Erode n spaces adjacent to hazard tiles (gaining placement bonuses)": "Erodeer n velden aangrenzend aan gevarentegels (met plaatsingsbonussen)",
   "Gain 1 M€ per hazard tile on Mars": "Ontvang 1 M€ per gevarentegel op Mars",

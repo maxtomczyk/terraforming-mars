@@ -1,44 +1,6 @@
-.create-game-player {
-  padding: 25px;
-  margin: 10px 0px 10px 15px
-}
-
-.create-game--block {
-  margin: 16px 16px 0 18px;
-  padding: 20px;
-  border-radius: 10px;
-  background: black;
-}
-
-.create-game-form {
-  padding-top: 5px;
-}
-
-.create_game_form {
-  margin: 40px 5px;
-  padding-left: 15px;
-  text-align: left;
-  width: 100%;
-}
-
-.create-game-corporation {
-  padding: 0 0 25px 25px;
-}
-
-.create-game-corporations-count {
-  width: 80px;
-  margin-right: 10px;
-  height: 40px;
-  padding-left: 30px;
-}
-
-.player-handicap {
-  width: 80px;
-  margin-right: 10px;
-}
+// The new game form. Follows docs/design/a2-desktop/reference/S-nowa-komputer.dc.html. `setup.less` has the mixins.
 
 .form-input::placeholder {
-  /* Chrome, Firefox, Opera, Safari 10.1+ */
   color: #888888;
   opacity: 1; /* Firefox */
 }
@@ -47,408 +9,445 @@
   text-decoration: none;
 }
 
-.create-game-subsection-label {
-  font-size: 22px;
-  color: gray;
-  padding-top: 10px;
-  padding-bottom: 10px;
+.create-game {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 28px 40px 10px;
+
+  h2 {
+    .setup-heading(22px);
+  }
+
+  a:link,
+  a:visited,
+  a:hover,
+  a:active {
+    color: inherit;
+  }
+}
+
+.create-game-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+
+  h1 {
+    .setup-heading(34px);
+    margin-right: auto;
+  }
+}
+
+.create-game-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-size: var(--t-s);
+
+  a {
+    text-decoration: underline;
+  }
+}
+
+.create-game-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+  // The hidden inputs are placed against this, so that they scroll along.
+  position: relative;
+}
+
+.create-game-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.create-game-panel {
+  .setup-panel();
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  // The label shows the state and the focus of these.
+  input[type="checkbox"]:has(+ label[for]),
+  input[type="radio"]:has(+ label[for]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  > div {
+    position: relative;
+  }
+
+  label[for] {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 50px;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 10px;
+    background: var(--cell);
+    font-size: 17px;
+    line-height: 1.25;
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: inset 0 0 0 1px var(--mut);
+    }
+
+    // Keeps the text away from the switch.
+    > :last-child {
+      margin-right: 8px;
+    }
+  }
+
+  // The switch at the end of each setting that is on or off.
+  input[type="checkbox"] + label[for]::after {
+    content: "";
+    flex: none;
+    width: 48px;
+    height: 28px;
+    margin-left: auto;
+    border-radius: 14px;
+    background: radial-gradient(circle at 14px 50%, var(--ink) 9.5px, transparent 10px);
+    box-shadow: inset 0 0 0 2px var(--line);
+  }
+
+  input[type="checkbox"]:checked + label[for]::after {
+    background: radial-gradient(circle at 34px 50%, var(--on) 9.5px, transparent 10px) var(--acc);
+    box-shadow: none;
+  }
+
+  // These open a window instead.
+  input[type="checkbox"] + label.create-game-opens::after,
+  input[type="checkbox"]:checked + label.create-game-opens::after {
+    content: "›";
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+    color: var(--acc);
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  input[type="text"] {
+    box-sizing: border-box;
+    width: 100%;
+  }
+}
+
+.create-game-list,
+.create-game-segments {
+  input:focus-visible + label {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+
+  input[type="radio"] + label {
+    justify-content: center;
+    background: var(--cell);
+    cursor: pointer;
+  }
+
+  input[type="radio"]:checked + label {
+    background: var(--acc);
+    color: var(--on);
+  }
+}
+
+// What a setting does, under its name.
+.create-game-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  small {
+    color: var(--mut);
+    font-size: var(--t-s);
+  }
+}
+
+.create-game-note {
+  padding: 0 14px;
+  color: var(--mut);
+  font-size: var(--t-s);
+}
+
+.create-game-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--cell);
+  font-size: 17px;
+
+  .create-game-segments input[type="radio"] + label {
+    min-height: 38px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}
+
+.create-game-segments {
+  display: flex;
+  position: relative;
+  gap: 8px;
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .create-game-fan-heading {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-}
 
-.create-game-fan-expansions {
-  display: flex;
-  flex-flow: column nowrap;
-}
-
-// Collapsed, not removed, so the column is already as wide as the expanded section.
-.create-game-fan-expansions--collapsed {
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-}
-
-.create-game-page-container {
-  display: flex;
-  flex-flow: row wrap;
-  background-color: black;
-  border-radius: 10px;
-}
-
-.create-game-page-column {
-  display: flex;
-  flex-flow: column wrap;
-  padding: 20px 10px;
-}
-
-.create-game-page-column-row {
-  display: flex;
-  flex-flow: row nowrap;
-}
-
-
-.create-game-page-column-row > div{
-  flex-grow: 1;
-}
-
-.create-game-page-column input[type="checkbox"] {
-  opacity: 0;
-  position: fixed;
-  width: 0;
-}
-
-.create-game-page-column input:focus-visible + label {
-  outline: 3px solid #ffcc64;
-  outline-offset: 2px;
-}
-.create-game-page-column input[type="radio"] {
-  opacity: 0;
-  position: fixed;
-  width: 0;
-}
-
-.create-game-page-column label {
-  color: #ccc;
-  background-color: @grey_850;
-  padding: 10px 20px 10px 20px;
-  font-family: @font_family_main;
-  font-size: 23px;
-  border-radius: 8px;
-  text-align: center;
-  margin: 4px;
-  min-width: 125px;
-  height: 60px;
-  line-height: 40px;
-  display: flex;
-  justify-content: center;
-}
-
-.create-game-page-column .expansion-button {
-  text-align: left;
-  justify-content: left;
-}
-
-.create-game-page-column label:hover {
-  background-color: rgb(104, 104, 104);
-  cursor: pointer;
-}
-
-.create-game-page-column input[type="radio"]:checked + label {
-  background-color: rgb(199, 199, 199);
-  color: black;
-}
-.create-game-page-column input[type="radio"]:checked + label a {
-  color:black
-}
-
-.create-game-page-column input[type="checkbox"]:checked + label {
-  background-color: rgb(199, 199, 199);
-  color: black;
-}
-.create-game-page-column input[type="checkbox"]:checked + label a {
-  color:black
-}
-
-.create-game-page-column .create-game-board-hexagon {
-  font-size: 30px;
-  vertical-align: top;
-  line-height: 34px;
-  margin-right: 10px;
-}
-
-// stylelint-disable-next-line no-duplicate-selectors
-.create-game-page-column {
-  .create-game-tharsis {
-    color: @board-tharsis;
-  }
-  .create-game-hellas {
-    color: @board-hellas;
-  }
-  .create-game-elysium {
-    color: @board-elysium;
-  }
-  .create-game-utopia-planitia {
-    color: @board-utopia-planitia;
-  }
-  .create-game-amazonis-planitia {
-    color: @board-amazonis-planitia;
-    font-size: 40px;
-  }
-  .create-game-terra-cimmeria {
-    color: @board-terra-cimmeria;
-  }
-  .create-game-vastitas-borealis {
-    color: @board-vastitas-borealis;
+  .btn {
+    .setup-button();
   }
 }
 
-.create-game-expansion-icon {
-  display: inline-block;
-  width: 30px;
-  height: 30px;
-  background-size: 30px 30px;
-  background-position: 0px 0px;
-  background-repeat: no-repeat;
-  vertical-align: middle;
-  margin: 5px 10px 5px 0px;
-}
-
+.create-game input[type="number"],
+.create-game input[type="text"],
 .create-game-player-name {
-  height: 40px;
-  border: none;
-  color: #ccc;
-  text-shadow: 0 0 2px black;
-  border-bottom: none;
-  font-size: 20px;
-  letter-spacing: 1px;
-  font-weight: bold;
-  border-radius: 5px;
-  background: linear-gradient(@grey_850,transparent);
-  background: rgba(0,0,0,.3);
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+
+  &::placeholder {
+    color: var(--mut);
+    opacity: 1;
+  }
 }
 
-.create-game-player-name:focus {
-  border: none;
-  box-shadow: none;
+.create-game-corporations-count {
+  width: 64px;
+  margin-right: 12px;
+}
+
+.create-game-players > .create-game-segments label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 56px;
+  border-radius: 10px;
+  font-size: 24px;
+}
+
+.create-game-player {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--cell);
+  box-shadow: inset 4px 0 0 var(--c);
+}
+
+.create-game-player-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.create-game-player-shape {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.create-game .create-game-player-name {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 44px;
+  font-size: 17px;
+}
+
+.create-game-player-login {
+  flex: 1;
+  line-height: 44px;
+}
+
+.create-game-player-boost {
+  flex: none;
+  color: var(--mut);
+  font-size: var(--t-s);
+
+  .player-handicap {
+    width: 52px;
+    margin-left: 4px;
+  }
 }
 
 .create-game-page-color-row {
   display: flex;
-  flex-flow: row wrap;
-  margin-top: 10px;
-}
-
-.create-game-page-color-row div > input[type="radio"] {
-  opacity: 0;
-  position: fixed;
-  width: 0;
-}
-
-.create-game-page-color-row div > label {
-  display: inline-block;
-  width: 40px;
-  height: 40px;
-  border-radius: 5px;
-  text-align: center;
-  vertical-align: middle;
-  padding: 4px 6px;
-  margin: 0px 0px;
-  cursor: pointer;
-}
-
-.create-game-page-color-row label:hover {
-  background-color:rgba(0,0,0,.1)
-}
-
-
-.create-game-page-color-row input[type="radio"]:checked + label {
-  background-color: rgba(0,0,0,.3);
-}
-
-.create-game-page-column input[type="radio"]:checked + label.label-agenda-style {
   position: relative;
-}
-.create-game-page-column input[type="radio"]:checked + label.label-agenda-style::after {
-  position: absolute;
-  width: 40px;
-  height: 12px;
-  top: -10px;
-  left: 50%;
-  margin-left: -20px;
-  content: " ";
-  background-color: rgb(199, 199, 199);
-}
+  gap: 2px;
 
-.create-game-showVP-options {
-  margin-bottom: 10px;
-}
-
-.create-game-page-column label.label-showVP {
-  min-width: 0;
-  padding: 10px;
-}
-
-.agenda-style-random {
-  width: 105px;
-  min-width: 105px !important;
-}
-
-.agenda-style-chairman {
-  width: 115px;
-  min-width: 115px !important;
-}
-
-.agendas-text {
-  font-size: 22px;
-}
-
-.create-game-colorbox {
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  display: inline-block;
-  text-align: center;
-  vertical-align: text-top;
-}
-
-.create-game-beginner-option-label {
-  margin-top: 15px;
-}
-
-@media only screen and (min-width: 1024px) {
-  .create-game {
-    // Fit the page to the screen: the form panel takes the leftover height and its options
-    // scroll on their own, so the heading, the action bar under the options, and the links
-    // below the panel are always visible. Narrower screens stack the options, which leaves
-    // too little room for this, so the whole page scrolls instead.
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    height: 100dvh;
-
-    > * {
-      flex: none;
-    }
-
-    > .create-game-form {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-
-      > .create-game-options {
-        flex: 1 1 auto;
-        min-height: 0;
-        // Hidden tooltips can stick out past the right edge; don't scroll sideways for them.
-        overflow: hidden auto;
-      }
-
-      > .create-game-action-row {
-        flex: none;
-      }
-    }
-  }
-}
-
-.create-game {
-  > h1 {
-    margin: 0px;
-  }
-
-  // The left padding clears the fixed preferences gear in the bottom-left corner.
-  .discord-invite {
-    padding: 0px 15px 0px 60px;
-    font-size: 20px;
-  }
-
-  .changelog {
-    padding: 0px 15px 0px 60px;
-  }
-
-  .create-game-players-cont {
-    // Keep the gap under the Players heading the same as under the other column headings.
-    > .create-game-page-column {
-      padding-bottom: 0;
-    }
-
-    > .container {
-      margin-top: 0;
-    }
-  }
-
-  // When the whole page scrolls, keep the action buttons pinned to the bottom of the screen.
-  // The row is transparent and lets clicks through, so only the bar itself covers the form.
-  .create-game-action-row {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
     pointer-events: none;
   }
 
-  .create-game-action {
-    width: fit-content;
-    padding: 10px;
-    background: #000000;
-    pointer-events: auto;
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: inset 0 0 0 1px var(--mut);
+    }
   }
 
-  .create-game-action-gap {
-    margin-left: 12px;
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  input:checked + label {
+    box-shadow: inset 0 0 0 2px var(--acc);
+  }
+
+  input:focus-visible + label {
+    outline: 3px solid #fff;
   }
 }
 
-@media only screen and (max-width: 1023px) {
-  .topmost-create-game-form {
-    min-height: 100dvh;
-    overflow-x: clip;
+.create-game-player-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
 
-    .main-container {
-      margin: 0;
-    }
+.create-game-expansion-icon {
+  display: inline-block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background-size: 30px 30px;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  vertical-align: middle;
+  margin: 5px 10px 5px 0;
+}
 
-    .notice {
-      position: static;
-      padding: 16px;
-      text-align: center;
-    }
+.create-game-action-row {
+  .setup-panel();
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  position: sticky;
+  z-index: 2;
+  bottom: 10px;
+  padding: 14px 20px;
+}
+
+.create-game-summary {
+  flex: 1 1 260px;
+}
+
+.create-game-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  .btn {
+    .setup-button();
   }
 
-  .create-game {
-    box-sizing: border-box;
+  .btn.create-game-submit {
+    min-height: 54px;
+    padding: 0 28px;
+    border-radius: 10px;
+    background: var(--me) !important;
+    box-shadow: none;
+    color: #2a0b08 !important;
+    font-size: 18px;
+
+    &:hover:enabled {
+      filter: brightness(1.1);
+    }
+
+    &:disabled {
+      background: none !important;
+      box-shadow: inset 0 0 0 1px var(--line);
+      color: var(--mut) !important;
+      opacity: 1;
+    }
+  }
+}
+
+.create-game-tool {
+  .setup-button();
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 44px;
+
+  input {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    padding: 12px;
+    opacity: 0;
+    cursor: pointer;
   }
 
-  .create-game--block {
-    margin: 16px 0 0;
-    padding: 0px 10px;
+  &:focus-within {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
   }
+}
 
-  .create-game-page-container {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .create-game-page-column {
-    min-width: 0;
-    padding: 16px;
-
-    label {
-      min-height: 52px;
-      height: auto;
-      padding: 6px 12px;
-      font-size: 18px;
-      line-height: 1.25;
-      align-items: center;
-    }
-  }
-
-  .create-game-players-cont {
-    grid-column: 1 / -1;
-  }
-
-  .create-game-action {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-
-    .btn {
-      min-height: 44px;
-    }
-  }
-
-  .create-game-player {
-    width: 100%;
-    padding: 16px;
-  }
+.create-game-remember {
+  margin: 0;
 }
 
 .create-game-custom-preludes-warning {
-  color: red;
+  color: var(--he);
   cursor: pointer;
 }
 
@@ -469,7 +468,7 @@
   padding-left: 0;
 
   > li {
-    margin-bottom: 0.5em;
+    margin-bottom: .5em;
   }
 
   ul {
@@ -478,27 +477,177 @@
 }
 
 .create-game-validation-icon {
-  margin-right: 0.4em;
+  margin-right: .4em;
+}
+
+.create-game .popup-outer {
+  background-color: #1c0c14cc;
+
+  .popup-inner {
+    border: 0;
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line), 0 24px 80px #000a;
+    color: inherit;
+  }
+
+  .popup-header {
+    padding-bottom: 14px;
+    background: var(--panel);
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 400;
+  }
+
+  .close-button,
+  .create-game-board-button {
+    .setup-button();
+  }
+
+  .create-game-board-group {
+    border-color: var(--line);
+  }
+
+  .create-game-board-list > div + div {
+    margin-top: 6px;
+  }
+
+  .create-game-board-mode,
+  .create-game-ma-row {
+    gap: 8px;
+  }
+
+  .corporations-filter-toolbox,
+  .cards-filter-suggest {
+    background: var(--cell);
+  }
+
+  .cards-filter-suggest-item-highlighted {
+    background: var(--line);
+  }
+
+  input.filter,
+  .form-input {
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+  }
 }
 
 // Size the popup to its content rather than PopupPanel's fixed 90vw x 90vh.
 .popup-outer.create-game-validation-popup .popup-inner {
-  width: min(90vw, 800px);
+  width: ~"min(90vw, 800px)";
   height: auto;
   max-height: 90vh;
 }
 
-@media only screen and (max-width: 767px) {
+.create-game-board-hexagon {
+  margin-right: 10px;
+  font-size: 30px;
+  line-height: 1;
 
-  .create-game {
-    h1 {
-      font-size: 28px;
-      line-height: 1.15;
-    }
+  &.create-game-tharsis {
+    color: @board-tharsis;
   }
 
-  .create-game-page-container,
-  .create-game-page-column {
-    display: block;
+  &.create-game-hellas {
+    color: @board-hellas;
+  }
+
+  &.create-game-elysium {
+    color: @board-elysium;
+  }
+
+  &.create-game-utopia-planitia {
+    color: @board-utopia-planitia;
+  }
+
+  &.create-game-amazonis-planitia {
+    color: @board-amazonis-planitia;
+  }
+
+  &.create-game-terra-cimmeria {
+    color: @board-terra-cimmeria;
+  }
+
+  &.create-game-vastitas-borealis {
+    color: @board-vastitas-borealis;
+  }
+}
+
+// With room for the three columns, the page fits the screen: the options scroll between the heading and the summary.
+@media (min-width: 1100px) and (min-height: 600px) {
+  .topmost-create-game-form {
+    height: 100dvh;
+  }
+
+  .create-game-options {
+    flex: 1;
+    min-height: 0;
+    // Room for the focus of what is at the edge.
+    margin: -4px;
+    padding: 4px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mut) transparent;
+  }
+}
+
+@media (max-width: 1099px) {
+  .create-game {
+    padding: 16px 16px 10px;
+  }
+
+  .create-game-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .create-game-column:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .create-game-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .create-game-header h1 {
+    font-size: 28px;
+  }
+
+  .create-game-links {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .create-game-panel {
+    padding: 14px;
+  }
+
+  .create-game .create-game-player-name {
+    flex-basis: 200px;
+  }
+
+  .create-game-summary {
+    display: none;
+  }
+
+  .create-game-action-row {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .create-game-action {
+    justify-content: center;
+  }
+
+  .create-game-action .btn.create-game-submit {
+    flex: 1 0 100%;
   }
 }

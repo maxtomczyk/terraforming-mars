@@ -34,5 +34,15 @@
   "Gain 2 M€ for each city tile (max 5) and influence.": "Cada jugador obtiene 2 M€ por cada loseta de ciudad (máx. 5) y punto de influencia que tenga.",
   "Increase temperature 2 steps. Increase heat production 1 step per influence.": "La temperatura aumenta 2 niveles. Cada jugador aumenta su producción de calor 1 nivel por cada punto de influencia.",
   "Reduce TR 4 steps. Each influence prevents 1 step.": "Cada jugador reduce su VT 4 niveles. Cada punto de influencia evita que se reduzca 1 nivel.",
-  "Diaspora": "Diáspora"
+  "Diaspora": "Diáspora",
+  "Fair Trade Complaint": "Queja de Comercio Justo",
+  "Lose 1 M€ for each card in your hand over 6 (no limit) reduced by 2 M€ per influence (min 0M€). Draw 2 cards if your hand contains 6 cards or less.": "Pierde 1 M€ por cada carta en tu mano por encima de 6 (sin límite), reducido en 2 M€ por influencia (mín. 0 M€). Roba 2 cartas si tienes 6 cartas o menos en la mano.",
+  "Lagging Regulation": "Regulación Rezagada",
+  "Count crime tags (INCLUDING EVENTS) and ADD influence. Players with the most get 1 corruption and 9 M€. Players with 2nd most get 1 corruption and 3 M€. Min 1 to place. (SOLO: Place 1st with sum of 5 or more.)": "Cuenta los símbolos de crimen (INCLUIDOS LOS EVENTOS) y SUMA la influencia. Los jugadores con más obtienen 1 corrupción y 9 M€. Los segundos obtienen 1 corrupción y 3 M€. Mínimo 1 para clasificarse. (SOLITARIO: 1.er puesto con una suma de 5 o más.)",
+  "Media Stir": "Revuelo Mediático",
+  "Lose 3 M€ per corruption resource you have (max 5), minus influence. Players with 0 corruption gain 1 TR.": "Pierde 3 M€ por cada recurso de corrupción que tengas (máx. 5), menos la influencia. Los jugadores sin corrupción ganan 1 VT.",
+  "Migration Underground": "Migración Subterránea",
+  "Gain 1 M€ production (max 5) for every 2 underworld tokens you own. Each point of influence counts as an extra underworld token.": "Aumenta tu producción de M€ 1 nivel (máx. 5) por cada 2 fichas subterráneas que poseas. Cada punto de influencia cuenta como una ficha subterránea adicional.",
+  "Seismic Predictions": "Predicciones Sísmicas",
+  "Discard all unclaimed underground resources. Lose 2 M€ for each building tag (max 7) minus influence and claimed underground resource tokens.": "Descarta todos los recursos subterráneos no reclamados. Pierde 2 M€ por cada símbolo de edificio (máx. 7), menos la influencia y las fichas de recursos subterráneos reclamadas."
 }

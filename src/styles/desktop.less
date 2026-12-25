@@ -1,0 +1,521 @@
+// The desktop game screen (A2). Values come from docs/design/a2-desktop/HANDOFF.md.
+// Less can't evaluate sizes that mix units, so those are escaped with ~"".
+
+// Page-wide rules. `DesktopHome` and `DesktopSetup` put this class on `html` only while they are mounted.
+html.desktop-ui {
+  font-size: ~"clamp(13px, .4rem + min(.65vw, 1vh), 24px)";
+
+  // Spectre hides sideways overflow, which would cut the page off below its minimum width.
+  body {
+    overflow: visible;
+  }
+
+  .main-container {
+    margin: 0;
+  }
+
+  // Would cover the turn region. `GameMenu` shows this text instead.
+  .notice {
+    display: none;
+  }
+}
+
+// The colours and sizes of the design. The screens before the game use them too, see `setup.less`.
+.desktop-tokens() {
+  // Colours
+  --ink: #ffeae0;
+  --mut: #d9b3a8;
+  --panel: #2c1421;
+  --cell: #432030;
+  --line: #6b3a47;
+  --acc: #a9dbf5;
+  --on: #10222e;
+  --me: #ff6a4d;
+  --z: #7ddc8b;
+  --b: #6f9dff;
+  --f: #cf9bff;
+  --mc: #ffd166;
+  --he: #ff8a66;
+  --prod: #8a5236;
+  // Player colours. The game's red, green, blue and purple are dark for a panel, so those are the design's.
+  --player-red: #ff6a4d;
+  --player-green: #7ddc8b;
+  --player-blue: #6f9dff;
+  --player-purple: #cf9bff;
+  --player-yellow: @{player_yellow};
+  --player-black: @{player_black};
+  --player-orange: @{player_orange};
+  --player-pink: @{player_pink};
+  --player-turquoise: @{player_turquoise};
+  --player-clear: @{player_clear};
+  // Not players, but they mark spaces on the map. Bronze marks a protected hazard.
+  --player-neutral: var(--mut);
+  --player-bronze: #b5673a;
+  // Symbols
+  --i-res: 3.1rem;
+  --i-row: 2.7rem;
+  --i-tag: 2.2rem;
+  --i-fx: 2.1rem;
+  --i-par: 2.1rem;
+  --i-tab: 1.8rem;
+  --i-own: 1.25rem;
+  --i-big: 4rem;
+  // Spacing and shape
+  --gap: .7rem;
+  --pad: 1rem;
+  --r: .7rem;
+  --r-s: .5rem;
+  --tap: 2.6rem;
+  // Text
+  --t-s: max(12px, .88rem);
+  --t-m: 1rem;
+  --t-l: 1.25rem;
+  --t-xl: 1.75rem;
+}
+
+#desktop-home {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  // Keeps `DustBackground`, which is behind everything else, in front of the background below.
+  isolation: isolate;
+  // The page scrolls only when the window is smaller than this minimum.
+  min-width: 1024px;
+  height: ~"max(100dvh, 600px)";
+  overflow: clip;
+  background: linear-gradient(#4a2436, #8f4a4a 45%, #5a2430);
+
+  &.desktop-home--plain {
+    background: @grey_900;
+  }
+}
+
+#desktop-home,
+#desktop-setup {
+  .desktop-tokens();
+
+  color: var(--ink);
+  font-family: FoldingHandFan, Prototype, Arial, "Segoe UI", system-ui, sans-serif;
+  font-size: var(--t-m);
+  line-height: 1.2;
+
+  // The keyboard focus. The id outweighs the old components that turn their outline off, like `btn`.
+  :focus-visible,
+  input:focus-visible + .form-icon {
+    outline: 3px solid #fff;
+  }
+
+  // The outline is inside these, and white is hard to see on a light or bright color. A dark line sets it off.
+  .btn:focus-visible,
+  .board-space:focus-visible,
+  .mars-map-toggle--on:focus-visible,
+  .desktop-row-button:not([aria-pressed="true"]):focus-visible {
+    box-shadow: inset 0 0 0 5px var(--on);
+  }
+
+  // The windows of the old components are white.
+  dialog:not(.desktop-window) :focus-visible:not(.btn) {
+    outline-color: var(--on);
+  }
+
+  // The old prompts hide these with `display: none`, which puts them out of reach of the keyboard. What comes after
+  // them shows the choice, and here also the focus. They cover their label, so that the browser scrolls to all of it.
+  .wf-component--select-card label > input,
+  .wf-component--select-party label > input,
+  .payments_cards > input {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+
+    &:focus-visible + * {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+
+  .wf-component--select-party label,
+  .payments_cards {
+    position: relative;
+  }
+}
+
+// `:where` keeps these resets as weak as the global rules they undo, so any class still wins.
+:where(#desktop-home, #desktop-setup, #game-end) h1,
+:where(#desktop-home, #desktop-setup, #game-end) h2 {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  filter: none;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+:where(#desktop-home, #desktop-setup) a:link,
+:where(#desktop-home, #desktop-setup) a:visited,
+:where(#desktop-home, #desktop-setup) a:hover,
+:where(#desktop-home, #desktop-setup) a:active {
+  color: inherit;
+}
+
+// The red of the old prompts is too dark for a panel.
+:where(#desktop-home .desktop-panel-body, #desktop-setup) .card-warning {
+  color: var(--he);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // The components of this screen have their own rules for this. The old ones don't.
+  // The planet and the background follow the preference `desktop_animations`, which the player can turn on anyway.
+  #desktop-home,
+  #desktop-setup {
+    &,
+    *:not(.mars-globe, .mars-globe *, .dust-background, .dust-background *),
+    *::before,
+    *::after {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  // On the old boards, only the animation sets these spaces apart.
+  :where(#desktop-home, #desktop-setup) .board-space--available {
+    outline: 3px solid var(--acc);
+    outline-offset: -3px;
+  }
+
+  :where(#desktop-home, #desktop-setup) .board-log-highlight.highlight {
+    opacity: .6;
+  }
+}
+
+:where(#desktop-home, #desktop-setup) :focus-visible,
+:where(#desktop-home, #desktop-setup) input:focus-visible + .form-icon {
+  outline-offset: 2px;
+}
+
+// These regions scroll, which would cut off an outline around the edge.
+:where(.desktop-panel-body, .desktop-window, .desktop-map-boards) button:focus-visible,
+:where(.desktop-map-boards) .board-space:focus-visible {
+  outline-offset: -3px;
+}
+
+.desktop-header {
+  flex: none;
+  display: flex;
+  gap: var(--gap);
+  padding: var(--gap) var(--pad) 0;
+}
+
+.desktop-game-info,
+.desktop-players {
+  flex: none;
+  border-radius: var(--r);
+  background: var(--panel);
+}
+
+.desktop-game-info {
+  display: flex;
+  align-items: center;
+}
+
+.desktop-players {
+  display: flex;
+  gap: 2px;
+  padding: .25rem;
+}
+
+.desktop-parameters {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--r);
+  background: var(--panel);
+}
+
+.desktop-main {
+  flex: 1;
+  display: flex;
+  gap: var(--gap);
+  min-height: 0;
+  padding: var(--gap) var(--pad);
+}
+
+.desktop-resources {
+  flex: none;
+}
+
+.desktop-map {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.desktop-panel {
+  flex: none;
+  width: ~"clamp(26rem, 29vw, 34rem)";
+  min-height: 0;
+  padding: .6rem .9rem;
+  border-radius: var(--r);
+  background: var(--panel);
+}
+
+// Buttons that switch between the parts of a panel. They stay in place while the list below scrolls.
+.desktop-sections {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  background: var(--panel);
+}
+
+.desktop-section {
+  min-height: var(--tap);
+  padding: 0 .65rem;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: var(--cell);
+    box-shadow: inset 0 -3px 0 var(--acc);
+    color: var(--ink);
+  }
+}
+
+// A list that scrolls. `ScrollCue` tells on which sides there is more, and that side fades.
+//
+// The fades lie on top instead of being a mask, so that what stays in place doesn't fade: `desktop-list-head` and
+// `desktop-list-foot`. Those cover the fade of the list, so they have their own next to them.
+.desktop-list {
+  --fade: 3rem;
+  // Keeps a control that the focus scrolls to clear of the sections, which stay at the top, and of the fades.
+  scroll-padding: ~"calc(var(--tap) + var(--fade)) 0 var(--fade)";
+
+  &--more-before::before,
+  &--more-after::after,
+  &--more-before .desktop-list-head::after,
+  &--more-after .desktop-list-foot::before {
+    content: "";
+    height: var(--fade);
+    background: linear-gradient(to var(--fade-to), var(--panel), transparent);
+    pointer-events: none;
+  }
+
+  &--more-before::before,
+  &--more-before .desktop-list-head::after {
+    --fade-to: bottom;
+  }
+
+  &--more-after::after,
+  &--more-after .desktop-list-foot::before {
+    --fade-to: top;
+  }
+
+  // These take no room, so the length of the list stays the same.
+  &--more-before::before,
+  &--more-after::after {
+    flex: none;
+    display: block;
+    position: sticky;
+  }
+
+  &--more-before::before {
+    z-index: 1;
+    top: 0;
+    margin-bottom: ~"calc(0rem - var(--fade) - var(--list-gap, 0rem))";
+  }
+
+  &--more-after::after {
+    bottom: 0;
+    margin-top: ~"calc(0rem - var(--fade) - var(--list-gap, 0rem))";
+  }
+
+  &--more-before .desktop-list-head::after,
+  &--more-after .desktop-list-foot::before {
+    position: absolute;
+    right: 0;
+    left: 0;
+  }
+
+  &--more-before .desktop-list-head::after {
+    top: 100%;
+  }
+
+  &--more-after .desktop-list-foot::before {
+    bottom: 100%;
+  }
+}
+
+.desktop-lead {
+  margin: 0;
+  color: var(--mut);
+  font-size: var(--t-s);
+}
+
+// An item of a list in the panel: a row, and whatever the row opens.
+.desktop-item {
+  flex: none;
+  border-radius: var(--r);
+  background: var(--cell);
+}
+
+.desktop-row {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 3.45rem;
+  padding: .2rem .5rem .2rem .6rem;
+}
+
+.desktop-row-icon {
+  flex: none;
+  width: var(--i-row);
+  height: var(--i-row);
+  object-fit: contain;
+}
+
+.desktop-row-text {
+  flex: 1;
+  min-width: 0;
+  // Some languages have words longer than the space between the images and the button.
+  overflow-wrap: anywhere;
+  color: var(--mut);
+  font-size: var(--t-s);
+
+  .card-warning {
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+}
+
+.desktop-row-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.desktop-row-button {
+  flex: none;
+  min-width: 5.2rem;
+  min-height: var(--tap);
+  padding: 0 .8rem;
+  border: 0;
+  border-radius: var(--r-s);
+  background: var(--acc);
+  color: var(--on);
+  font: inherit;
+  cursor: pointer;
+
+  // A longer label continues on the next line and leaves the rest of the row to the text.
+  .desktop-row > & {
+    max-width: 45%;
+    overflow-wrap: anywhere;
+  }
+
+  &:hover:enabled {
+    filter: brightness(1.1);
+  }
+
+  &:disabled {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--mut);
+    cursor: default;
+  }
+
+  &[aria-pressed="true"]:enabled {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--acc);
+    color: var(--acc);
+  }
+}
+
+.desktop-rail {
+  flex: none;
+  width: 6rem;
+}
+
+.desktop-footer {
+  flex: none;
+  display: flex;
+  gap: 1.2rem;
+  padding: .4rem var(--pad) .7rem;
+  background: var(--panel);
+}
+
+.desktop-hand {
+  flex: 1;
+  min-width: 0;
+}
+
+.desktop-turn {
+  flex: none;
+  width: 15rem;
+}
+
+// Windows over the screen, each a `dialog`.
+.desktop-window {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 24rem;
+  max-width: ~"calc(100vw - 2.5rem)";
+  height: fit-content;
+  max-height: ~"calc(100dvh - 2rem)";
+  margin: auto;
+  padding: 1rem 1.3rem 1.3rem;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 80px #000a;
+
+  &::backdrop {
+    background: #1c0c1499;
+  }
+}
+
+.desktop-window-head {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: var(--tap);
+
+  h2 {
+    margin-right: auto;
+    font-size: var(--t-l);
+  }
+}
+
+.desktop-window-close {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-s);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cell);
+  }
+}

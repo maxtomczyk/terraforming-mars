@@ -1,20 +1,130 @@
+// The list of all games on the server. `setup.less` has the mixins.
 .games-overview-container {
-  .status-running {
-    display: inline-block; /* Element must be block or inline-block for transform to work well */
-    transform: scaleX(-1);
+  flex: 1;
+  display: flex;
+  box-sizing: border-box;
+  padding: 40px ~"clamp(16px, 8.3vw, 160px)";
+
+  h1 {
+    .setup-heading(34px);
   }
 
-  .status-running::after {
-    content: '🏎️';
+  p {
+    margin: 0;
   }
-  .status-finished:after {
-    content: '🏁';
 
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .status-error:after {
-    content: '⚠️';
+
+  a:link,
+  a:visited,
+  a:hover,
+  a:active {
+    color: inherit;
   }
-  .spectator {
-    background-color: gray;
+}
+
+.games-overview-panel {
+  .setup-panel();
+  flex: 1;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 28px;
+}
+
+.games-overview-home {
+  color: var(--mut);
+  font-size: var(--t-s);
+}
+
+.game-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  box-sizing: border-box;
+  min-height: 60px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--cell);
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-decoration-color: var(--mut);
+    text-underline-offset: 4px;
+
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  // The names line up between the rows.
+  .game-id {
+    flex: 0 0 150px;
+  }
+
+  .player-name {
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 18px;
+  }
+}
+
+.game-overview-status {
+  flex: 0 0 120px;
+  color: var(--mut);
+  font-size: var(--t-s);
+
+  &.status-running {
+    color: var(--acc);
+  }
+
+  &.status-error {
+    color: var(--he);
+  }
+}
+
+.game-overview-players {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.game-overview-shape {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+@media only screen and (max-width: 767px) {
+  .games-overview-container {
+    padding: 16px;
+  }
+
+  .games-overview-panel {
+    padding: 16px;
+  }
+
+  .game-overview-status {
+    flex-basis: 90px;
+  }
+
+  .game-overview-players {
+    flex-basis: 100%;
   }
 }

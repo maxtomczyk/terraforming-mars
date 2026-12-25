@@ -34,5 +34,15 @@
   "Gain 2 M€ for each city tile (max 5) and influence.": "Ottenete 2 M€ per ogni tessera Città in vostro possesso (max 5) e per ogni punto Influenza.",
   "Increase temperature 2 steps. Increase heat production 1 step per influence.": "Incrementate la Temperatura di 2 livelli. Incrementate la Produzione di Calore di 1 livello per ogni punto Influenza.",
   "Reduce TR 4 steps. Each influence prevents 1 step.": "Riducete il TT di 4 livelli. Ogni punto Influenza previene l'abbassamento di 1 livello.",
-  "Diaspora": ""
+  "Diaspora": "",
+  "Fair Trade Complaint": "Protesta per il Commercio Equo",
+  "Lose 1 M€ for each card in your hand over 6 (no limit) reduced by 2 M€ per influence (min 0M€). Draw 2 cards if your hand contains 6 cards or less.": "Perdi 1 M€ per ogni carta nella tua mano oltre la sesta (senza limite), ridotto di 2 M€ per ogni Influenza (min 0 M€). Pesca 2 carte se hai in mano 6 carte o meno.",
+  "Lagging Regulation": "Regolamentazione in Ritardo",
+  "Count crime tags (INCLUDING EVENTS) and ADD influence. Players with the most get 1 corruption and 9 M€. Players with 2nd most get 1 corruption and 3 M€. Min 1 to place. (SOLO: Place 1st with sum of 5 or more.)": "Conta i simboli Crimine (EVENTI INCLUSI) e AGGIUNGI l'Influenza. I giocatori con il totale più alto ottengono 1 Corruzione e 9 M€. I secondi ottengono 1 Corruzione e 3 M€. Minimo 1 per classificarsi. (SOLITARIO: 1° posto con una somma di 5 o più.)",
+  "Media Stir": "Scalpore Mediatico",
+  "Lose 3 M€ per corruption resource you have (max 5), minus influence. Players with 0 corruption gain 1 TR.": "Perdi 3 M€ per ogni tua risorsa Corruzione (max 5), meno l'Influenza. I giocatori senza Corruzione guadagnano 1 TT.",
+  "Migration Underground": "Migrazione Sotterranea",
+  "Gain 1 M€ production (max 5) for every 2 underworld tokens you own. Each point of influence counts as an extra underworld token.": "Incrementa la tua Produzione di M€ di 1 livello (max 5) ogni 2 segnalini sotterranei che possiedi. Ogni punto Influenza conta come un segnalino sotterraneo in più.",
+  "Seismic Predictions": "Previsioni Sismiche",
+  "Discard all unclaimed underground resources. Lose 2 M€ for each building tag (max 7) minus influence and claimed underground resource tokens.": "Scarta tutte le risorse sotterranee non reclamate. Perdi 2 M€ per ogni simbolo Edificio (max 7), meno l'Influenza e i segnalini di risorse sotterranee reclamati."
 }

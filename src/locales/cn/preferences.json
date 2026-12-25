@@ -21,5 +21,11 @@
     "to see changes": "来查看改变",
     "Report a bug": "报告BUG",
     "Experimental UI": "实验性UI",
+    "Symbol Overlay": "符号标识",
+    "Add symbols on top of player colors.": "在玩家颜色上添加符号。",
+    "Animated Title": "动态标题",
+    "Show spinning circle in window title on your turn.": "轮到你时，在窗口标题中显示旋转的圆圈。",
+    "Desktop game screen": "桌面版游戏界面",
+    "Show the whole game on one screen. Only in games with 2 to 5 players, after setup. Otherwise the current view is used.": "在一个屏幕上显示整个游戏。仅适用于2至5人的游戏，且在准备阶段之后。其他情况使用当前界面。",
     "Ok": "好的"
 }

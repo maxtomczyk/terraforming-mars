@@ -14,6 +14,7 @@
     "Effect: You may always pay 7 plants, instead of 8, to place greenery.": "Efekt trwały: Gdy umieszczasz na planszy obszar zieleni, możesz za niego zapłacić 7 jednostkami roślinności (zamiast 8).",
 
 	"HELION": "",
+    "Helion": "",
     "You start with 3 heat production and 42 M€.": "Rozpoczynasz grę z 42 M€. Podnieś swoją produkcję ciepła o 3 poziomy.",
     "Effect: You may use heat as M€. You may not use M€ as heat.": "Efekt trwały: Możesz używać jednostek ciepła zamiast M€. Nie możesz używać jednostek M€ zamiast ciepła.",
 
@@ -22,6 +23,7 @@
     "Effect: Each time you play an event, you gain 2 M€.": "Efekt trwały: Gdy zagrywasz kartę wydarzenia, otrzymujesz 2 M€.",
 
 	"INVENTRIX": "",
+    "Inventrix": "",
     "As your first action in the game, draw 3 cards. Start with 45 M€.": "Rozpoczynasz grę z 45 M€. W ramach swojej pierwszej akcji dobierz 3 karty.",
     "Effect: Your temperature, oxygen, ocean, and Venus requirements are +2 or -2 steps, your choice in each case.": "Efekt trwały: Zagrywając karty, możesz każdorazowo traktować wybrane wskaźniki globalne tak, jakby były o 2 poziomy wyższe lub niższe.",
 
@@ -35,10 +37,12 @@
     "Effect: When any city tile is placed ON MARS, increase your M€ production 1 step. When you place a city tile, gain 3 M€.": "Gdy którykolwiek z graczy umieści obszar miasta na powierzchni Marsa, podnieś swoją produkcję M€ o 1 poziom. Jeśli to Ty umieszczasz obszar miasta, otrzymujesz dodatkowo 3 M€.",
 
 	"THORGATE": "",
+    "ThorGate": "",
     "You start with 1 energy production and 48 M€.": "Rozpoczynasz grę z 48 M€. Podnieś swój poziom produkcji energii o 1.",
     "Effect: When playing a power card OR THE STANDARD PROJECT POWER PLANT, you pay 3 M€ less for it.": "Efekt trwały: Gdy zagrywasz kartę z symbolem Energii lub wykorzystujesz projekt standardowy Elektrownia, płacisz o 3 M€ mniej.",
 
 	"UNITED NATIONS MARS INITIATIVE": "",
+    "United Nations Mars Initiative": "",
     "UNMI": "",
     "You start with 40 M€.": "Rozpoczynasz grę z 40 M€.",
     "Action: If your Terraform Rating was raised this generation, you may pay 3 M€ to raise it 1 step more.": "Akcja: Jeśli podczas tego pokolenia podniosłeś swój Współczynnik Terraformacji, wydaj 3 M€, aby podnieść go o dodatkowy poziom.",
@@ -48,6 +52,7 @@
     "Effect: Each time you place a tile on an area with a steel or titanium placement bonus, increase your steel production 1 step": "Efekt trwały: Gdy otrzymujesz premiowe jednostki stali lub tytanu z pola na planszy, podnieś swoją produkcję stali o 1 poziom.",
 
 	"TERACTOR": "",
+    "Teractor": "",
     "You start with 60 M€.": "Rozpoczynasz grę z 60 M€",
 
     "Saturn Systems": "",

@@ -183,6 +183,7 @@ export function fakePublicPlayerModel(overrides?: RecursivePartial<PublicPlayerM
       detailsCards: [],
       detailsMilestones: [],
       detailsAwards: [],
+      detailsPlanetaryTracks: [],
     },
     victoryPointsByGeneration: [],
     globalParameterSteps: {},

@@ -26,6 +26,12 @@
     "Show sidebar notification": "Показать боковые уведомления",
     "Learner Mode": "Режим изучения",
     "Experimental UI": "Экспериментальный UI",
+    "Symbol Overlay": "Символы на цветах",
+    "Add symbols on top of player colors.": "Добавить символы к цветам игроков.",
+    "Animated Title": "Анимированный заголовок",
+    "Show spinning circle in window title on your turn.": "Показывать вращающийся круг в заголовке окна в ваш ход.",
+    "Desktop game screen": "Игровой экран для компьютера",
+    "Show the whole game on one screen. Only in games with 2 to 5 players, after setup. Otherwise the current view is used.": "Показывать всю игру на одном экране. Только в играх на 2–5 игроков, после подготовки. В остальных случаях используется текущий вид.",
     "Debug View": "Дебаг режим",
     "Report a bug": "Сообщить о баге"
 }

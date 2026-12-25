@@ -1,10 +1,13 @@
 <template>
   <div id="games-overview" class="games-overview-container">
-    <h1><HomeLink>{{ constants.APP_NAME }} — Games Overview</HomeLink></h1>
-    <p v-i18n>The following games are available on this server:</p>
-    <table>
-      <GameOverview v-for="entry in entries" :key="entry.id" :id="entry.id" :game="entry.game" :status="entry.status" />
-    </table>
+    <section class="games-overview-panel">
+      <h1 v-i18n>Games Overview</h1>
+      <p class="games-overview-home"><HomeLink>{{ constants.APP_NAME }}</HomeLink></p>
+      <p v-i18n>The following games are available on this server:</p>
+      <ul>
+        <GameOverview v-for="entry in entries" :key="entry.id" :id="entry.id" :game="entry.game" :status="entry.status" />
+      </ul>
+    </section>
   </div>
 </template>
 

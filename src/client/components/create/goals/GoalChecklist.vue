@@ -90,7 +90,7 @@ function matchesFilter(goal: Goal): boolean {
   break-inside: avoid;
 }
 
-// The popup sits inside .create-game-page-column, whose labels look like buttons. The popup's radios keep that look;
+// The popup sits inside .create-game-list, whose labels look like buttons. The popup's radios keep that look;
 // these checkboxes get spectre's look back.
 .create-game-ma-checklist label.form-checkbox,
 .create-game-ma-checklist label.form-checkbox:hover {

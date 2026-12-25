@@ -1,0 +1,2083 @@
+{
+  "cardsInHand": [
+    {
+      "name": "Mangrove",
+      "calculatedCost": 12
+    },
+    {
+      "name": "Domed Crater",
+      "calculatedCost": 24
+    },
+    {
+      "name": "Jupiter Floating Station",
+      "calculatedCost": 9
+    },
+    {
+      "name": "Thermophiles",
+      "calculatedCost": 9
+    },
+    {
+      "name": "Earth Elevator",
+      "calculatedCost": 43
+    },
+    {
+      "name": "Ants",
+      "calculatedCost": 9
+    },
+    {
+      "name": "Industrial Microbes",
+      "calculatedCost": 12
+    }
+  ],
+  "ceoCardsInHand": [],
+  "dealtCorporationCards": [
+    {
+      "name": "CrediCor",
+      "calculatedCost": 0
+    },
+    {
+      "name": "Robinson Industries",
+      "calculatedCost": 0
+    }
+  ],
+  "dealtPreludeCards": [
+    {
+      "name": "Self-Sufficient Settlement",
+      "calculatedCost": 0
+    },
+    {
+      "name": "Mohole Excavation",
+      "calculatedCost": 0
+    },
+    {
+      "name": "Polar Industries",
+      "calculatedCost": 0
+    },
+    {
+      "name": "Donation",
+      "calculatedCost": 0
+    }
+  ],
+  "dealtCeoCards": [],
+  "dealtProjectCards": [
+    {
+      "name": "Mangrove",
+      "calculatedCost": 12
+    },
+    {
+      "name": "Domed Crater",
+      "calculatedCost": 24
+    },
+    {
+      "name": "Market Manipulation",
+      "calculatedCost": 1
+    },
+    {
+      "name": "Underground Detonations",
+      "calculatedCost": 6
+    },
+    {
+      "name": "Floating Habs",
+      "calculatedCost": 5
+    },
+    {
+      "name": "Virus",
+      "calculatedCost": 1
+    },
+    {
+      "name": "Venusian Insects",
+      "calculatedCost": 5
+    },
+    {
+      "name": "Space Station",
+      "calculatedCost": 10,
+      "discount": [
+        {
+          "tag": "space",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "Recruitment",
+      "calculatedCost": 2
+    },
+    {
+      "name": "Extreme-Cold Fungus",
+      "calculatedCost": 13
+    }
+  ],
+  "draftedCards": [],
+  "game": {
+    "awards": [
+      {
+        "name": "Landlord",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 2
+          },
+          {
+            "color": "red",
+            "score": 1
+          },
+          {
+            "color": "yellow",
+            "score": 2
+          },
+          {
+            "color": "green",
+            "score": 0
+          }
+        ]
+      },
+      {
+        "name": "Scientist",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 1
+          },
+          {
+            "color": "red",
+            "score": 1
+          },
+          {
+            "color": "yellow",
+            "score": 0
+          },
+          {
+            "color": "green",
+            "score": 1
+          }
+        ]
+      },
+      {
+        "name": "Banker",
+        "scores": [
+          {
+            "color": "blue",
+            "score": -1
+          },
+          {
+            "color": "red",
+            "score": 8
+          },
+          {
+            "color": "yellow",
+            "score": 10
+          },
+          {
+            "color": "green",
+            "score": 8
+          }
+        ]
+      },
+      {
+        "name": "Thermalist",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 8
+          },
+          {
+            "color": "red",
+            "score": 7
+          },
+          {
+            "color": "yellow",
+            "score": 3
+          },
+          {
+            "color": "green",
+            "score": 8
+          }
+        ]
+      },
+      {
+        "name": "Miner",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 1
+          },
+          {
+            "color": "red",
+            "score": 5
+          },
+          {
+            "color": "yellow",
+            "score": 18
+          },
+          {
+            "color": "green",
+            "score": 9
+          }
+        ]
+      },
+      {
+        "name": "Venuphile",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 2
+          },
+          {
+            "color": "red",
+            "score": 0
+          },
+          {
+            "color": "yellow",
+            "score": 0
+          },
+          {
+            "color": "green",
+            "score": 1
+          }
+        ]
+      }
+    ],
+    "colonies": [
+      {
+        "colonies": [
+          "blue"
+        ],
+        "isActive": true,
+        "name": "Callisto",
+        "trackPosition": 2,
+        "visitors": []
+      },
+      {
+        "colonies": [],
+        "isActive": true,
+        "name": "Io",
+        "trackPosition": 1,
+        "visitors": []
+      },
+      {
+        "colonies": [],
+        "isActive": true,
+        "name": "Luna",
+        "trackPosition": 2,
+        "visitors": []
+      },
+      {
+        "colonies": [],
+        "isActive": true,
+        "name": "Miranda",
+        "trackPosition": 4,
+        "visitors": []
+      },
+      {
+        "colonies": [],
+        "isActive": true,
+        "name": "Pluto",
+        "trackPosition": 4,
+        "visitors": []
+      },
+      {
+        "colonies": [],
+        "isActive": true,
+        "name": "Triton",
+        "trackPosition": 4,
+        "visitors": []
+      }
+    ],
+    "deckSize": 234,
+    "discardPileSize": 39,
+    "otherDeckSizes": {
+      "corporations": {
+        "drawPile": 24,
+        "discardPile": 4
+      },
+      "preludes": {
+        "drawPile": 19,
+        "discardPile": 8
+      },
+      "globalEvents": {
+        "drawPile": 31,
+        "discardPile": 2
+      }
+    },
+    "discardedColonies": [
+      "Ceres",
+      "Enceladus",
+      "Europa",
+      "Ganymede",
+      "Titan"
+    ],
+    "expectedPurgeTimeMs": 0,
+    "gameAge": 284,
+    "gameOptions": {
+      "altVenusBoard": false,
+      "aresExtremeVariant": false,
+      "boardName": "Tharsis",
+      "bannedCards": [],
+      "draftVariant": false,
+      "expansions": {
+        "corpera": true,
+        "promo": false,
+        "venus": true,
+        "colonies": true,
+        "prelude": true,
+        "prelude2": false,
+        "turmoil": true,
+        "community": false,
+        "ares": false,
+        "moon": false,
+        "pathfinders": false,
+        "ceo": false,
+        "starwars": false,
+        "underworld": false,
+        "deltaProject": false,
+        "extras": false
+      },
+      "fastModeOption": false,
+      "includedCards": [],
+      "includeFanMA": false,
+      "initialDraftVariant": false,
+      "preludeDraftVariant": false,
+      "ceosDraftVariant": false,
+      "politicalAgendasExtension": "Standard",
+      "removeNegativeGlobalEvents": false,
+      "showVP": "yours",
+      "showTimers": true,
+      "shuffleMapOption": false,
+      "solarPhaseOption": false,
+      "soloTR": false,
+      "randomMA": "No randomization",
+      "requiresMoonTrackCompletion": false,
+      "requiresVenusTrackCompletion": false,
+      "twoCorpsVariant": false,
+      "undoOption": true,
+      "aresHazards": true,
+      "customCeos": [],
+      "customColoniesList": [],
+      "customCorporationsList": [],
+      "customPreludes": [],
+      "modularMA": false,
+      "moonStandardProjectVariant": false,
+      "moonStandardProjectVariant1": false,
+      "startingCeos": 3,
+      "startingCorporations": 2,
+      "startingPreludes": 4
+    },
+    "generation": 4,
+    "globalsPerGeneration": [],
+    "isSoloModeWin": false,
+    "isTerraformed": false,
+    "lastSoloGeneration": 12,
+    "milestones": [
+      {
+        "name": "Terraformer",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 19,
+            "claimable": false
+          },
+          {
+            "color": "red",
+            "score": 21,
+            "claimable": false
+          },
+          {
+            "color": "yellow",
+            "score": 20,
+            "claimable": false
+          },
+          {
+            "color": "green",
+            "score": 20,
+            "claimable": false
+          }
+        ]
+      },
+      {
+        "name": "Mayor",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 1,
+            "claimable": false
+          },
+          {
+            "color": "red",
+            "score": 1,
+            "claimable": false
+          },
+          {
+            "color": "yellow",
+            "score": 2,
+            "claimable": false
+          },
+          {
+            "color": "green",
+            "score": 0,
+            "claimable": false
+          }
+        ]
+      },
+      {
+        "name": "Gardener",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 1,
+            "claimable": false
+          },
+          {
+            "color": "red",
+            "score": 0,
+            "claimable": false
+          },
+          {
+            "color": "yellow",
+            "score": 0,
+            "claimable": false
+          },
+          {
+            "color": "green",
+            "score": 0,
+            "claimable": false
+          }
+        ]
+      },
+      {
+        "name": "Builder",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 3,
+            "claimable": false
+          },
+          {
+            "color": "red",
+            "score": 6,
+            "claimable": false
+          },
+          {
+            "color": "yellow",
+            "score": 3,
+            "claimable": false
+          },
+          {
+            "color": "green",
+            "score": 2,
+            "claimable": false
+          }
+        ]
+      },
+      {
+        "name": "Planner",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 7,
+            "claimable": false
+          },
+          {
+            "color": "red",
+            "score": 7,
+            "claimable": false
+          },
+          {
+            "color": "yellow",
+            "score": 7,
+            "claimable": false
+          },
+          {
+            "color": "green",
+            "score": 6,
+            "claimable": false
+          }
+        ]
+      },
+      {
+        "name": "Hoverlord",
+        "scores": [
+          {
+            "color": "blue",
+            "score": 4,
+            "claimable": false
+          },
+          {
+            "color": "red",
+            "score": 0,
+            "claimable": false
+          },
+          {
+            "color": "yellow",
+            "score": 0,
+            "claimable": false
+          },
+          {
+            "color": "green",
+            "score": 2,
+            "claimable": false
+          }
+        ]
+      }
+    ],
+    "name": "Fixture game",
+    "oceans": 3,
+    "oxygenLevel": 1,
+    "passedPlayers": [],
+    "phase": "action",
+    "spaces": [
+      {
+        "id": "c01",
+        "spaceType": "colony",
+        "bonus": []
+      },
+      {
+        "id": "c02",
+        "spaceType": "colony",
+        "bonus": []
+      },
+      {
+        "id": "03",
+        "spaceType": "land",
+        "bonus": [
+          1,
+          1
+        ],
+        "a9": "A1",
+        "tileType": 2,
+        "color": "blue"
+      },
+      {
+        "id": "04",
+        "spaceType": "ocean",
+        "bonus": [
+          1,
+          1
+        ],
+        "a9": "A2",
+        "tileType": 1
+      },
+      {
+        "id": "05",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "A3",
+        "tileType": 2,
+        "color": "red"
+      },
+      {
+        "id": "06",
+        "spaceType": "ocean",
+        "bonus": [
+          3
+        ],
+        "a9": "A4",
+        "tileType": 1
+      },
+      {
+        "id": "07",
+        "spaceType": "ocean",
+        "bonus": [],
+        "a9": "A5",
+        "tileType": 1
+      },
+      {
+        "id": "08",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "B1",
+        "tileType": 0,
+        "color": "blue"
+      },
+      {
+        "id": "09",
+        "spaceType": "land",
+        "bonus": [
+          1
+        ],
+        "a9": "B2",
+        "highlight": "volcanic"
+      },
+      {
+        "id": "10",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "B3"
+      },
+      {
+        "id": "11",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "B4"
+      },
+      {
+        "id": "12",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "B5",
+        "tileType": 2,
+        "color": "yellow"
+      },
+      {
+        "id": "13",
+        "spaceType": "ocean",
+        "bonus": [
+          3,
+          3
+        ],
+        "a9": "B6"
+      },
+      {
+        "id": "14",
+        "spaceType": "land",
+        "bonus": [
+          3
+        ],
+        "a9": "C1",
+        "tileType": 2,
+        "color": "yellow",
+        "highlight": "volcanic"
+      },
+      {
+        "id": "15",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "C2"
+      },
+      {
+        "id": "16",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "C3"
+      },
+      {
+        "id": "17",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "C4"
+      },
+      {
+        "id": "18",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "C5"
+      },
+      {
+        "id": "19",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "C6"
+      },
+      {
+        "id": "20",
+        "spaceType": "land",
+        "bonus": [
+          1
+        ],
+        "a9": "C7"
+      },
+      {
+        "id": "21",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          0
+        ],
+        "a9": "D1",
+        "highlight": "volcanic"
+      },
+      {
+        "id": "22",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "D2"
+      },
+      {
+        "id": "23",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "D3"
+      },
+      {
+        "id": "24",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "D4"
+      },
+      {
+        "id": "25",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "D5"
+      },
+      {
+        "id": "26",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "D6"
+      },
+      {
+        "id": "27",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "D7"
+      },
+      {
+        "id": "28",
+        "spaceType": "ocean",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "D8"
+      },
+      {
+        "id": "29",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E1",
+        "highlight": "volcanic"
+      },
+      {
+        "id": "30",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E2"
+      },
+      {
+        "id": "31",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E3",
+        "highlight": "noctis"
+      },
+      {
+        "id": "32",
+        "spaceType": "ocean",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E4"
+      },
+      {
+        "id": "33",
+        "spaceType": "ocean",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E5"
+      },
+      {
+        "id": "34",
+        "spaceType": "ocean",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E6"
+      },
+      {
+        "id": "35",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E7"
+      },
+      {
+        "id": "36",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E8"
+      },
+      {
+        "id": "37",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "E9"
+      },
+      {
+        "id": "38",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "F1"
+      },
+      {
+        "id": "39",
+        "spaceType": "land",
+        "bonus": [
+          2,
+          2
+        ],
+        "a9": "F2"
+      },
+      {
+        "id": "40",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "F3"
+      },
+      {
+        "id": "41",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "F4"
+      },
+      {
+        "id": "42",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "F5"
+      },
+      {
+        "id": "43",
+        "spaceType": "ocean",
+        "bonus": [
+          2
+        ],
+        "a9": "F6"
+      },
+      {
+        "id": "44",
+        "spaceType": "ocean",
+        "bonus": [
+          2
+        ],
+        "a9": "F7"
+      },
+      {
+        "id": "45",
+        "spaceType": "ocean",
+        "bonus": [
+          2
+        ],
+        "a9": "F8"
+      },
+      {
+        "id": "46",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "G1"
+      },
+      {
+        "id": "47",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "G2"
+      },
+      {
+        "id": "48",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "G3"
+      },
+      {
+        "id": "49",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "G4"
+      },
+      {
+        "id": "50",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "G5"
+      },
+      {
+        "id": "51",
+        "spaceType": "land",
+        "bonus": [
+          2
+        ],
+        "a9": "G6"
+      },
+      {
+        "id": "52",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "G7"
+      },
+      {
+        "id": "53",
+        "spaceType": "land",
+        "bonus": [
+          1,
+          1
+        ],
+        "a9": "H1"
+      },
+      {
+        "id": "54",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "H2"
+      },
+      {
+        "id": "55",
+        "spaceType": "land",
+        "bonus": [
+          3
+        ],
+        "a9": "H3"
+      },
+      {
+        "id": "56",
+        "spaceType": "land",
+        "bonus": [
+          3
+        ],
+        "a9": "H4"
+      },
+      {
+        "id": "57",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "H5"
+      },
+      {
+        "id": "58",
+        "spaceType": "land",
+        "bonus": [
+          0
+        ],
+        "a9": "H6"
+      },
+      {
+        "id": "59",
+        "spaceType": "land",
+        "bonus": [
+          1
+        ],
+        "a9": "J1"
+      },
+      {
+        "id": "60",
+        "spaceType": "land",
+        "bonus": [
+          1,
+          1
+        ],
+        "a9": "J2"
+      },
+      {
+        "id": "61",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "J3"
+      },
+      {
+        "id": "62",
+        "spaceType": "land",
+        "bonus": [],
+        "a9": "J4"
+      },
+      {
+        "id": "63",
+        "spaceType": "ocean",
+        "bonus": [
+          0,
+          0
+        ],
+        "a9": "J5"
+      },
+      {
+        "id": "c71",
+        "spaceType": "colony",
+        "bonus": []
+      },
+      {
+        "id": "c70",
+        "spaceType": "colony",
+        "bonus": []
+      },
+      {
+        "id": "c73",
+        "spaceType": "colony",
+        "bonus": []
+      },
+      {
+        "id": "c72",
+        "spaceType": "colony",
+        "bonus": []
+      }
+    ],
+    "spectatorId": "spectator-id",
+    "step": 0,
+    "temperature": -22,
+    "tags": [
+      "plant",
+      "space",
+      "earth",
+      "venus",
+      "jovian",
+      "microbe",
+      "science",
+      "city",
+      "building",
+      "power",
+      "animal",
+      "wild"
+    ],
+    "turmoil": {
+      "chairman": "yellow",
+      "ruling": "Mars First",
+      "dominant": "Mars First",
+      "parties": [
+        {
+          "name": "Mars First",
+          "partyLeader": "green",
+          "delegates": [
+            {
+              "color": "green",
+              "number": 1
+            },
+            {
+              "color": "blue",
+              "number": 1
+            },
+            {
+              "color": "red",
+              "number": 1
+            },
+            {
+              "color": "yellow",
+              "number": 1
+            }
+          ]
+        },
+        {
+          "name": "Scientists",
+          "partyLeader": "neutral",
+          "delegates": [
+            {
+              "color": "neutral",
+              "number": 2
+            }
+          ]
+        },
+        {
+          "name": "Unity",
+          "delegates": []
+        },
+        {
+          "name": "Greens",
+          "partyLeader": "neutral",
+          "delegates": [
+            {
+              "color": "neutral",
+              "number": 2
+            }
+          ]
+        },
+        {
+          "name": "Reds",
+          "partyLeader": "neutral",
+          "delegates": [
+            {
+              "color": "neutral",
+              "number": 2
+            }
+          ]
+        },
+        {
+          "name": "Kelvinists",
+          "partyLeader": "neutral",
+          "delegates": [
+            {
+              "color": "neutral",
+              "number": 1
+            }
+          ]
+        }
+      ],
+      "lobby": [],
+      "reserve": [
+        {
+          "color": "blue",
+          "number": 6
+        },
+        {
+          "color": "red",
+          "number": 6
+        },
+        {
+          "color": "yellow",
+          "number": 5
+        },
+        {
+          "color": "green",
+          "number": 6
+        },
+        {
+          "color": "neutral",
+          "number": 7
+        }
+      ],
+      "distant": "Volcanic Eruptions",
+      "coming": "Solarnet Shutdown",
+      "current": "Eco Sabotage",
+      "politicalAgendas": {
+        "marsFirst": {
+          "bonusId": "mb01",
+          "policyId": "mp01"
+        },
+        "scientists": {
+          "bonusId": "sb01",
+          "policyId": "sp01"
+        },
+        "unity": {
+          "bonusId": "ub01",
+          "policyId": "up01"
+        },
+        "greens": {
+          "bonusId": "gb01",
+          "policyId": "gp01"
+        },
+        "reds": {
+          "bonusId": "rb01",
+          "policyId": "rp01"
+        },
+        "kelvinists": {
+          "bonusId": "kb01",
+          "policyId": "kp01"
+        }
+      },
+      "policyActionUsers": [
+        {
+          "color": "green",
+          "turmoilPolicyActionUsed": false,
+          "politicalAgendasActionUsedCount": 0
+        },
+        {
+          "color": "blue",
+          "turmoilPolicyActionUsed": false,
+          "politicalAgendasActionUsedCount": 0
+        },
+        {
+          "color": "red",
+          "turmoilPolicyActionUsed": false,
+          "politicalAgendasActionUsedCount": 0
+        },
+        {
+          "color": "yellow",
+          "turmoilPolicyActionUsed": false,
+          "politicalAgendasActionUsedCount": 0
+        }
+      ]
+    },
+    "undoCount": 0,
+    "venusScaleLevel": 4
+  },
+  "id": "p-player2-id",
+  "color": "red",
+  "pickedCorporationCard": [
+    {
+      "name": "CrediCor",
+      "calculatedCost": 0
+    }
+  ],
+  "preludeCardsInHand": [],
+  "requestId": "request-id",
+  "thisPlayer": {
+    "actionsTakenThisRound": 1,
+    "actionsTakenThisGame": 33,
+    "actionsThisGeneration": [],
+    "availableBlueCardActionCount": 0,
+    "cardCost": 3,
+    "cardDiscount": 0,
+    "cardsInHandNbr": 7,
+    "citiesCount": 1,
+    "coloniesCount": 0,
+    "color": "red",
+    "energy": 0,
+    "energyProduction": 0,
+    "fleetSize": 1,
+    "heat": 3,
+    "heatProduction": 4,
+    "influence": 1,
+    "isActive": true,
+    "lastCardPlayed": "Corporate Stronghold",
+    "megacredits": 7,
+    "megacreditProduction": 8,
+    "name": "player2",
+    "needsToResearch": true,
+    "noTagsCount": 1,
+    "plants": 2,
+    "plantProduction": 1,
+    "protectedResources": {
+      "megacredits": "off",
+      "steel": "off",
+      "titanium": "off",
+      "plants": "off",
+      "energy": "off",
+      "heat": "off"
+    },
+    "protectedProduction": {
+      "megacredits": "off",
+      "steel": "off",
+      "titanium": "off",
+      "plants": "off",
+      "energy": "off",
+      "heat": "off"
+    },
+    "tableau": [
+      {
+        "resources": 0,
+        "name": "CrediCor",
+        "calculatedCost": 0
+      },
+      {
+        "resources": 0,
+        "name": "Self-Sufficient Settlement",
+        "calculatedCost": 0
+      },
+      {
+        "resources": 0,
+        "name": "Mohole Excavation",
+        "calculatedCost": 0
+      },
+      {
+        "resources": 0,
+        "name": "Market Manipulation",
+        "calculatedCost": 1
+      },
+      {
+        "resources": 0,
+        "name": "Underground Detonations",
+        "calculatedCost": 6
+      },
+      {
+        "resources": 0,
+        "name": "Lagrange Observatory",
+        "calculatedCost": 9
+      },
+      {
+        "resources": 0,
+        "name": "Spin-off Department",
+        "calculatedCost": 10
+      },
+      {
+        "resources": 0,
+        "name": "ArchaeBacteria",
+        "calculatedCost": 6
+      },
+      {
+        "resources": 0,
+        "name": "Fueled Generators",
+        "calculatedCost": 1
+      },
+      {
+        "resources": 0,
+        "name": "Corporate Stronghold",
+        "calculatedCost": 11
+      }
+    ],
+    "selfReplicatingRobotsCards": [],
+    "steel": 4,
+    "steelProduction": 1,
+    "steelValue": 2,
+    "tags": {
+      "building": 6,
+      "space": 1,
+      "science": 1,
+      "power": 1,
+      "earth": 0,
+      "jovian": 0,
+      "venus": 0,
+      "moon": 0,
+      "mars": 0,
+      "plant": 0,
+      "microbe": 1,
+      "animal": 0,
+      "crime": 0,
+      "city": 2,
+      "wild": 0,
+      "clone": 0,
+      "event": 1
+    },
+    "terraformRating": 21,
+    "timer": {
+      "sumElapsed": 0,
+      "startedAt": 0,
+      "running": true
+    },
+    "titanium": 0,
+    "titaniumProduction": 0,
+    "titaniumValue": 3,
+    "tradesThisGeneration": 0,
+    "underworldData": {
+      "corruption": 0,
+      "tokens": []
+    },
+    "victoryPointsBreakdown": {
+      "terraformRating": 21,
+      "milestones": 0,
+      "awards": 0,
+      "greenery": 0,
+      "city": 0,
+      "escapeVelocity": 0,
+      "moonHabitats": 0,
+      "moonMines": 0,
+      "moonRoads": 0,
+      "planetaryTracks": 0,
+      "victoryPoints": -1,
+      "total": 20,
+      "detailsCards": [
+        {
+          "cardName": "Lagrange Observatory",
+          "victoryPoint": 1
+        },
+        {
+          "cardName": "Corporate Stronghold",
+          "victoryPoint": -2
+        }
+      ],
+      "detailsMilestones": [],
+      "detailsAwards": [],
+      "detailsPlanetaryTracks": [],
+      "negativeVP": -2
+    },
+    "victoryPointsByGeneration": [
+      20,
+      22,
+      21
+    ],
+    "globalParameterSteps": {
+      "oceans": 0,
+      "oxygen": 0,
+      "temperature": 3,
+      "venus": 0,
+      "moon-habitat": 0,
+      "moon-mining": 0,
+      "moon-logistic": 0
+    }
+  },
+  "waitingFor": {
+    "title": "Select space for city tile",
+    "buttonLabel": "Save",
+    "type": "space",
+    "spaces": [
+      "16",
+      "17",
+      "20",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "29",
+      "30",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62"
+    ]
+  },
+  "players": [
+    {
+      "actionsTakenThisRound": 0,
+      "actionsTakenThisGame": 30,
+      "actionsThisGeneration": [],
+      "availableBlueCardActionCount": 2,
+      "cardCost": 3,
+      "cardDiscount": 0,
+      "cardsInHandNbr": 6,
+      "citiesCount": 0,
+      "coloniesCount": 0,
+      "color": "green",
+      "energy": 0,
+      "energyProduction": 0,
+      "fleetSize": 1,
+      "heat": 4,
+      "heatProduction": 4,
+      "influence": 1,
+      "isActive": false,
+      "lastCardPlayed": "Inventors' Guild",
+      "megacredits": 7,
+      "megacreditProduction": 8,
+      "name": "player4",
+      "needsToResearch": true,
+      "noTagsCount": 0,
+      "plants": 4,
+      "plantProduction": 0,
+      "protectedResources": {
+        "megacredits": "off",
+        "steel": "off",
+        "titanium": "off",
+        "plants": "off",
+        "energy": "off",
+        "heat": "off"
+      },
+      "protectedProduction": {
+        "megacredits": "off",
+        "steel": "off",
+        "titanium": "off",
+        "plants": "off",
+        "energy": "off",
+        "heat": "off"
+      },
+      "tableau": [
+        {
+          "resources": 0,
+          "name": "Helion",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Business Empire",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Galilean Mining",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Imported Hydrogen",
+          "calculatedCost": 16
+        },
+        {
+          "resources": 0,
+          "name": "Floater Prototypes",
+          "calculatedCost": 2
+        },
+        {
+          "resources": 0,
+          "name": "Solar Power",
+          "calculatedCost": 11
+        },
+        {
+          "resources": 0,
+          "name": "Fuel Factory",
+          "calculatedCost": 6
+        },
+        {
+          "resources": 2,
+          "name": "Extractor Balloons",
+          "calculatedCost": 21
+        },
+        {
+          "resources": 0,
+          "name": "CEO's Favorite Project",
+          "calculatedCost": 1
+        },
+        {
+          "resources": 0,
+          "name": "Sabotage",
+          "calculatedCost": 1
+        },
+        {
+          "resources": 0,
+          "name": "Inventors' Guild",
+          "calculatedCost": 9
+        }
+      ],
+      "selfReplicatingRobotsCards": [],
+      "steel": 1,
+      "steelProduction": 0,
+      "steelValue": 2,
+      "tags": {
+        "building": 2,
+        "space": 1,
+        "science": 1,
+        "power": 1,
+        "earth": 1,
+        "jovian": 1,
+        "venus": 1,
+        "moon": 0,
+        "mars": 0,
+        "plant": 0,
+        "microbe": 0,
+        "animal": 0,
+        "crime": 0,
+        "city": 0,
+        "wild": 0,
+        "clone": 0,
+        "event": 4
+      },
+      "terraformRating": 20,
+      "timer": {
+        "sumElapsed": 0,
+        "startedAt": 0,
+        "running": false
+      },
+      "titanium": 5,
+      "titaniumProduction": 3,
+      "titaniumValue": 3,
+      "tradesThisGeneration": 0,
+      "underworldData": {
+        "corruption": 0,
+        "tokens": []
+      },
+      "victoryPointsBreakdown": {
+        "terraformRating": 0,
+        "milestones": 0,
+        "awards": 0,
+        "greenery": 0,
+        "city": 0,
+        "escapeVelocity": 0,
+        "moonHabitats": 0,
+        "moonMines": 0,
+        "moonRoads": 0,
+        "planetaryTracks": 0,
+        "victoryPoints": 0,
+        "total": 0,
+        "detailsCards": [],
+        "detailsMilestones": [],
+        "detailsAwards": [],
+        "detailsPlanetaryTracks": [],
+        "negativeVP": 0
+      },
+      "victoryPointsByGeneration": [],
+      "globalParameterSteps": {}
+    },
+    {
+      "actionsTakenThisRound": 0,
+      "actionsTakenThisGame": 41,
+      "actionsThisGeneration": [
+        "Celestic"
+      ],
+      "availableBlueCardActionCount": 1,
+      "cardCost": 3,
+      "cardDiscount": 0,
+      "cardsInHandNbr": 7,
+      "citiesCount": 1,
+      "coloniesCount": 1,
+      "color": "blue",
+      "energy": 2,
+      "energyProduction": 2,
+      "fleetSize": 1,
+      "heat": 6,
+      "heatProduction": 0,
+      "influence": 1,
+      "isActive": false,
+      "lastCardPlayed": "Greenhouses",
+      "megacredits": 4,
+      "megacreditProduction": -1,
+      "name": "player1",
+      "needsToResearch": true,
+      "noTagsCount": 0,
+      "plants": 3,
+      "plantProduction": 3,
+      "protectedResources": {
+        "megacredits": "off",
+        "steel": "off",
+        "titanium": "off",
+        "plants": "off",
+        "energy": "off",
+        "heat": "off"
+      },
+      "protectedProduction": {
+        "megacredits": "off",
+        "steel": "off",
+        "titanium": "off",
+        "plants": "off",
+        "energy": "off",
+        "heat": "off"
+      },
+      "tableau": [
+        {
+          "resources": 4,
+          "name": "Celestic",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Martian Industries",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Early Settlement",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 2,
+          "name": "Nitrite Reducing Bacteria",
+          "calculatedCost": 11
+        },
+        {
+          "resources": 0,
+          "name": "Adaptation Technology",
+          "calculatedCost": 12
+        },
+        {
+          "resources": 0,
+          "name": "Jet Stream Microscrappers",
+          "calculatedCost": 12
+        },
+        {
+          "resources": 0,
+          "name": "Minority Refuge",
+          "calculatedCost": 5
+        },
+        {
+          "resources": 0,
+          "name": "Lunar Mining",
+          "calculatedCost": 11
+        },
+        {
+          "resources": 0,
+          "name": "Algae",
+          "calculatedCost": 10
+        },
+        {
+          "resources": 0,
+          "name": "Land Claim",
+          "calculatedCost": 1
+        },
+        {
+          "resources": 0,
+          "name": "Greenhouses",
+          "calculatedCost": 6
+        }
+      ],
+      "selfReplicatingRobotsCards": [],
+      "steel": 1,
+      "steelProduction": 0,
+      "steelValue": 2,
+      "tags": {
+        "building": 3,
+        "space": 1,
+        "science": 1,
+        "power": 0,
+        "earth": 1,
+        "jovian": 0,
+        "venus": 2,
+        "moon": 0,
+        "mars": 0,
+        "plant": 2,
+        "microbe": 1,
+        "animal": 0,
+        "crime": 0,
+        "city": 1,
+        "wild": 0,
+        "clone": 0,
+        "event": 1
+      },
+      "terraformRating": 19,
+      "timer": {
+        "sumElapsed": 0,
+        "startedAt": 0,
+        "running": false
+      },
+      "titanium": 0,
+      "titaniumProduction": 0,
+      "titaniumValue": 3,
+      "tradesThisGeneration": 0,
+      "underworldData": {
+        "corruption": 0,
+        "tokens": []
+      },
+      "victoryPointsBreakdown": {
+        "terraformRating": 0,
+        "milestones": 0,
+        "awards": 0,
+        "greenery": 0,
+        "city": 0,
+        "escapeVelocity": 0,
+        "moonHabitats": 0,
+        "moonMines": 0,
+        "moonRoads": 0,
+        "planetaryTracks": 0,
+        "victoryPoints": 0,
+        "total": 0,
+        "detailsCards": [],
+        "detailsMilestones": [],
+        "detailsAwards": [],
+        "detailsPlanetaryTracks": [],
+        "negativeVP": 0
+      },
+      "victoryPointsByGeneration": [],
+      "globalParameterSteps": {}
+    },
+    {
+      "actionsTakenThisRound": 1,
+      "actionsTakenThisGame": 33,
+      "actionsThisGeneration": [],
+      "availableBlueCardActionCount": 0,
+      "cardCost": 3,
+      "cardDiscount": 0,
+      "cardsInHandNbr": 7,
+      "citiesCount": 1,
+      "coloniesCount": 0,
+      "color": "red",
+      "energy": 0,
+      "energyProduction": 0,
+      "fleetSize": 1,
+      "heat": 3,
+      "heatProduction": 4,
+      "influence": 1,
+      "isActive": true,
+      "lastCardPlayed": "Corporate Stronghold",
+      "megacredits": 7,
+      "megacreditProduction": 8,
+      "name": "player2",
+      "needsToResearch": true,
+      "noTagsCount": 1,
+      "plants": 2,
+      "plantProduction": 1,
+      "protectedResources": {
+        "megacredits": "off",
+        "steel": "off",
+        "titanium": "off",
+        "plants": "off",
+        "energy": "off",
+        "heat": "off"
+      },
+      "protectedProduction": {
+        "megacredits": "off",
+        "steel": "off",
+        "titanium": "off",
+        "plants": "off",
+        "energy": "off",
+        "heat": "off"
+      },
+      "tableau": [
+        {
+          "resources": 0,
+          "name": "CrediCor",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Self-Sufficient Settlement",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Mohole Excavation",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Market Manipulation",
+          "calculatedCost": 1
+        },
+        {
+          "resources": 0,
+          "name": "Underground Detonations",
+          "calculatedCost": 6
+        },
+        {
+          "resources": 0,
+          "name": "Lagrange Observatory",
+          "calculatedCost": 9
+        },
+        {
+          "resources": 0,
+          "name": "Spin-off Department",
+          "calculatedCost": 10
+        },
+        {
+          "resources": 0,
+          "name": "ArchaeBacteria",
+          "calculatedCost": 6
+        },
+        {
+          "resources": 0,
+          "name": "Fueled Generators",
+          "calculatedCost": 1
+        },
+        {
+          "resources": 0,
+          "name": "Corporate Stronghold",
+          "calculatedCost": 11
+        }
+      ],
+      "selfReplicatingRobotsCards": [],
+      "steel": 4,
+      "steelProduction": 1,
+      "steelValue": 2,
+      "tags": {
+        "building": 6,
+        "space": 1,
+        "science": 1,
+        "power": 1,
+        "earth": 0,
+        "jovian": 0,
+        "venus": 0,
+        "moon": 0,
+        "mars": 0,
+        "plant": 0,
+        "microbe": 1,
+        "animal": 0,
+        "crime": 0,
+        "city": 2,
+        "wild": 0,
+        "clone": 0,
+        "event": 1
+      },
+      "terraformRating": 21,
+      "timer": {
+        "sumElapsed": 0,
+        "startedAt": 0,
+        "running": true
+      },
+      "titanium": 0,
+      "titaniumProduction": 0,
+      "titaniumValue": 3,
+      "tradesThisGeneration": 0,
+      "underworldData": {
+        "corruption": 0,
+        "tokens": []
+      },
+      "victoryPointsBreakdown": {
+        "terraformRating": 21,
+        "milestones": 0,
+        "awards": 0,
+        "greenery": 0,
+        "city": 0,
+        "escapeVelocity": 0,
+        "moonHabitats": 0,
+        "moonMines": 0,
+        "moonRoads": 0,
+        "planetaryTracks": 0,
+        "victoryPoints": -1,
+        "total": 20,
+        "detailsCards": [
+          {
+            "cardName": "Lagrange Observatory",
+            "victoryPoint": 1
+          },
+          {
+            "cardName": "Corporate Stronghold",
+            "victoryPoint": -2
+          }
+        ],
+        "detailsMilestones": [],
+        "detailsAwards": [],
+        "detailsPlanetaryTracks": [],
+        "negativeVP": -2
+      },
+      "victoryPointsByGeneration": [
+        20,
+        22,
+        21
+      ],
+      "globalParameterSteps": {
+        "oceans": 0,
+        "oxygen": 0,
+        "temperature": 3,
+        "venus": 0,
+        "moon-habitat": 0,
+        "moon-mining": 0,
+        "moon-logistic": 0
+      }
+    },
+    {
+      "actionsTakenThisRound": 0,
+      "actionsTakenThisGame": 28,
+      "actionsThisGeneration": [],
+      "availableBlueCardActionCount": 0,
+      "cardCost": 3,
+      "cardDiscount": 0,
+      "cardsInHandNbr": 7,
+      "citiesCount": 2,
+      "coloniesCount": 0,
+      "color": "yellow",
+      "energy": 1,
+      "energyProduction": 1,
+      "fleetSize": 1,
+      "heat": 1,
+      "heatProduction": 1,
+      "influence": 2,
+      "isActive": false,
+      "lastCardPlayed": "Local Heat Trapping",
+      "megacredits": 26,
+      "megacreditProduction": 10,
+      "name": "player3",
+      "needsToResearch": true,
+      "noTagsCount": 3,
+      "plants": 5,
+      "plantProduction": 0,
+      "protectedResources": {
+        "megacredits": "off",
+        "steel": "off",
+        "titanium": "off",
+        "plants": "off",
+        "energy": "off",
+        "heat": "off"
+      },
+      "protectedProduction": {
+        "megacredits": "off",
+        "steel": "off",
+        "titanium": "off",
+        "plants": "off",
+        "energy": "off",
+        "heat": "off"
+      },
+      "tableau": [
+        {
+          "resources": 0,
+          "name": "Tharsis Republic",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Mining Operations",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 0,
+          "name": "Aquifer Turbines",
+          "calculatedCost": 0
+        },
+        {
+          "resources": 2,
+          "name": "Pets",
+          "calculatedCost": 10
+        },
+        {
+          "resources": 0,
+          "name": "Cupola City",
+          "calculatedCost": 16
+        },
+        {
+          "resources": 0,
+          "name": "Hydrogen to Venus",
+          "calculatedCost": 11
+        },
+        {
+          "resources": 0,
+          "name": "Great Escarpment Consortium",
+          "calculatedCost": 6
+        },
+        {
+          "resources": 0,
+          "name": "Community Services",
+          "calculatedCost": 13
+        },
+        {
+          "resources": 0,
+          "name": "Micro-Mills",
+          "calculatedCost": 3
+        },
+        {
+          "resources": 0,
+          "name": "Local Heat Trapping",
+          "calculatedCost": 1
+        }
+      ],
+      "selfReplicatingRobotsCards": [],
+      "steel": 15,
+      "steelProduction": 3,
+      "steelValue": 2,
+      "tags": {
+        "building": 3,
+        "space": 0,
+        "science": 0,
+        "power": 1,
+        "earth": 1,
+        "jovian": 0,
+        "venus": 0,
+        "moon": 0,
+        "mars": 0,
+        "plant": 0,
+        "microbe": 0,
+        "animal": 1,
+        "crime": 0,
+        "city": 1,
+        "wild": 0,
+        "clone": 0,
+        "event": 2
+      },
+      "terraformRating": 20,
+      "timer": {
+        "sumElapsed": 0,
+        "startedAt": 0,
+        "running": false
+      },
+      "titanium": 0,
+      "titaniumProduction": 0,
+      "titaniumValue": 3,
+      "tradesThisGeneration": 0,
+      "underworldData": {
+        "corruption": 0,
+        "tokens": []
+      },
+      "victoryPointsBreakdown": {
+        "terraformRating": 0,
+        "milestones": 0,
+        "awards": 0,
+        "greenery": 0,
+        "city": 0,
+        "escapeVelocity": 0,
+        "moonHabitats": 0,
+        "moonMines": 0,
+        "moonRoads": 0,
+        "planetaryTracks": 0,
+        "victoryPoints": 0,
+        "total": 0,
+        "detailsCards": [],
+        "detailsMilestones": [],
+        "detailsAwards": [],
+        "detailsPlanetaryTracks": [],
+        "negativeVP": 0
+      },
+      "victoryPointsByGeneration": [],
+      "globalParameterSteps": {}
+    }
+  ],
+  "autopass": false
+}

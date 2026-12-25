@@ -1,11 +1,13 @@
 <template>
   <div class="payments-cont">
     <div v-if="showtitle === true">{{ $t(playerinput.title) }}</div>
-    <template v-for="c in cards" :key="c.name">
-      <label v-if="isVisible(c)" class="payments_cards">
-        <input v-if="!c.isDisabled" class="hidden" type="radio" v-model="cardName" :value="c.name">
-        <Card class="cardbox" :card="c" />
-      </label>
+    <template v-if="preselectedCard === undefined">
+      <template v-for="c in cards" :key="c.name">
+        <label v-if="isVisible(c)" class="payments_cards">
+          <input v-if="!c.isDisabled" class="hidden" type="radio" v-model="cardName" :value="c.name">
+          <Card class="cardbox" :card="c" />
+        </label>
+      </template>
     </template>
     <template v-if="card !== undefined && card.additionalProjectCosts">
       <div v-if="card.additionalProjectCosts.aeronGenomicsResources" class="card-warning"
@@ -78,6 +80,12 @@ export default defineComponent({
     showtitle: {
       type: Boolean,
     },
+    /** The card to pay for, for callers that show the cards themselves. Read only once. */
+    preselectedCard: {
+      type: String as () => CardName,
+      required: false,
+      default: undefined,
+    },
   },
   computed: {
     order(): ReadonlyArray<SpendableResource> {
@@ -140,7 +148,7 @@ export default defineComponent({
         CardOrderStorage.getCardOrder(this.playerView.id),
         this.playerinput.cards,
       );
-      card = cards[0];
+      card = this.preselectedCard === undefined ? cards[0] : cards.find((c) => c.name === this.preselectedCard);
     }
     return {
       cardName: card?.name,

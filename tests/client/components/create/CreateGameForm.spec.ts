@@ -335,5 +335,74 @@ describe('CreateGameForm', () => {
     expect(wrapper.find('.create-game-player-name').exists()).is.false;
     expect(wrapper.find('.player-handicap').exists()).is.false;
   });
-});
 
+  /** The labels of the settings that are on. */
+  function switchedOn(wrapper: ReturnType<typeof mountForm>): Array<string> {
+    return wrapper.findAll<HTMLInputElement>('.create-game-list > input[type=checkbox]')
+      .filter((input) => input.element.checked)
+      .map((input) => input.element.id);
+  }
+
+  function mountForm() {
+    return shallowMount(CreateGameForm, {...globalConfig});
+  }
+
+  it('groups the settings in panels', async () => {
+    const wrapper = mountForm();
+    const titles = () => wrapper.findAll('.create-game-panel h2').map((title) => title.text());
+    expect(titles()).deep.eq(['№ of Players', 'Expansions', 'Fan-made', 'Board and rules', 'Options', 'Filter']);
+
+    wrapper.vm.playersCount = 2;
+    await wrapper.vm.$nextTick();
+
+    expect(titles()).includes('Multiplayer Options');
+    expect(wrapper.findAll('.create-game-player')).has.length(2);
+  });
+
+  it('every setting has a label that switches it', async () => {
+    const wrapper = mountForm();
+    wrapper.vm.playersCount = 3;
+    Object.assign(wrapper.vm.expansions, {prelude: true, ceo: true, moon: true, ares: true, turmoil: true, colonies: true, venus: true});
+    wrapper.vm.initialDraft = true;
+    await wrapper.vm.$nextTick();
+
+    const inputs = wrapper.findAll('.create-game-list input[type=checkbox], .create-game input[type=radio][id]');
+    const withoutLabel = inputs.map((input) => input.attributes('id')).filter((id) => !wrapper.find(`label[for="${id}"]`).exists());
+
+    expect(inputs.length).is.greaterThan(40);
+    expect(withoutLabel).deep.eq([]);
+  });
+
+  it('sends what the switches show', async () => {
+    const wrapper = mountForm();
+    await wrapper.find('[id="2-radio"]').setValue(true);
+    for (const id of ['prelude', 'colonies', 'undo', 'fastMode']) {
+      await wrapper.find(`#${id}-checkbox`).setValue(true);
+    }
+    await wrapper.find('.create-game-player-name').setValue('Ola');
+    await wrapper.find('#radioBoxpink1').setValue(true);
+
+    const config: NewGameConfig | undefined = await wrapper.vm.serializeSettings();
+
+    expect(switchedOn(wrapper)).to.include.members(['corporateEra-checkbox', 'prelude-checkbox', 'colonies-checkbox', 'undo-checkbox', 'fastMode-checkbox']);
+    expect(config?.players).has.length(2);
+    expect(config?.players.find((player) => player.name === 'Ola')?.color).eq('pink');
+    expect(config?.expansions).deep.eq({...DEFAULT_EXPANSIONS, corpera: true, prelude: true, colonies: true});
+    expect(config?.undoOption).is.true;
+    expect(config?.fastModeOption).is.true;
+  });
+
+  it('sums up the main settings', async () => {
+    const wrapper = mountForm();
+    const summary = () => wrapper.find('[data-test=summary]').text();
+    wrapper.vm.expansions = {...DEFAULT_EXPANSIONS, corpera: false};
+    await wrapper.vm.$nextTick();
+    expect(summary()).eq('Solo, Tharsis, expansions: none');
+
+    wrapper.vm.playersCount = 4;
+    wrapper.vm.expansions = {...DEFAULT_EXPANSIONS, corpera: false, venus: true, colonies: true};
+    wrapper.vm.boards = [BoardName.HELLAS, BoardName.ELYSIUM];
+    await wrapper.vm.$nextTick();
+    expect(summary()).eq('4 players, random board, expansions: Venus Next, Colonies');
+  });
+});

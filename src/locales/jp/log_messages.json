@@ -65,7 +65,7 @@
 
     "${0} gained ${1}:r:mc: by discarding ${2} cards": "${0}は${2}枚カードを売却し、${1}:r:mc:獲得",
     "TR": "",
-    "1 TR": "",
+    "1 TR": "TR+1",
     "nothing": "なし",
     "card": "カード",
     "1 Card": "カード1枚",
