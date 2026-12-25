@@ -155,6 +155,10 @@
       :prompt="buyPrompt"
       @close="maybeRecoverFocus"
       @respond="respond" />
+    <SearchForLifeDialog v-if="shownSearch !== undefined"
+      :key="shownSearch.index"
+      :result="shownSearch"
+      @close="closeSearch" />
     <ShortcutsDialog ref="shortcuts" :tabs="tabs" />
   </div>
 </template>
@@ -194,6 +198,8 @@ import PlayersPanel from '@/client/components/desktop/PlayersPanel.vue';
 import PoliticsPanel from '@/client/components/desktop/PoliticsPanel.vue';
 import ResourceColumn from '@/client/components/desktop/ResourceColumn.vue';
 import {useScreenLayout} from '@/client/components/desktop/ScreenLayout';
+import SearchForLifeDialog from '@/client/components/desktop/SearchForLifeDialog.vue';
+import {lastSearchForLife, SearchForLifeResult} from '@/client/components/desktop/SearchForLifeResult';
 import ShortcutsDialog from '@/client/components/desktop/ShortcutsDialog.vue';
 import SidePanel from '@/client/components/desktop/SidePanel.vue';
 import TurnBox from '@/client/components/desktop/TurnBox.vue';
@@ -502,6 +508,36 @@ watch([() => props.playerView, visibleTab, selectedName], async () => {
 
 // The server sends a new view whenever the game changes.
 watch(() => props.playerView, ({game}) => log.update(game.generation), {immediate: true});
+
+/** The search for life in the window. */
+const shownSearch = ref<SearchForLifeResult>();
+/** The position of the last search that needs no window. */
+let knownSearch: number | undefined;
+/** False until the first log is here. What it has, happened before the player came. */
+let hasLog = false;
+
+watch(() => log.get(game.value.generation), (messages) => {
+  const color = ownView.value?.thisPlayer.color;
+  if (messages === undefined || color === undefined) {
+    return;
+  }
+  const search = lastSearchForLife(messages, color);
+  if (hasLog && search !== undefined && search.index !== knownSearch) {
+    shownSearch.value = search;
+  }
+  knownSearch = search?.index;
+  hasLog = true;
+}, {immediate: true});
+
+// Positions start anew with every generation.
+watch(() => game.value.generation, () => {
+  knownSearch = undefined;
+});
+
+function closeSearch() {
+  shownSearch.value = undefined;
+  nextTick(maybeRecoverFocus);
+}
 
 onMounted(() => {
   document.documentElement.classList.add(PAGE_CLASS);

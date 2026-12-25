@@ -295,6 +295,31 @@ describe('DesktopHome', () => {
     expect(isExpanded()).to.be.false;
   });
 
+  describe('search for life', () => {
+  useFakeDialog();
+
+    it('shows the result of a new search, but not of an old one', async () => {
+      const color = view().thisPlayer.color;
+      const search = [
+        {message: '${0} used ${1} action', data: [{type: 2, value: color}, {type: 3, value: 'Search For Life'}]},
+        {message: '${0} revealed and discarded ${1}', data: [{type: 2, value: color}, {type: 3, value: 'Ants'}]},
+      ];
+      let log = search;
+      vi.stubGlobal('fetch', async () => ({ok: true, json: async () => log}));
+      const wrapper = createWrapper();
+      await flushPromises();
+      expect(wrapper.find('[data-test=search-for-life]').exists()).to.be.false;
+
+      log = [...search, ...search];
+      await wrapper.setProps({playerView: view()});
+      await flushPromises();
+
+      expect(wrapper.find('[data-test=search-for-life]').exists()).to.be.true;
+      await wrapper.find('[data-test=close-search]').trigger('click');
+      expect(wrapper.find('[data-test=search-for-life]').exists()).to.be.false;
+    });
+  });
+
   for (const run of [
     {name: 'a rival moves', waitingFor: undefined},
     {name: 'the own turn starts', waitingFor: ACTION_MENU},
