@@ -31,11 +31,11 @@ import {GameLogStore} from '@/client/components/desktop/GameLogStore';
 import CardPanel from '@/client/components/logpanel/CardPanel.vue';
 import LogMessageComponent from '@/client/components/logpanel/LogMessageComponent.vue';
 import {translateTextWithParams} from '@/client/directives/i18n';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
+import {ViewModel} from '@/common/models/PlayerModel';
 import {SpaceId} from '@/common/Types';
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: ViewModel;
   log: GameLogStore;
 }>();
 

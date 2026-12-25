@@ -1,220 +1,180 @@
 <template>
-  <div id="game-end" class="game_end_cont">
-    <h1><HomeLink>{{ constants.APP_NAME }} - Game finished!</HomeLink></h1>
-    <div class="game_end">
-      <div v-if="isSoloGame">
-        <div v-if="game.isSoloModeWin">
-          <div class="game-end-success">
-            <h2 v-i18n>You win!</h2>
-            <div class="game-end-solo-img">
-              <img src="assets/solo_win.png">
-            </div>
-            <div class="game-end-notice">
-              <span v-i18n>But it isn't the reason to stop making Mars better.</span>
-            </div>
-            <ul class="game_end_list">
+  <div id="game-end" class="game-end-container" :class="{'game-end-container--terraformed': game.isTerraformed}">
+    <section class="game-end-summary">
+      <div class="game-end-panel game-end-result">
+        <div class="game-end-ranking">
+          <p class="game-end-lead"><HomeLink>{{ constants.APP_NAME }} - Game finished!</HomeLink></p>
+          <h1 data-test="title">{{ title }}</h1>
+          <p class="game-end-lead" data-test="subtitle">{{ subtitle }}</p>
+          <div class="game-end-scroll">
+            <table class="game-end-table" data-test="ranking">
+              <thead>
+                <tr>
+                  <th scope="col" :aria-label="$t('Player')"></th>
+                  <th v-for="{key, label, hint, icon, path} in scoreColumns" :key="key" scope="col" :title="$t(hint ?? label)">
+                    <svg v-if="path !== undefined" class="game-end-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg>
+                    <img v-else class="game-end-icon" :src="icon" alt="">
+                    {{ $t(label) }}
+                  </th>
+                  <th scope="col" class="game-end-total">{{ $t('Total') }}</th>
+                  <th v-for="{key, label, hint, icon, path} in otherColumns" :key="key" scope="col" :title="$t(hint ?? label)">
+                    <svg v-if="path !== undefined" class="game-end-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg>
+                    <img v-else class="game-end-icon" :src="icon" alt="">
+                    {{ $t(label) }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="p in playersInPlace" :key="p.color" :class="{'game-end-winner': !isSoloGame && winners.includes(p)}" data-test="player">
+                  <th scope="row">
+                    <span class="game-end-player">
+                      <PlayerShape :color="p.color" />
+                      <a :href="'player?id='+p.id+'&noredirect'">{{ p.name }}</a>
+                    </span>
+                    <span class="game-end-corporation">
+                      <span v-for="(corporationName, index) in getCorporationName(p)" :key="index" v-i18n>{{ corporationName }}</span>
+                    </span>
+                  </th>
+                  <td v-for="{key, valueOf} in scoreColumns" :key="key" :data-test="key">{{ valueOf(p) }}</td>
+                  <td class="game-end-total" data-test="total">{{ p.victoryPointsBreakdown.total }}</td>
+                  <td v-for="{key, valueOf} in otherColumns" :key="key" class="game-end-other" :data-test="key">{{ valueOf(p) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="game-end-aside">
+          <div v-if="isSoloGame && game.isSoloModeWin" class="game-end-notice" data-test="solo-win">
+            <img src="assets/solo_win.png" alt="">
+            <p v-i18n>But it isn't the reason to stop making Mars better.</p>
+            <ul>
               <li v-i18n>Try to win with expansions enabled</li>
               <li v-i18n>Try to win before the last generation</li>
               <li><span v-i18n>Can you get</span> {{ participant.players[0].victoryPointsBreakdown.total + 10 }}<span v-i18n>+ Victory Points?</span></li>
             </ul>
           </div>
-        </div>
-        <div v-else>
-          <div class="game-end-fail">
-            <h2 v-i18n>Sorry, you lose.</h2>
-            <div class="game-end-notice">
-              <span v-i18n>Next time you will get more luck!</span><br>
-              <span v-i18n>Also, take into account these small hints to win:</span>
-            </div>
-            <ul class="game_end_list" v-i18n>
+          <div v-else-if="isSoloGame" class="game-end-notice" data-test="solo-loss">
+            <p v-i18n>Next time you will get more luck!</p>
+            <p v-i18n>Also, take into account these small hints to win:</p>
+            <ul v-i18n>
               <li>Concentrate more on Global parameters, not on Victory Points</li>
               <li>Don't be greedy with card selection</li>
               <li>Try to increase heat production, not Megacredits</li>
               <li>Try starting with the Beginner corporation</li>
             </ul>
           </div>
+          <template v-else-if="goals.length > 0">
+            <h2>{{ $t('Milestones and awards') }}</h2>
+            <ul class="game-end-goals">
+              <li v-for="goal in goals" :key="goal.text" data-test="goal">
+                {{ goal.text }}
+                <span v-for="p in goal.players" :key="p.color" class="game-end-player">
+                  <PlayerShape :color="p.color" />
+                  {{ p.name }}
+                </span>
+              </li>
+            </ul>
+          </template>
+          <a class="game-end-link game-end-link--main" href="new-game">{{ $t('Play again') }}</a>
+          <button type="button" class="game-end-link" data-test="to-board" @click="showBoard">{{ $t('See the board') }}</button>
+          <a class="game-end-link" href=".">{{ $t('Go to main page') }}</a>
         </div>
       </div>
-      <div class="game-end-navigation">
-        <div>
-          <a href="new-game">
-            <AppButton size="big" type="back" />
-            <span v-i18n>Create New Game</span>
-          </a>
+    </section>
 
-          <a href=".">
-            <AppButton size="big" type="back" />
-            <span v-i18n>Go to main page</span>
-          </a>
+    <section class="game-end-panel">
+      <h2 v-i18n>Victory points details</h2>
+      <VictoryPointChart
+        :datasets="vpDataset"
+        :generation="game.generation"
+        :animation="true"
+        :id="'victory-point-chart'"
+      />
+      <div class="game-end-details">
+        <section v-for="p in playersInPlace" :key="p.color" class="game-end-details-player" data-test="details">
+          <h3 class="game-end-player">
+            <PlayerShape :color="p.color" />
+            <a :href="'player?id='+p.id+'&noredirect'">{{ p.name }}</a>
+          </h3>
+          <dl v-for="(group, index) in detailsOf(p)" :key="index">
+            <div v-for="{points, text} in group" :key="text">
+              <dt>{{ text }}</dt>
+              <dd>{{ points }}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section class="game-end-panel">
+      <h2 v-i18n>Global Parameter Contributions</h2>
+      <div class="game-end-parameters">
+        <div class="game-end-scroll">
+          <table class="game-end-table" data-test="contributions">
+            <thead>
+              <tr>
+                <th scope="col" :aria-label="$t('Player')"></th>
+                <th v-for="{key, label, icon} in contributionColumns" :key="key" scope="col">
+                  <img class="game-end-icon" :src="icon" alt="">
+                  {{ $t(label) }}
+                </th>
+                <th scope="col" class="game-end-total">{{ $t('Total') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="data in playerContributionsData" :key="data.color">
+                <th scope="row">
+                  <span class="game-end-player">
+                    <PlayerShape :color="data.color" />
+                    {{ data.player }}
+                  </span>
+                </th>
+                <td v-for="{key} in contributionColumns" :key="key" :data-test="key">{{ data[key] }}</td>
+                <td class="game-end-total">{{ data.total }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-      <div v-if="!isSoloGame || game.isSoloModeWin" class="game-end-winner-announcement">
-        <span v-for="p in winners" :key="p.color"><span :class="'log-player ' + getEndGamePlayerRowColorClass(p.color)">{{ p.name }}</span></span> <span v-i18n>won!</span>
-      </div>
-      <div class="game_end_victory_points">
-        <h2><span v-i18n>Victory point breakdown after</span> {{ game.generation }} <span v-i18n>generations</span></h2>
-        <table class="table game-end-table">
-          <thead>
-            <tr v-i18n>
-              <th><div class="card-delegate"></div></th>
-              <th><div class="tr"></div></th>
-              <th><div class="m-and-a tooltip tooltip-top" :data-tooltip="$t('Milestones points')">M</div></th>
-              <th><div class="m-and-a tooltip tooltip-top" :data-tooltip="$t('Awards points')">A</div></th>
-              <th><div class="table-forest-tile"></div></th>
-              <th><div class="table-city-tile"></div></th>
-              <th v-if="game.moon !== undefined"><div class="table-moon-road-tile"></div></th>
-              <th v-if="game.moon !== undefined"><div class="table-moon-habitat-tile"></div></th>
-              <th v-if="game.moon !== undefined"><div class="table-moon-mine-tile"></div></th>
-              <th v-if="game.pathfinders !== undefined"><div class="table-planetary-track"></div></th>
-              <th><div class="vp">VP</div></th>
-              <th v-if="game.gameOptions.escapeVelocity" class="clock-icon tooltip tooltip-top" :data-tooltip="$t('Escape Velocity penalty')">&#x23F3;</th>
-              <th class="game-end-total"><div class="game-end-total-column">Total</div></th>
-              <th><div class="mc-icon"></div></th>
-              <th v-if="game.gameOptions.showTimers" class="clock-icon">&#x1F551;</th>
-              <th><div class="table-red-arrow tooltip tooltip-top" :data-tooltip="$t('Actions taken this game')"></div></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="p in playersInPlace" :key="p.color" :class="getEndGamePlayerRowColorClass(p.color)">
-              <td>
-                <a :href="'player?id='+p.id+'&noredirect'">{{ p.name }}</a>
-                <div class="column-corporation">
-                  <div v-for="(corporationName, index) in getCorporationName(p)" :key="index" v-i18n>{{ corporationName }}</div>
-                </div>
-              </td>
-              <td>{{ p.victoryPointsBreakdown.terraformRating }}</td>
-              <td>{{ p.victoryPointsBreakdown.milestones }}</td>
-              <td>{{ p.victoryPointsBreakdown.awards }}</td>
-              <td>{{ p.victoryPointsBreakdown.greenery }}</td>
-              <td>{{ p.victoryPointsBreakdown.city }}</td>
-              <td v-if="game.moon !== undefined">{{ p.victoryPointsBreakdown.moonRoads }}</td>
-              <td v-if="game.moon !== undefined">{{ p.victoryPointsBreakdown.moonHabitats }}</td>
-              <td v-if="game.moon !== undefined">{{ p.victoryPointsBreakdown.moonMines }}</td>
-              <td v-if="game.pathfinders !== undefined"> {{ p.victoryPointsBreakdown.planetaryTracks }}</td>
-              <td>{{ p.victoryPointsBreakdown.victoryPoints }}</td>
-              <td v-if="game.gameOptions.escapeVelocity">{{ p.victoryPointsBreakdown.escapeVelocity }}</td>
-              <td class="game-end-total">{{ p.victoryPointsBreakdown.total }}</td>
-              <td class="game-end-mc">
-                <div>{{ p.megacredits }}</div>
-              </td>
-              <td v-if="game.gameOptions.showTimers"><div class="game-end-timer">{{ getTimer(p) }}</div></td>
-              <td><div class="game-end-timer">{{ p.actionsTakenThisGame }}</div></td>
-            </tr>
-          </tbody>
-        </table>
-        <br>
-        <h2 v-i18n>Victory points details</h2>
         <VictoryPointChart
-          :datasets="vpDataset"
+          :datasets="globalsDataset"
           :generation="game.generation"
           :animation="true"
-          :id="'victory-point-chart'"
+          :id="'global-parameter-chart'"
+          :yAxisLabel="'% completed'"
         />
-        <div class="game-end-flexrow">
-          <div v-for="p in playersInPlace" :key="p.color" class="game-end-column">
-            <div class="game-end-winner-scorebreak-player-title">
-              <div :class="'game-end-player ' + getEndGamePlayerRowColorClass(p.color)"><a :href="'player?id='+p.id+'&noredirect'">{{ p.name }}</a></div>
-            </div>
-            <div v-for="v in p.victoryPointsBreakdown.detailsCards" :key="v.cardName">
-              <div class="game-end-column-row">
-                <div class="game-end-column-vp">{{ v.victoryPoint }}</div>
-                <div class="game-end-column-text" v-i18n>{{ v.cardName }}</div>
-              </div>
-            </div>
-            <div class="game-end-column-row">
-              <div class="game-end-column-vp">&nbsp;</div>
-              <div class="game-end-column-text">&nbsp;</div>
-            </div>
-            <div v-for="v in p.victoryPointsBreakdown.detailsMilestones" :key="v.message">
-              <div class="game-end-column-row">
-                <div class="game-end-column-vp">{{ v.victoryPoint }}</div>
-                <div class="game-end-column-text">{{ translateMilestoneDetails(v) }}</div>
-              </div>
-            </div>
-            <div v-for="v in p.victoryPointsBreakdown.detailsAwards" :key="v.message">
-              <div class="game-end-column-row">
-                <div class="game-end-column-vp">{{ v.victoryPoint }}</div>
-                <div class="game-end-column-text">{{ translateAwardDetails(v) }}</div>
-              </div>
-            </div>
-            <div v-for="v in p.victoryPointsBreakdown.detailsPlanetaryTracks" :key="v.tag">
-              <div class="game-end-column-row">
-                <div class="game-end-column-vp">{{ v.points }}</div>
-                <div class="game-end-column-text" v-i18n>Most tags on the {{ v.tag }} track</div>
-              </div>
-            </div>
+      </div>
+    </section>
+
+    <section ref="board" class="game-end-panel">
+      <h2 v-i18n>Final situation on the board</h2>
+      <div class="game-end-board">
+        <div class="game-end-maps">
+          <div class="game-end-parameter-bar">
+            <ParameterBar :game="game" />
           </div>
+          <GameBoardView
+            :game="game"
+            :tileView="tilesHidden ? 'hide' : 'show'"
+            :players="participant.players"
+            :boardsOnly="true">
+            <template #mars>
+              <MarsMap v-model:tilesHidden="tilesHidden" class="game-end-map" :game="game" />
+            </template>
+          </GameBoardView>
         </div>
-      </div>
-      <div class="game_end_victory_points">
-        <h2 v-i18n>Global Parameter Contributions</h2>
-        <table class="table game-end-table">
-          <thead>
-            <tr>
-              <th><div class="card-delegate"></div></th>
-              <th><div class="tile temperature-tile"></div></th>
-              <th><div class="tile oxygen-tile"></div></th>
-              <th><div class="tile ocean-tile"></div></th>
-              <th v-if="game.gameOptions.expansions.venus"><div class="tile venus-tile"></div></th>
-              <th v-if="game.gameOptions.expansions.moon"><div class="table-moon-habitat-tile"></div></th>
-              <th v-if="game.gameOptions.expansions.moon"><div class="table-moon-mine-tile"></div></th>
-              <th v-if="game.gameOptions.expansions.moon"><div class="table-moon-road-tile"></div></th>
-              <th><div class="game-end-total-column">Total</div></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="data in playerContributionsData" :key="data.color" :class="getEndGamePlayerRowColorClass(data.color)">
-              <td>{{ data.player }}</td>
-              <td>{{ data.temp }}</td>
-              <td>{{ data.oxygen }}</td>
-              <td>{{ data.oceans }}</td>
-              <td v-if="game.gameOptions.expansions.venus">{{ data.venus }}</td>
-              <td v-if="game.gameOptions.expansions.moon">{{ data.moonHabitat }}</td>
-              <td v-if="game.gameOptions.expansions.moon">{{ data.moonMining }}</td>
-              <td v-if="game.gameOptions.expansions.moon">{{ data.moonLogistic }}</td>
-              <td class="game-end-total">{{ data.total }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="game-end-flexrow">
-        <div class="game_end_block--board game-end-column">
-          <VictoryPointChart
-            :datasets="globalsDataset"
-            :generation="game.generation"
-            :animation="true"
-            :id="'global-parameter-chart'"
-            :yAxisLabel="'% completed'"
-          />
-          <h2 v-i18n>Final situation on the board</h2>
-          <Board
-            :spaces="game.spaces"
-            :expansions="game.gameOptions.expansions"
-            :venusScaleLevel="game.venusScaleLevel"
-            :altVenusBoard="game.gameOptions.altVenusBoard"
-            :boardName="game.gameOptions.boardName"
-            :oceans_count="game.oceans"
-            :oxygen_level="game.oxygenLevel"
-            :temperature="game.temperature"
-            :tileView="tileView"
-            @toggleTileView="cycleTileView()" />
-          <MoonBoard v-if="game.moon !== undefined" :model="game.moon" :tileView="tileView" />
-          <div v-if="game.gameOptions.expansions.pathfinders">
-            <PlanetaryTracks :tracks="game.pathfinders" :gameOptions="game.gameOptions" />
+        <div class="game-end-log">
+          <h3>{{ $t('Log') }}</h3>
+          <div class="game-end-log-list">
+            <GameLogList :playerView="participant" :log="log" />
           </div>
-          <DeltaProjectBoard v-if="game.gameOptions.expansions.deltaProject" :players="participant.players" />
-        </div>
-        <div class="game_end_block--log game-end-column">
-          <LogPanel :viewModel="participant" />
-          <a :href="downloadLogUrl" target="_blank" v-i18n>Download game log</a>
+          <a class="game-end-link" :href="downloadLogUrl" target="_blank" v-i18n>Download game log</a>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script lang="ts">
-
 import {defineComponent} from 'vue';
 import * as constants from '@/common/constants';
 import {setDocumentTitle} from '@/client/utils/documentTitle';
@@ -223,16 +183,15 @@ import {getPreferences} from '@/client/utils/PreferencesManager';
 import {paths} from '@/common/app/paths';
 import {GameModel} from '@/common/models/GameModel';
 import {PublicPlayerModel, ViewModel} from '@/common/models/PlayerModel';
-import Board from '@/client/components/Board.vue';
-import MoonBoard from '@/client/components/moon/MoonBoard.vue';
-import {nextTileView, TileView} from '@/client/components/board/TileView';
-import PlanetaryTracks from '@/client/components/pathfinders/PlanetaryTracks.vue';
-import DeltaProjectBoard from '@/client/components/delta/DeltaProjectBoard.vue';
-import LogPanel from '@/client/components/logpanel/LogPanel.vue';
-import AppButton from '@/client/components/common/AppButton.vue';
+import GameBoardView from '@/client/components/GameBoardView.vue';
 import HomeLink from '@/client/components/common/HomeLink.vue';
+import GameLogList from '@/client/components/desktop/GameLogList.vue';
+import {GameLogStore} from '@/client/components/desktop/GameLogStore';
+import {GoalSummary} from '@/client/components/desktop/GoalSummary';
+import MarsMap from '@/client/components/desktop/MarsMap.vue';
+import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
+import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import VictoryPointChart, {DataSet} from '@/client/components/gameend/VictoryPointChart.vue';
-import {playerColorClass} from '@/common/utils/utils';
 import {Timer} from '@/common/Timer';
 import {Color} from '@/common/Color';
 import {CardType} from '@/common/cards/CardType';
@@ -245,6 +204,37 @@ import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
 import {MADetail} from '@/common/game/VictoryPointsBreakdown';
 import {AwardName} from '@/common/ma/AwardName';
 
+/** `message` with `values` that are not translated. The name of a player could match a word that is. */
+function withValues(message: string, ...values: ReadonlyArray<string>): Message {
+  return {message, data: values.map((value) => ({type: LogMessageDataType.MARKDOWN, value}))};
+}
+
+/** A column of the ranking. The texts are in English. */
+type Column = {
+  key: string,
+  label: string,
+  /** The tooltip. Without it, `label` is. */
+  hint?: string,
+  /** The image. */
+  icon?: string,
+  /** The outline of a symbol, instead of an image. */
+  path?: string,
+  valueOf: (player: PublicPlayerModel) => number | string,
+};
+
+type Contributions = Record<'temp' | 'oxygen' | 'oceans' | 'venus' | 'moonHabitat' | 'moonMining' | 'moonLogistic', number>;
+
+/** A milestone or award, and who gets points for it. An award can have several winners. */
+type Goal = {
+  /** Translated. */
+  text: string,
+  players: ReadonlyArray<{color: Color, name: string}>,
+};
+
+const FLAG = 'M5 22V3h13l-3 5 3 5H5';
+const CLOCK = 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0zM12 6v6l4 3';
+const MEDAL = 'M5.5 9a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0zM8 14l-2 9 6-3 6 3-2-9';
+
 export default defineComponent({
   name: 'GameEnd',
   props: {
@@ -256,6 +246,9 @@ export default defineComponent({
   computed: {
     game(): GameModel {
       return this.participant.game;
+    },
+    log(): GameLogStore {
+      return new GameLogStore(this.participant.id);
     },
     downloadLogUrl() {
       return `${paths.END_GAME_LOG}?id=${this.participant.id}`;
@@ -293,6 +286,99 @@ export default defineComponent({
     isSoloGame(): boolean {
       return this.participant.players.length === 1;
     },
+    /** Who won, translated. */
+    title(): string {
+      if (this.isSoloGame) {
+        return $t(this.game.isSoloModeWin ? 'You win!' : 'Sorry, you lose.');
+      }
+      const points = String(this.winners[0].victoryPointsBreakdown.total);
+      if (this.winners.length > 1) {
+        return $t(withValues('${0} win with a score of ${1}', this.winners.map(({name}) => name).join(', '), points));
+      }
+      return this.winners[0].color === this.participant.thisPlayer?.color ?
+        $t(withValues('You win with a score of ${0}', points)) :
+        $t(withValues('${0} wins with a score of ${1}', this.winners[0].name, points));
+    },
+    /** By how much, and after how many generations, translated. */
+    subtitle(): string {
+      const generations = $t(withValues(
+        this.game.isTerraformed ? 'The planet is ready after ${0} generations.' : 'The game ended after ${0} generations.',
+        String(this.game.generation)));
+      if (this.isSoloGame || this.winners.length > 1) {
+        return generations;
+      }
+      const [first, second] = this.playersInPlace.map((player) => player.victoryPointsBreakdown.total);
+      const lead = first === second ?
+        $t('The points are equal, so the M€ decide.') :
+        $t(withValues('Lead over the second place: ${0} VP.', String(first - second)));
+      return `${lead} ${generations}`;
+    },
+    scoreColumns(): ReadonlyArray<Column> {
+      const {moon, pathfinders, gameOptions} = this.game;
+      return [
+        {key: 'tr', label: 'TR', icon: 'assets/resources/tr.png', valueOf: (p) => p.victoryPointsBreakdown.terraformRating},
+        {key: 'greenery', label: 'Greenery', icon: 'assets/tiles/greenery_no_O2.png', valueOf: (p) => p.victoryPointsBreakdown.greenery},
+        {key: 'city', label: 'Cities', icon: 'assets/tiles/city.png', valueOf: (p) => p.victoryPointsBreakdown.city},
+        ...(moon === undefined ? [] : [
+          {key: 'moon-roads', label: 'L. Logistic', icon: 'assets/moon/roadtile.png', valueOf: (p: PublicPlayerModel) => p.victoryPointsBreakdown.moonRoads},
+          {key: 'moon-habitats', label: 'L. Habitat', icon: 'assets/moon/habitattile.png', valueOf: (p: PublicPlayerModel) => p.victoryPointsBreakdown.moonHabitats},
+          {key: 'moon-mines', label: 'L. Mining', icon: 'assets/moon/minetile.png', valueOf: (p: PublicPlayerModel) => p.victoryPointsBreakdown.moonMines},
+        ]),
+        ...(pathfinders === undefined ? [] : [
+          {key: 'tracks', label: 'Pathfinders', icon: 'assets/expansion_icons/expansion_icon_pathfinders.png', valueOf: (p: PublicPlayerModel) => p.victoryPointsBreakdown.planetaryTracks},
+        ]),
+        {key: 'cards', label: 'Cards', icon: 'assets/resources/card.png', valueOf: (p) => p.victoryPointsBreakdown.victoryPoints},
+        {key: 'milestones', label: 'Milestones', hint: 'Milestones points', path: FLAG, valueOf: (p) => p.victoryPointsBreakdown.milestones},
+        {key: 'awards', label: 'Awards', hint: 'Awards points', path: MEDAL, valueOf: (p) => p.victoryPointsBreakdown.awards},
+        ...(gameOptions.escapeVelocity ? [{
+          key: 'escape',
+          label: 'Penalty',
+          hint: 'Escape Velocity penalty',
+          icon: 'assets/expansion_icons/expansion_icon_escapeVelocity.png',
+          valueOf: (p: PublicPlayerModel) => p.victoryPointsBreakdown.escapeVelocity,
+        }] : []),
+      ];
+    },
+    /** The columns that don't count towards the score. */
+    otherColumns(): ReadonlyArray<Column> {
+      return [
+        {key: 'megacredits', label: 'M€', icon: 'assets/resources/megacredit.png', valueOf: (p) => p.megacredits},
+        ...(this.game.gameOptions.showTimers ? [
+          {key: 'time', label: 'Time', path: CLOCK, valueOf: (p: PublicPlayerModel) => this.getTimer(p)},
+        ] : []),
+        {key: 'actions', label: 'Actions', hint: 'Actions taken this game', icon: 'assets/sidebar/preferences_actions.png', valueOf: (p) => p.actionsTakenThisGame},
+      ];
+    },
+    goals(): ReadonlyArray<Goal> {
+      const {players} = this.participant;
+      const {milestones, awards} = this.game;
+      return [
+        ...milestones.flatMap(({name, color}) => {
+          const owners = players.filter((player) => player.color === color);
+          return owners.length === 0 ? [] : [{text: $t(GoalSummary.milestoneTitle(name)), players: owners}];
+        }),
+        ...awards.flatMap(({name}) => {
+          // The arguments are the place, the award, and who funded it.
+          const winners = players.filter((player) => player.victoryPointsBreakdown.detailsAwards
+            .some(({messageArgs}) => messageArgs?.[0] === '1st' && messageArgs[1] === name));
+          return winners.length === 0 ? [] : [{text: translateTextWithParams('Award: ${0}', [name]), players: winners}];
+        }),
+      ];
+    },
+    contributionColumns(): ReadonlyArray<{key: keyof Contributions, label: string, icon: string}> {
+      const {venus, moon} = this.game.gameOptions.expansions;
+      return [
+        {key: 'temp', label: 'Temperature', icon: 'assets/global-parameters/temperature.png'},
+        {key: 'oxygen', label: 'Oxygen', icon: 'assets/global-parameters/oxygen.png'},
+        {key: 'oceans', label: 'Oceans', icon: 'assets/tiles/ocean.png'},
+        ...(venus ? [{key: 'venus', label: 'Venus', icon: 'assets/global-parameters/venus.png'} as const] : []),
+        ...(moon ? [
+          {key: 'moonHabitat', label: 'L. Habitat', icon: 'assets/moon/habitattile.png'},
+          {key: 'moonMining', label: 'L. Mining', icon: 'assets/moon/minetile.png'},
+          {key: 'moonLogistic', label: 'L. Logistic', icon: 'assets/moon/roadtile.png'},
+        ] as const : []),
+      ];
+    },
     vpDataset(): ReadonlyArray<DataSet> {
       return this.participant.players.map((player) => {
         return {
@@ -327,7 +413,7 @@ export default defineComponent({
       }
       return dataset;
     },
-    playerContributionsData(): Array<{player: string, color: Color, temp: number, oxygen: number, oceans: number, venus?: number, moonHabitat?: number, moonMining?: number, moonLogistic?: number, total: number}> {
+    playerContributionsData(): Array<Contributions & {player: string, color: Color, total: number}> {
       return this.participant.players.map((player) => {
         const steps = player.globalParameterSteps || {};
         const temp = steps[GlobalParameter.TEMPERATURE] || 0;
@@ -356,19 +442,19 @@ export default defineComponent({
       return constants;
     },
   },
-  data(): {tileView: TileView} {
+  data(): {tilesHidden: boolean} {
     return {
-      tileView: 'show',
+      /** True while the boards show the bonuses under the tiles. */
+      tilesHidden: false,
     };
   },
   components: {
+    GameBoardView,
+    GameLogList,
     HomeLink,
-    Board,
-    LogPanel,
-    AppButton,
-    MoonBoard,
-    PlanetaryTracks,
-    DeltaProjectBoard,
+    MarsMap,
+    ParameterBar,
+    PlayerShape,
     VictoryPointChart,
   },
   mounted() {
@@ -376,13 +462,21 @@ export default defineComponent({
     if (getPreferences().experimental_ui) {
       setFaviconStatus('ended');
     }
+    this.log.update(this.game.generation);
   },
   methods: {
-    cycleTileView(): void {
-      this.tileView = nextTileView(this.tileView);
+    showBoard(): void {
+      (this.$refs.board as HTMLElement).scrollIntoView();
     },
-    getEndGamePlayerRowColorClass(color: Color): string {
-      return playerColorClass(color, 'bg_transparent');
+    /** Where the points come from: cards, milestones, awards and planetary tracks. The texts are translated. */
+    detailsOf({victoryPointsBreakdown}: PublicPlayerModel): ReadonlyArray<ReadonlyArray<{points: number, text: string}>> {
+      const {detailsCards, detailsMilestones, detailsAwards, detailsPlanetaryTracks} = victoryPointsBreakdown;
+      return [
+        detailsCards.map(({cardName, victoryPoint}) => ({points: victoryPoint, text: $t(cardName)})),
+        detailsMilestones.map((detail) => ({points: detail.victoryPoint, text: this.translateMilestoneDetails(detail)})),
+        detailsAwards.map((detail) => ({points: detail.victoryPoint, text: this.translateAwardDetails(detail)})),
+        detailsPlanetaryTracks.map(({tag, points}) => ({points, text: $t(`Most tags on the ${tag} track`)})),
+      ].filter((group) => group.length > 0);
     },
     getTimer(p: PublicPlayerModel): string {
       return Timer.toString(p.timer);

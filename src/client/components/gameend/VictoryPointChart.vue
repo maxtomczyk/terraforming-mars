@@ -10,17 +10,21 @@ import {Color} from '@/common/Color';
 import {translateText} from '@/client/directives/i18n';
 
 Chart.register(...registerables);
-Chart.defaults.font.size = 20;
-Chart.defaults.font.family = 'Ubuntu, Sans';
-Chart.defaults.color = 'rgb(240, 240, 240)';
+// The font and the colors of the text and lines are those of the panel around the chart, see `desktop.less`.
+Chart.defaults.font.size = 15;
+Chart.defaults.font.family = 'Prototype, Arial, sans-serif';
+Chart.defaults.color = '#d9b3a8';
+const GRID_COLOR = '#6b3a47';
+const MINOR_GRID_COLOR = '#432030';
 
+/** The player colors of `desktop.less`. */
 const COLOR_CODES: Record<Color, string> = {
-  ['red']: 'rgb(153, 17, 0)',
+  ['red']: '#ff6a4d',
   ['yellow']: 'rgb(170, 170, 0)',
-  ['green']: 'rgb(0, 153, 0)',
+  ['green']: '#7ddc8b',
   ['black']: 'rgb(170, 170, 170)',
-  ['blue']: 'rgb(0, 102, 255)',
-  ['purple']: 'rgb(140, 0, 255)',
+  ['blue']: '#6f9dff',
+  ['purple']: '#cf9bff',
   ['orange']: 'rgb(236, 113, 12)',
   ['pink']: 'rgb(245, 116, 187)',
   ['turquoise']: 'rgb(30, 200, 190)',
@@ -84,7 +88,7 @@ export default defineComponent({
           backgroundColor: COLOR_CODES[dataset.color],
           borderColor: COLOR_CODES[dataset.color],
           tension: 0.1,
-          pointRadius: 6,
+          pointRadius: 4,
         };
       });
     },
@@ -109,7 +113,7 @@ export default defineComponent({
                 title: {text: translateText(this.yAxisLabel), display: true},
                 grid: {
                   color: (ctx) => {
-                    return ctx.tick.value % 10 === 0 ? 'lightgray' : 'rgb(90, 90, 90)';
+                    return ctx.tick.value % 10 === 0 ? GRID_COLOR : MINOR_GRID_COLOR;
                   },
                 },
                 beginAtZero: true,
@@ -127,6 +131,7 @@ export default defineComponent({
               },
               x: {
                 title: {text: translateText('Generation'), display: true},
+                grid: {color: MINOR_GRID_COLOR},
                 offset: true,
               },
             },
