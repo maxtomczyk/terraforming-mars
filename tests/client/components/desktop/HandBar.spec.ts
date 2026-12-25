@@ -456,6 +456,16 @@ describe('HandBar', () => {
     expect(PreferencesManager.INSTANCE.values().hide_hand).is.false;
   });
 
+  it('keeps the cards folded where whole ones don\'t fit, whatever the preference says', async () => {
+    const {wrapper} = await createHand(8);
+
+    await wrapper.setProps({alwaysFolded: true});
+
+    expect(wrapper.findAllComponents(CompactCard).every((card) => card.props('folded'))).is.true;
+    expect(wrapper.find('[data-test=toggle-hand]').exists()).is.false;
+    expect(PreferencesManager.INSTANCE.values().hide_hand).is.false;
+  });
+
   it('is translated', async () => {
     PreferencesManager.INSTANCE.set('lang', 'pl');
     setTranslationsForTest(uiPl);

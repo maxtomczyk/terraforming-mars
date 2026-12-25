@@ -14,7 +14,7 @@
         <svg viewBox="-9 -9 18 18"><path d="M0-7.5L7.5 6h-15z" fill="var(--f)" stroke="#1c0c14" /></svg>
       </span>
       <img v-else class="desktop-rail-icon" :class="'desktop-rail-icon--' + tab" :src="ICONS[tab]" alt="">
-      {{ $t(PANEL_TAB_NAMES[tab]) }}
+      <span class="desktop-rail-label">{{ $t(PANEL_TAB_NAMES[tab]) }}</span>
       <span v-if="dots[tab] !== undefined && tab !== selected"
         class="desktop-rail-dot"
         role="img"

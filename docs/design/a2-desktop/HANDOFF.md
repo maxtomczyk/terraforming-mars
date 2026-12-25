@@ -54,7 +54,9 @@ footer   hand (fluid, scrolls sideways) | turn
 
 **Breakpoints:** below 1180px wide the header tightens. The hand uses container queries (see "Hand").
 
-Phones need their own layout: `docs/design/a2-desktop/reference/A2-telefon.dc.html`.
+Phones need their own layout: `docs/design/a2-desktop/reference/A2-telefon.dc.html`. The game screen has it: `ScreenLayout.ts`
+chooses it below 760px, and `src/styles/desktop_phone.less` has the styles. The side panel is a drawer there, opened from the
+navigation at the bottom. Setup, lobby, selection and end of the game don't have a phone layout yet.
 
 ## Components
 

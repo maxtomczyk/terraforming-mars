@@ -13,7 +13,7 @@ describe('Desktop styles', () => {
   let tokens: ReadonlyMap<string, string>;
 
   beforeAll(async () => {
-    const sources = ['variables', 'waiting_for', 'desktop'].map((name) => readFileSync(`src/styles/${name}.less`, 'utf8'));
+    const sources = ['variables', 'waiting_for', 'desktop', 'desktop_phone'].map((name) => readFileSync(`src/styles/${name}.less`, 'utf8'));
     // The first rule is from `common.less`, which imports too much to be read here.
     css = '.hidden { display: none !important; }\n' + (await less.render(sources.join('\n'))).css;
     tokens = new Map(Array.from(css.matchAll(/--([\w-]+): (#\w{6});/g), ([, name, value]) => [name, value]));
@@ -70,9 +70,9 @@ describe('Desktop styles', () => {
 
   it('animates only what the browser can change without a repaint', () => {
     const folder = 'src/client/components/desktop/';
-    const properties = readdirSync(folder)
-      .filter((file) => file.endsWith('.vue'))
-      .flatMap((file) => Array.from(readFileSync(folder + file, 'utf8').matchAll(/@keyframes[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g)))
+    const files = readdirSync(folder).filter((file) => file.endsWith('.vue')).map((file) => folder + file);
+    const properties = [...files, 'src/styles/desktop_phone.less']
+      .flatMap((file) => Array.from(readFileSync(file, 'utf8').matchAll(/@keyframes[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g)))
       .flatMap(([, steps]) => Array.from(steps.matchAll(/([\w-]+)\s*:/g), ([, property]) => property));
 
     expect(new Set(properties)).deep.eq(new Set(['transform', 'opacity']));

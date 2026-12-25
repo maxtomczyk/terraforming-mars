@@ -10,7 +10,8 @@
           :value="option.key"
           :disabled="option.key === 'playable' && !playableCards.isKnown">{{ $t(option.label) }}</option>
       </select>
-      <button ref="toggle"
+      <button v-if="!alwaysFolded"
+        ref="toggle"
         type="button"
         class="desktop-hand-control"
         :aria-expanded="!folded"
@@ -91,6 +92,8 @@ const props = defineProps<{
   order: HandOrder;
   /** The card whose details are open. */
   selected?: CardName;
+  /** True when there is no room for whole cards. The preference then has no effect. */
+  alwaysFolded?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -111,7 +114,7 @@ const hiddenAfter = ref(0);
 const pickedSort = ref<SortKey>();
 
 /** True while the cards show only their cost and name. */
-const folded = computed(() => getPreferences().hide_hand);
+const folded = computed(() => props.alwaysFolded || getPreferences().hide_hand);
 const orderedCards = computed(() => props.order.apply(props.cards));
 
 const playableCards = computed(() => new PlayableCards(props.playerView));
