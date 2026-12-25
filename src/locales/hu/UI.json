@@ -1560,6 +1560,8 @@
   "Show bonuses": "Bónuszok megjelenítése",
   "Zoom in": "Nagyítás",
   "Zoom out": "Kicsinyítés",
+  "Rules": "Szabályok",
+  "Color": "Szín",
   "Show tiles": "Lapkák megjelenítése",
   "New on the map: ${0}": "Új a térképen: ${0}"
 }

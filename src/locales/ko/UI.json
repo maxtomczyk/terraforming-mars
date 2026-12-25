@@ -1635,6 +1635,8 @@
     "Show bonuses": "보너스 보이기",
     "Zoom in": "확대",
     "Zoom out": "축소",
+    "Rules": "규칙",
+    "Color": "색상",
     "Show tiles": "타일 보이기",
     "New on the map: ${0}": "지도에 새로 추가됨: ${0}"
 }

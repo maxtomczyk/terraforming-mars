@@ -1459,6 +1459,8 @@
     "Show bonuses": "ボーナスを表示",
     "Zoom in": "拡大",
     "Zoom out": "縮小",
+    "Rules": "ルール",
+    "Color": "色",
     "Show tiles": "タイルを表示",
     "New on the map: ${0}": "マップの新着：${0}",
     "ocean": "海洋"

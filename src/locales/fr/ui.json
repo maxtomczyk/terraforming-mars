@@ -1589,6 +1589,8 @@
   "Show bonuses": "Afficher les bonus",
   "Zoom in": "Zoom avant",
   "Zoom out": "Zoom arrière",
+  "Rules": "Règles",
+  "Color": "Couleur",
   "Show tiles": "Afficher les tuiles",
   "New on the map: ${0}": "Nouveau sur la carte : ${0}"
 }
