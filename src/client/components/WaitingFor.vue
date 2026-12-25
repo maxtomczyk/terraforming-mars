@@ -218,7 +218,9 @@ export default defineComponent({
       const root = vueRoot(this);
       root.playerView = playerView;
       root.screen = 'player-home';
-      if (this.playerView.game.phase === 'end' && window.location.pathname !== '/' + paths.THE_END) {
+      // The new view, because the prop is still the old one. Without this, the player who ends the game stays on the
+      // old screen.
+      if (playerView?.game.phase === 'end' && window.location.pathname !== '/' + paths.THE_END) {
         window.location.reload();
       }
     },

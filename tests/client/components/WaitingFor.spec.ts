@@ -67,6 +67,29 @@ describe('WaitingFor', () => {
     expect(wrapper.text()).to.include('Not your turn');
   });
 
+  for (const run of [
+    {phase: Phase.END, expected: 1},
+    {phase: Phase.ACTION, expected: 0},
+  ]) {
+    it('reloads for the end of game screen when the answer ends the game: ' + run.phase, async () => {
+      const reload = vi.fn();
+      vi.stubGlobal('location', {pathname: '/player', search: '', reload});
+      vi.stubGlobal('fetch', async () => ({ok: true, json: async () => ({...playerView, game: {...playerView.game, phase: run.phase}})}));
+      const wrapper = shallowMount(WaitingFor, {
+        ...globalConfig,
+        global: {...globalConfig.global, stubs: {PlayerInputFactory: true}},
+        props: {playerView: playerView as PlayerViewModel, waitingfor: {type: 'option', title: 'test', buttonLabel: 'save'}},
+      });
+
+      (wrapper.vm as unknown as {onsave(response: {type: 'option'}): void}).onsave({type: 'option'});
+      await flushPromises();
+
+      expect(reload.mock.calls).has.length(run.expected);
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    });
+  }
+
   const draftingView = (): PlayerViewModel => ({
     id: 'p-player-id',
     thisPlayer: {color: 'red'},
