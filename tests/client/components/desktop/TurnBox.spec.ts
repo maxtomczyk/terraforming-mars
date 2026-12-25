@@ -168,11 +168,32 @@ describe('TurnBox', () => {
     expect(wrapper.find('[data-test=warnings]').exists()).to.be.false;
   });
 
+  it('passes on the second click only', async () => {
+    const wrapper = createWrapper(view({waitingFor: menu(END_TURN, PASS)}));
+    const pass = wrapper.find('[data-test=pass]');
+
+    await pass.trigger('click');
+    expect(wrapper.emitted('respond')).to.be.undefined;
+    expect(pass.text()).eq('Are you sure?');
+
+    await pass.trigger('click');
+    expect(wrapper.emitted('respond')).deep.eq([[{type: 'or', index: 1, response: {type: 'option'}}]]);
+  });
+
+  it('forgets the first click when a new prompt arrives', async () => {
+    const wrapper = createWrapper(view({waitingFor: menu(PASS)}));
+    await wrapper.find('[data-test=pass]').trigger('click');
+
+    await wrapper.setProps({playerView: {...view({waitingFor: menu(PASS)}), requestId: 'next'}});
+
+    expect(wrapper.find('[data-test=pass]').text()).eq('Pass');
+  });
+
   it('is translated', async () => {
     PreferencesManager.INSTANCE.set('lang', 'pl');
     setTranslationsForTest({...pl, 'Ola': 'Fala'});
     const wrapper = createWrapper(structuredClone(ownTurn) as unknown as PlayerViewModel);
-    expect(wrapper.findAll('button').map((button) => button.text())).deep.eq(['Cofnij', 'Zakończ turę']);
+    expect(wrapper.findAll('button').map((button) => button.text())).deep.eq(['Cofnij', 'Zakończ turę', 'Pas']);
     expect(blocked(wrapper, 'end-turn')).to.be.undefined;
 
     await wrapper.setProps({playerView: view({active: 'red'})});

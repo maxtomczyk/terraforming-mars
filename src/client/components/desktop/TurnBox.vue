@@ -14,12 +14,20 @@
       :title="endTurn === undefined ? $t(endTurnBlocked) : undefined"
       data-test="end-turn"
       @click="choose(endTurn)">{{ $t('End Turn') }}</button>
+    <!-- Passing can't be taken back before the next generation, so it takes a second click. -->
+    <button type="button"
+      class="desktop-turn-button"
+      :disabled="pass === undefined"
+      :title="$t(pass === undefined ? passBlocked : 'Pass for this generation')"
+      data-test="pass"
+      @click="confirmPass">{{ $t(isConfirmingPass ? 'Are you sure?' : 'Pass') }}</button>
+    <WarningsComponent v-if="isConfirmingPass && pass !== undefined" class="desktop-turn-warnings" :warnings="pass.warnings" data-test="pass-warnings" />
     <WarningsComponent v-if="undo !== undefined" class="desktop-turn-warnings" :warnings="undo.warnings" data-test="warnings" />
   </section>
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue';
+import {computed, ref, watch} from 'vue';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionEntry, ActionMenu} from '@/client/components/desktop/ActionMenu';
 import WarningsComponent from '@/client/components/WarningsComponent.vue';
@@ -43,6 +51,10 @@ const emit = defineEmits<{
 const menu = computed(() => ActionMenu.from(props.playerView.waitingFor));
 const undo = computed(() => menu.value?.get('undo'));
 const endTurn = computed(() => menu.value?.get('endTurn'));
+const pass = computed(() => menu.value?.get('pass'));
+
+/** True after the first click on `Pass`. */
+const isConfirmingPass = ref(false);
 
 /** True during the extra actions of Head Start. Only those can't be passed. */
 const isHeadStart = computed(() => menu.value !== undefined && menu.value.get('pass') === undefined);
@@ -106,6 +118,23 @@ const endTurnBlocked = computed((): string => {
     return 'Everyone else has passed. Keep playing, or pass.';
   }
   return 'Take an action first, or pass';
+});
+
+/** Why the player can't pass. */
+const passBlocked = computed((): string => blocked.value ?? 'Not available during Head Start');
+
+function confirmPass() {
+  if (isConfirmingPass.value) {
+    isConfirmingPass.value = false;
+    choose(pass.value);
+  } else {
+    isConfirmingPass.value = true;
+  }
+}
+
+// The server gives every prompt its own `requestId`, so a confirmation doesn't carry over to another menu.
+watch(() => props.playerView.requestId, () => {
+  isConfirmingPass.value = false;
 });
 
 function choose(entry: ActionEntry | undefined) {
