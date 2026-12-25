@@ -141,6 +141,11 @@ describe('CompactCard', () => {
     expect(createWrapper({name: CardName.MINE}).find('[data-test=requirements]').exists()).to.be.false;
   });
 
+  it('has a strip in the colour of its type', () => {
+    expect(createWrapper({name: CardName.SEARCH_FOR_LIFE}).find('[data-test=stripe]').classes()).to.contain('background-color-active');
+    expect(createWrapper({name: CardName.MINE}).find('[data-test=stripe]').classes()).to.contain('background-color-automated');
+  });
+
   it('can be selected', async () => {
     const wrapper = createWrapper({name: CardName.COMET});
     expect(wrapper.attributes('aria-pressed')).eq('false');

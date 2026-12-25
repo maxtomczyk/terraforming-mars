@@ -34,6 +34,19 @@ export class CardSummary {
     return this.clientCard?.type === CardType.EVENT ? [...tags, Tag.EVENT] : tags;
   }
 
+  /** The class that paints the colour of the card's type. `undefined` for a card without one. */
+  public get colorClass(): string | undefined {
+    switch (this.clientCard?.type) {
+    case CardType.AUTOMATED: return 'background-color-automated';
+    case CardType.ACTIVE: return 'background-color-active';
+    case CardType.EVENT: return 'background-color-events';
+    case CardType.PRELUDE: return 'background-color-prelude';
+    case CardType.CEO: return 'background-color-ceo';
+    case CardType.CORPORATION: return 'background-color-corporation';
+    default: return undefined;
+    }
+  }
+
   /** The image of the first tag. */
   public get icon(): string {
     return `assets/tags/${this.tags[0] ?? 'empty'}.png`;

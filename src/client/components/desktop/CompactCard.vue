@@ -5,6 +5,7 @@
     :aria-pressed="selected"
     :aria-label="description"
     @click="emit('select')">
+    <span v-if="summary.colorClass !== undefined" class="desktop-card-stripe" :class="summary.colorClass" data-test="stripe"></span>
     <span class="desktop-card-top">
       <span class="desktop-card-cost" data-test="cost">{{ summary.cost ?? summary.kind }}</span>
       <s v-if="summary.baseCost !== undefined && !folded" class="desktop-card-base-cost" data-test="base-cost">{{ summary.baseCost }}</s>
@@ -156,6 +157,23 @@ onBeforeUnmount(() => {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* Across the top edge, over the padding. */
+.desktop-card-stripe {
+  flex: none;
+  height: .3rem;
+  margin: -.5rem -.65rem 0;
+  border-radius: var(--r) var(--r) 0 0;
+}
+
+/* A folded card is a row, so the colour runs down its left edge. */
+.desktop-card--folded .desktop-card-stripe {
+  align-self: stretch;
+  width: .3rem;
+  height: auto;
+  margin: -.25rem 0 -.25rem -.65rem;
+  border-radius: var(--r) 0 0 var(--r);
 }
 
 .desktop-card:hover {

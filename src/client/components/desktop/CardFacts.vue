@@ -1,5 +1,6 @@
 <template>
   <div class="desktop-facts">
+    <div v-if="summary.colorClass !== undefined" class="desktop-facts-stripe" :class="summary.colorClass" data-test="stripe"></div>
     <div class="desktop-facts-symbols">
       <!-- The styles of the symbols need `card-container`. -->
       <div v-if="requirements.length > 0 || renderData !== undefined" v-i18n class="desktop-facts-effects card-container" data-test="effects">
@@ -69,6 +70,12 @@ const costText = computed(() => {
   display: flex;
   flex-direction: column;
   gap: .6rem;
+}
+
+.desktop-facts-stripe {
+  flex: none;
+  height: .35rem;
+  border-radius: 99px;
 }
 
 .desktop-facts-symbols {
