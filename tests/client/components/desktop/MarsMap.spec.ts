@@ -1,4 +1,4 @@
-import {mount, VueWrapper} from '@vue/test-utils';
+import {flushPromises, mount, VueWrapper} from '@vue/test-utils';
 import {expect} from 'chai';
 import {afterEach, vi} from 'vitest';
 import BoardSpaceTile from '@/client/components/board/BoardSpaceTile.vue';
@@ -294,4 +294,115 @@ describe('MarsMap', () => {
       expect(createWrapper({...gameModel(), expectedPurgeTimeMs}).findComponent(PurgeWarning).exists()).eq(run.expected);
     });
   }
+
+  describe('zoom', () => {
+    /** Two corners of the board, far from each other. */
+    const CHOICE = new Set<SpaceId>(['03', '63']);
+
+    async function createZoomable() {
+      const wrapper = createWrapper();
+      await wrapper.setProps({zoomable: true});
+      // Half the size of the view box.
+      resize(396, 326);
+      await wrapper.vm.$nextTick();
+      const scale = () => Number(/scale\(([\d.]+)\)/.exec(wrapper.find('[data-test=layer]').attributes('style') ?? '')?.[1]);
+      return {wrapper, scale};
+    }
+
+    function touch(type: string, ...xs: ReadonlyArray<number>) {
+      return Object.assign(new Event(type, {bubbles: true, cancelable: true}), {touches: xs.map((clientX) => ({clientX, clientY: 0}))});
+    }
+
+    it('is only there when it is asked for', () => {
+      const wrapper = createWrapper();
+
+      expect(wrapper.find('[data-test=zoom-in]').exists()).is.false;
+      expect(wrapper.find('.mars-map-stage').attributes('style')).is.undefined;
+      expect(wrapper.find('[data-test=scroller]').classes()).does.not.contain('mars-map-scroller--zoomable');
+    });
+
+    it('zooms with the buttons, and scrolls inside its region', async () => {
+      const {wrapper, scale} = await createZoomable();
+      const zoomIn = wrapper.find<HTMLButtonElement>('[data-test=zoom-in]');
+      const zoomOut = wrapper.find<HTMLButtonElement>('[data-test=zoom-out]');
+      expect(scale()).eq(.5);
+      expect(zoomOut.element.disabled).is.true;
+
+      await zoomIn.trigger('click');
+      expect(scale()).eq(.75);
+      expect(wrapper.find('.mars-map-stage').attributes('style')).eq('width: 594px; height: 489px;');
+      expect(zoomOut.element.disabled).is.false;
+
+      for (let i = 0; i < 5; i++) {
+        await zoomIn.trigger('click');
+      }
+      expect(scale()).eq(2);
+      expect(zoomIn.element.disabled).is.true;
+
+      for (let i = 0; i < 5; i++) {
+        await zoomOut.trigger('click');
+      }
+      expect(scale()).eq(.5);
+    });
+
+    it('zooms with two fingers, and leaves one to the browser', async () => {
+      const {wrapper, scale} = await createZoomable();
+      const scroller = wrapper.find('[data-test=scroller]').element;
+      const move = async (event: Event) => {
+        scroller.dispatchEvent(event);
+        await wrapper.vm.$nextTick();
+        return event.defaultPrevented;
+      };
+
+      await move(touch('touchstart', 100));
+      expect(await move(touch('touchmove', 150))).is.false;
+      expect(scale()).eq(.5);
+
+      await move(touch('touchstart', 100, 200));
+      expect(await move(touch('touchmove', 50, 250))).is.true;
+      expect(scale()).eq(1);
+
+      await move(touch('touchend', 50));
+      expect(await move(touch('touchmove', 10, 400))).is.false;
+      expect(scale()).eq(1);
+    });
+
+    it('makes the spaces large enough for a finger during a choice', async () => {
+      const {wrapper, scale} = await createZoomable();
+
+      await wrapper.setProps({selectableSpaces: CHOICE});
+      expect(scale()).closeTo(44 / 64, 1e-9);
+
+      // The region grows because the hand makes room.
+      resize(396, 500);
+      await wrapper.vm.$nextTick();
+      await wrapper.vm.$nextTick();
+      expect(scale()).closeTo(44 / 64, 1e-9);
+
+      await wrapper.setProps({selectableSpaces: undefined});
+      await flushPromises();
+      expect(scale()).eq(.5);
+    });
+
+    it('keeps the zoom that the player sets during a choice', async () => {
+      const {wrapper, scale} = await createZoomable();
+      await wrapper.setProps({selectableSpaces: CHOICE});
+
+      await wrapper.find('[data-test=zoom-out]').trigger('click');
+      resize(396, 500);
+      await flushPromises();
+
+      expect(scale()).eq(.5);
+    });
+
+    it('has a picture on the button for the tiles, with the same words', async () => {
+      const {wrapper} = await createZoomable();
+      const toggle = wrapper.find('[data-test=toggle-tiles]');
+      expect(toggle.text()).eq('');
+      expect(toggle.attributes('aria-label')).eq('Show bonuses');
+
+      await toggle.trigger('click');
+      expect(toggle.attributes('aria-label')).eq('Show tiles');
+    });
+  });
 });
