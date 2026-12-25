@@ -110,9 +110,6 @@ const toggle = ref<HTMLElement>();
 const hiddenBefore = ref(0);
 const hiddenAfter = ref(0);
 
-/** The sort the player picked last. `undefined` before that. */
-const pickedSort = ref<SortKey>();
-
 /** True while the cards show only their cost and name. */
 const folded = computed(() => props.alwaysFolded || getPreferences().hide_hand);
 const orderedCards = computed(() => props.order.apply(props.cards));
@@ -129,28 +126,42 @@ function sorted(key: SortKey): ReadonlyArray<CardModel> {
 }
 
 /**
- * The sort the player picked, as long as the cards are in that order. Otherwise empty.
+ * The sort the player picked. Empty for cards kept by hand.
  *
- * Cards never move by themselves. When a new card, a payment or a move by hand breaks the sort, the player can pick it
- * again. Picking the empty one restores the order in which the server sends the cards.
+ * Picking the empty one restores the order in which the server sends the cards.
  */
 const sortKey = computed({
   get(): SortKey | '' {
-    const key = pickedSort.value;
-    if (key === undefined) {
-      return '';
-    }
-    return sorted(key).every((card, index) => card.name === orderedCards.value[index].name) ? key : '';
+    return props.order.sortKey ?? '';
   },
   set(key: SortKey | '') {
-    const cards = key === '' ? [] : sorted(key);
-    pickedSort.value = key === '' ? undefined : key;
-    props.order.set(cards.map((card) => card.name));
+    if (key === '') {
+      props.order.set([]);
+    } else {
+      props.order.keepSorted(key, sorted(key).map((card) => card.name));
+    }
     if (list.value !== undefined) {
       list.value.scrollLeft = 0;
     }
   },
 });
+
+/** The order the picked sort gives now. `undefined` without a sort, and while nobody can tell what is playable. */
+const wantedOrder = computed((): ReadonlyArray<CardName> | undefined => {
+  const key = props.order.sortKey;
+  if (key === undefined || (key === 'playable' && !playableCards.value.isKnown)) {
+    return undefined;
+  }
+  return sorted(key).map((card) => card.name);
+});
+
+// New cards, payments and turns change what the sort gives.
+watch(wantedOrder, (names) => {
+  const key = props.order.sortKey;
+  if (key !== undefined && names?.some((name, index) => name !== orderedCards.value[index]?.name)) {
+    props.order.keepSorted(key, names);
+  }
+}, {immediate: true});
 
 function toggleHand() {
   PreferencesManager.INSTANCE.set('hide_hand', !folded.value);

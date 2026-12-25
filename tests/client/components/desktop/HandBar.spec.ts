@@ -400,17 +400,31 @@ describe('HandBar', () => {
     expect(CardOrderStorage.getCardOrder('p-hand')).deep.eq({});
   });
 
-  it('leaves the cards in place when the sort breaks, and can sort again', async () => {
+  it('keeps the sort when what is playable changes, also after a reload', async () => {
     const wrapper = createWrapper(sortableView(PLAYABLE));
     await wrapper.find('[data-test=sort]').setValue('playable');
 
-    await wrapper.setProps({playerView: sortableView([CardName.ALGAE])});
+    // A turn of another player says nothing about the cards, so they stay where they are.
+    await wrapper.setProps({playerView: {...sortableView(PLAYABLE), waitingFor: undefined}});
     expect(namesOf(wrapper)).deep.eq([CardName.COMET, CardName.ANTS, CardName.ALGAE, CardName.DOMED_CRATER]);
-    expect(sortOf(wrapper)).eq('');
-
-    await wrapper.find('[data-test=sort]').setValue('playable');
-    expect(namesOf(wrapper)).deep.eq([CardName.ALGAE, CardName.COMET, CardName.ANTS, CardName.DOMED_CRATER]);
     expect(sortOf(wrapper)).eq('playable');
+    wrapper.unmount();
+
+    const reloaded = createWrapper(sortableView([CardName.ALGAE]));
+    await nextTick();
+    expect(namesOf(reloaded)).deep.eq([CardName.ALGAE, CardName.COMET, CardName.ANTS, CardName.DOMED_CRATER]);
+    expect(sortOf(reloaded)).eq('playable');
+  });
+
+  it('ends the sort when the cards are moved by hand', async () => {
+    const playerView = sortableView(PLAYABLE);
+    const order = new HandOrder(playerView.id);
+    const wrapper = createWrapper(playerView);
+    await wrapper.find('[data-test=sort]').setValue('cost');
+
+    order.set([CardName.COMET]);
+
+    expect(new HandOrder(playerView.id).sortKey).is.undefined;
   });
 
   it('puts playable cards first only when it knows them', async () => {
