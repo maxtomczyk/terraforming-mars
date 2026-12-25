@@ -99,7 +99,7 @@ describe('MapSpace', () => {
       const volcano = createWrapper({...run.space, highlight: 'volcanic'});
 
       expect(ocean.findComponent(Bonus).exists()).eq(run.expected.bonus);
-      expect(ocean.find('[data-test=ocean]').exists()).eq(run.expected.symbol);
+      expect(ocean.findAll('image')).has.length(1); // Only the border.
       expect(volcano.find('[data-test=volcano]').exists()).eq(run.expected.symbol);
     });
   }
@@ -169,11 +169,12 @@ describe('MapSpace', () => {
     expect(wrapper.findComponent(Bonus).exists()).to.be.true;
   });
 
-  it('shows the symbol of a space without bonuses while the tiles are hidden', async () => {
+  it('leaves an ocean space without bonuses empty while the tiles are hidden', async () => {
     const wrapper = createWrapper({spaceType: SpaceType.OCEAN, tileType: TileType.OCEAN});
     await wrapper.setProps({tilesHidden: true});
 
-    expect(wrapper.find('[data-test=ocean]').exists()).to.be.true;
+    expect(wrapper.findAll('image')).has.length(1);
+    expect(wrapper.findComponent(Bonus).exists()).to.be.false;
   });
 
   it('shows an underground token as unclaimed', () => {

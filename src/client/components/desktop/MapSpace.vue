@@ -7,9 +7,7 @@
         :fill-opacity="hex.opacity" />
       <image v-if="hex.border !== undefined" :href="hex.border" x="-34" y="-38.5" width="68" height="77" preserveAspectRatio="none" />
       <template v-if="showSymbol">
-        <image v-if="hex.symbol === 'ocean'"
-          href="assets/tiles/ocean.png" x="-18" y="-21" width="36" height="42" opacity=".8" data-test="ocean" />
-        <image v-else-if="hex.symbol === 'city'"
+        <image v-if="hex.symbol === 'city'"
           href="assets/tiles/city.png" x="-24" y="-27.5" width="48" height="55" opacity=".45" data-test="city" />
         <!-- The volcano is one picture in a sheet of many. -->
         <svg v-else-if="hex.symbol === 'volcano'"
@@ -58,13 +56,13 @@ type Hex = {
   opacity: number;
   /** Picture of the border. `undefined` for a dashed line. */
   border?: string;
-  symbol?: 'ocean' | 'volcano' | 'city';
+  symbol?: 'volcano' | 'city';
 };
 
 const LAND: Hex = {fill: '#3a1520', opacity: .45, border: 'assets/hex_white.png'};
 const NOCTIS: Hex = {...LAND, fill: '#fff', opacity: .4};
 const VOLCANIC: Hex = {...LAND, border: 'assets/hex_volcanic.png', symbol: 'volcano'};
-const OCEAN: Hex = {fill: '#1f4a66', opacity: .8, border: 'assets/hex_blue.png', symbol: 'ocean'};
+const OCEAN: Hex = {fill: '#1f4a66', opacity: .8, border: 'assets/hex_blue.png'};
 const COVE: Hex = {...LAND, border: 'assets/pathfinders/cove.png'};
 const VOLCANIC_COVE: Hex = {...LAND, border: 'assets/pathfinders/volcanic-cove.png'};
 /** Reserved for a city that is not on Mars. */
