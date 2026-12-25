@@ -2,6 +2,7 @@
   <div id="desktop-home" :class="{
     'desktop-home--plain': getPreferences().remove_background,
     'desktop-home--phone': isPhone,
+    'desktop-home--expanded': isExpanded,
     'with-turmoil': game.turmoil !== undefined,
   }">
     <DustBackground v-if="!getPreferences().remove_background" :greening="Greening.forGame(game)" />
@@ -81,6 +82,8 @@
         :tab="tab"
         :title="selectedTitle"
         :drawer="isPhone"
+        :expanded="isExpanded"
+        @toggleExpanded="wantsExpanded = !isExpanded"
         @hide="hidePanel"
         @close="openTab('now')">
         <template #prompt>
@@ -229,6 +232,8 @@ const tab = ref<PanelTab>(ownView.value === undefined ? 'players' : 'now');
 const start = ref<PanelStart>();
 /** On a phone, the panel is a drawer that starts closed, so that the map and the hand are in sight. */
 const panelOpen = ref(!isPhone.value);
+/** True when the player asked for a panel of full width. */
+const wantsExpanded = ref(false);
 /** The card in the hand that the player chose, only while its tab is open. It may have left the hand since. */
 const selectedName = ref<CardName>();
 /** True while the boards show the bonuses under the tiles. */
@@ -298,6 +303,9 @@ const decisionNeeded = computed(() => {
 /** True when the only thing to do is to choose a space on the map, for a prompt or for an action from the menu. */
 const isPlacing = computed(() =>
   (isMenuOpen.value || props.playerView.waitingFor?.type === 'space') && mapSelection.spaces !== undefined);
+
+/** True while the panel covers the place of the map. The map comes back for the choice of a space. */
+const isExpanded = computed(() => wantsExpanded.value && panelOpen.value && !isPhone.value && !isPlacing.value);
 
 /** True when the map of a phone has the screen for itself. It then says below the map what the space is for. */
 const isPlacingOnPhone = computed(() => isPhone.value && isPlacing.value && !panelOpen.value);
@@ -383,6 +391,8 @@ function respond(response: InputResponse) {
 }
 
 function highlightSpace(spaceId: SpaceId) {
+  // The space has to be in sight.
+  wantsExpanded.value = false;
   // Scrolls to the right board, and knows the spaces of the Moon.
   gameBoard.value?.highlightSpace(spaceId);
   marsMap.value?.highlightSpace(spaceId);
@@ -439,7 +449,8 @@ function onKeydown(event: KeyboardEvent) {
   } else if (event.shiftKey) {
     return;
   } else if (event.code === KeyboardNavigation.GAMEBOARD) {
-    marsMap.value?.focus();
+    wantsExpanded.value = false;
+    nextTick(() => marsMap.value?.focus());
   } else if (event.code === KeyboardNavigation.HAND && handBar.value !== undefined) {
     if (handVisible.value) {
       handBar.value.focus();

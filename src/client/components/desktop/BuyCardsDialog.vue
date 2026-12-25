@@ -1,8 +1,20 @@
 <template>
-  <dialog ref="dialog" class="desktop-window desktop-buy" aria-labelledby="desktop-buy-title" data-test="buy-cards" @close="emit('close')">
+  <dialog ref="dialog"
+    class="desktop-window desktop-buy"
+    :class="{'desktop-buy--wide': isWide}"
+    aria-labelledby="desktop-buy-title"
+    data-test="buy-cards"
+    @close="emit('close')">
     <!-- Escape only closes the window. The answer is sent by the button at the end, and by nothing else. -->
     <div class="desktop-window-head">
       <h2 id="desktop-buy-title">{{ title }}</h2>
+      <button type="button"
+        class="desktop-window-close"
+        :aria-label="$t('Full width')"
+        :aria-pressed="isWide"
+        :title="$t('Full width')"
+        data-test="expand-buy"
+        @click="isWide = !isWide">⇔</button>
       <button type="button"
         class="desktop-window-close"
         :aria-label="$t('Close')"
@@ -67,6 +79,8 @@ const emit = defineEmits<{
 }>();
 
 const dialog = ref<HTMLDialogElement>();
+/** True while the window is as wide as the screen. */
+const isWide = ref(false);
 
 /** In the order the player chose them, as in the original form. Closing the window keeps them. */
 const chosen = ref<Array<CardName>>([]);
@@ -130,6 +144,10 @@ defineExpose({show});
   /* Room for the answer at the end, which would cover a control that the focus scrolls to. */
   scroll-padding-bottom: 3.8rem;
   width: min(62rem, 100vw - 2.5rem);
+}
+
+.desktop-buy.desktop-buy--wide {
+  width: calc(100vw - 2.5rem);
 }
 
 .desktop-buy-limit {

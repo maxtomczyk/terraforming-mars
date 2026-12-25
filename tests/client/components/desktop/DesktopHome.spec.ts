@@ -281,6 +281,20 @@ describe('DesktopHome', () => {
     expect(selectedTab(wrapper)).eq('now');
   });
 
+  it('gives the panel the place of the map on demand', async () => {
+    const wrapper = createWrapper();
+    const isExpanded = () => wrapper.find('#desktop-home').classes().includes('desktop-home--expanded');
+    expect(isExpanded()).to.be.false;
+
+    await wrapper.find('[data-test=expand]').trigger('click');
+    await wrapper.find('nav [data-test=goals]').trigger('click');
+    expect(isExpanded()).to.be.true;
+
+    await wrapper.find('nav [data-test=now]').trigger('click');
+    await wrapper.find('[data-test=hide]').trigger('click');
+    expect(isExpanded()).to.be.false;
+  });
+
   for (const run of [
     {name: 'a rival moves', waitingFor: undefined},
     {name: 'the own turn starts', waitingFor: ACTION_MENU},

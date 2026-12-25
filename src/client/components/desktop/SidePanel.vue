@@ -2,6 +2,19 @@
   <aside ref="root" class="desktop-panel" tabindex="-1" :aria-label="$t('Panel')">
     <div class="desktop-panel-head">
       <h2>{{ title ?? $t(PANEL_TAB_NAMES[tab]) }}</h2>
+      <!-- A drawer has the whole width of the screen as it is. -->
+      <button v-if="!drawer"
+        type="button"
+        class="desktop-panel-button"
+        :aria-label="$t('Full width')"
+        :aria-pressed="expanded"
+        :title="$t('Full width')"
+        data-test="expand"
+        @click="emit('toggleExpanded')">
+        <svg class="desktop-panel-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path :d="expanded ? 'M3 12h6M6 9l3 3-3 3M21 12h-6M18 9l-3 3 3 3' : 'M2 12h8M5 9l-3 3 3 3M22 12h-8M19 9l3 3-3 3'" />
+        </svg>
+      </button>
       <button v-if="tab === 'now' && !drawer"
         type="button"
         class="desktop-panel-button"
@@ -48,9 +61,13 @@ defineProps<{
   title?: string;
   /** True when the panel opens from the bottom of a phone screen. It then closes as a whole, from every tab. */
   drawer?: boolean;
+  /** True when the panel has the map's place as well as its own. */
+  expanded?: boolean;
 }>();
 
 const emit = defineEmits<{
+  /** The player wants the panel wider, or back to its usual width. */
+  toggleExpanded: [];
   /** The player wants the map to take the panel's place. */
   hide: [];
   /** The player is done with this tab and goes back to `now`. */
@@ -109,6 +126,15 @@ defineExpose({focus});
 
 .desktop-panel-button:hover {
   background: var(--cell);
+}
+
+.desktop-panel-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
 .desktop-panel-body {

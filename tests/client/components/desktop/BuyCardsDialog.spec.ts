@@ -90,6 +90,18 @@ describe('BuyCardsDialog', () => {
     expect(wrapper.emitted('respond')).deep.eq([[{type: 'card', cards: [CardName.ROTATOR_IMPACTS, CardName.LAND_CLAIM]}]]);
   });
 
+  it('opens at the usual width, and can be made wide', async () => {
+    const wrapper = createWrapper();
+    const isWide = () => wrapper.find('dialog').classes().includes('desktop-buy--wide');
+    expect(isWide()).is.false;
+
+    await wrapper.find('[data-test=expand-buy]').trigger('click');
+    expect(isWide()).is.true;
+
+    await wrapper.find('[data-test=expand-buy]').trigger('click');
+    expect(isWide()).is.false;
+  });
+
   it('buys none', async () => {
     const wrapper = createWrapper();
     expect(textOf(wrapper, 'buy')).eq('Buy none');

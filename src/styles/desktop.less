@@ -263,6 +263,19 @@ html.desktop-ui {
   background: var(--panel);
 }
 
+// The panel takes the place of the map. Everything else stays where it is.
+.desktop-home--expanded {
+  .desktop-map {
+    display: none;
+  }
+
+  .desktop-panel {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+}
+
 // Buttons that switch between the parts of a panel. They stay in place while the list below scrolls.
 .desktop-sections {
   position: sticky;

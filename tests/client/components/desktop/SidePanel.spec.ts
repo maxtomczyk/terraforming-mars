@@ -49,6 +49,20 @@ describe('SidePanel', () => {
     });
   }
 
+  it('offers the full width, except as a drawer', async () => {
+    const wrapper = createWrapper('cards');
+    const expand = wrapper.find('[data-test=expand]');
+    expect(expand.attributes('aria-pressed')).eq('false');
+
+    await expand.trigger('click');
+    expect(wrapper.emitted('toggleExpanded')).to.have.length(1);
+    await wrapper.setProps({expanded: true});
+    expect(expand.attributes('aria-pressed')).eq('true');
+
+    await wrapper.setProps({drawer: true});
+    expect(wrapper.find('[data-test=expand]').exists()).to.be.false;
+  });
+
   it('covers the prompt on other tabs without unmounting it', async () => {
     const wrapper = createWrapper('now');
     const prompt = wrapper.find('.prompt').element;
