@@ -1,4 +1,4 @@
-// The screens before and after a game: the new game form, the lobby and the end of the game.
+// The screens around a game: the start screen, the new game form, the lobby, the end of the game and the game list.
 // They follow docs/design/a2-desktop/reference/S-*.
 // Everyone gets this look, so unlike the desktop game screen, these also have to fit on a phone.
 
@@ -53,8 +53,10 @@
   }
 }
 
+.topmost-start-screen,
 .topmost-create-game-form,
 .topmost-game-home,
+.topmost-games-overview,
 .topmost-the-end {
   .setup-screen();
   display: flex;
@@ -101,7 +103,11 @@
   }
 
   .preferences-panel {
-    inset: ~"calc(100% + 6px) 0 auto auto";
+    // `preferences.less` pins it to the bottom of narrow screens.
+    @media only screen and (min-width: 768px) {
+      inset: ~"calc(100% + 6px) 0 auto auto";
+    }
+
     border-radius: 10px;
     background: var(--panel);
     box-shadow: 0 0 0 1px var(--line), 0 24px 80px #000a;
@@ -116,8 +122,10 @@
 }
 
 // The choices of the old alert dialog keep their white window.
+.topmost-start-screen .alert-dialog,
 .topmost-create-game-form .alert-dialog,
 .topmost-game-home .alert-dialog,
+.topmost-games-overview .alert-dialog,
 .topmost-the-end .alert-dialog {
   color: @text_dark;
 }

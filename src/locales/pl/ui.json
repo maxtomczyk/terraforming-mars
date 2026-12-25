@@ -1049,5 +1049,12 @@
   "Global Parameter Contributions": "Wkład w parametry globalne",
 
   "You are watching this game. Only the players can act.": "Oglądasz tę grę. Ruchy wykonują tylko gracze.",
-  "Last move": "Ostatni ruch"
+  "Last move": "Ostatni ruch",
+
+  "Games Overview": "Lista gier",
+  "The following games are available on this server:": "Gry dostępne na tym serwerze:",
+  "In progress": "W toku",
+  "Finished": "Zakończona",
+  "Loading": "Wczytywanie",
+  "Error": "Błąd"
 }
