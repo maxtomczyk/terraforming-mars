@@ -513,3 +513,177 @@ html #desktop-setup.desktop-setup--phone {
     gap: 12px;
   }
 }
+
+// End of the game
+
+// The components of the game screen have their sizes in `rem`. The page would make them too large for a phone.
+html:has(.game-end-container--phone) {
+  font-size: 93.75%;
+}
+
+// The id outweighs the styles of the components.
+#game-end.game-end-container--phone {
+  --tap: 44px;
+
+  gap: 12px;
+  padding: 0 12px 12px;
+
+  .phone-map();
+  .phone-parameters();
+
+  h1 {
+    font-size: 27px;
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  .game-end-lead {
+    font-size: 15px;
+  }
+
+  .game-end-summary {
+    padding: 16px 0 0;
+  }
+
+  .game-end-panel {
+    gap: 10px;
+    padding: 14px;
+    scroll-margin-top: 12px;
+  }
+
+  .game-end-result {
+    gap: 14px;
+  }
+
+  .home-link,
+  .game-end-player a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+
+  .home-link {
+    margin: -10px 0;
+  }
+
+  // Tables. The names and the totals stay in sight when there are more columns than fit.
+
+  .game-end-scroll {
+    margin: 0 -8px;
+    scrollbar-width: none;
+  }
+
+  .game-end-label {
+    .phone-hidden-text();
+  }
+
+  .game-end-table {
+    th,
+    td {
+      padding: 0 2px;
+    }
+
+    thead th {
+      position: relative;
+      min-width: 27px;
+    }
+
+    tbody td,
+    tbody th {
+      height: 50px;
+      font-size: 16px;
+    }
+
+    tbody th {
+      width: auto;
+      min-width: 86px;
+    }
+
+    th:first-child {
+      position: sticky;
+      z-index: 1;
+      left: 0;
+      padding-left: 8px;
+      background: var(--panel);
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 8px;
+    }
+
+    .game-end-total {
+      position: sticky;
+      z-index: 1;
+      right: 0;
+      padding-left: 6px;
+      background: var(--panel);
+      text-align: right;
+    }
+
+    tbody .game-end-total {
+      font-size: 23px;
+    }
+
+    .game-end-winner > :is(th:first-child, .game-end-total) {
+      background: var(--cell);
+    }
+  }
+
+  .game-end-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .game-end-goals li {
+    font-size: 15px;
+  }
+
+  .game-end-link--main {
+    margin-top: 4px;
+    color: #2a0b08;
+  }
+
+  .game-end-details,
+  .game-end-parameters,
+  .game-end-board {
+    gap: 14px;
+  }
+
+  .game-end-details-player > .game-end-corporation {
+    padding: 0;
+  }
+
+  .victory-point-chart-container {
+    height: 260px;
+  }
+
+  // The other boards are wider than a phone.
+  .game-end-maps {
+    justify-content: safe center;
+    position: relative;
+    overflow: auto hidden;
+  }
+
+  .game-end-parameter-bar {
+    box-sizing: border-box;
+    padding: 4px 10px;
+  }
+
+  .desktop-parameter-bar {
+    min-height: var(--tap);
+  }
+
+  .game-end-maps .game-end-map {
+    height: ~"min(360px, 80dvh)";
+  }
+
+  .game-end-log-list {
+    flex: none;
+    height: 400px;
+  }
+}

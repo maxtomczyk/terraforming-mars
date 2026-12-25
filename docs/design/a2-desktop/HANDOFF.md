@@ -56,7 +56,8 @@ footer   hand (fluid, scrolls sideways) | turn
 
 Phones need their own layout: `docs/design/a2-desktop/reference/A2-telefon.dc.html`. The game screen has it: `ScreenLayout.ts`
 chooses it below 760px, and `src/styles/desktop_phone.less` has the styles. The side panel is a drawer there, opened from the
-navigation at the bottom. Setup, lobby, selection and end of the game don't have a phone layout yet.
+navigation at the bottom. The new game form, the lobby, the start choice and the end of the game follow `S-*-telefon.dc.html`,
+with the styles in `src/styles/setup_phone.less`.
 
 ## Components
 

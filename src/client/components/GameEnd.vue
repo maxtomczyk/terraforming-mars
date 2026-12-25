@@ -1,5 +1,5 @@
 <template>
-  <div id="game-end" class="game-end-container" :class="{'game-end-container--terraformed': game.isTerraformed}">
+  <div id="game-end" class="game-end-container" :class="{'game-end-container--terraformed': game.isTerraformed, 'game-end-container--phone': isPhone}">
     <section class="game-end-summary">
       <div class="game-end-panel game-end-result">
         <div class="game-end-ranking">
@@ -14,13 +14,13 @@
                   <th v-for="{key, label, hint, icon, path} in scoreColumns" :key="key" scope="col" :title="$t(hint ?? label)">
                     <svg v-if="path !== undefined" class="game-end-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg>
                     <img v-else class="game-end-icon" :src="icon" alt="">
-                    {{ $t(label) }}
+                    <span class="game-end-label">{{ $t(label) }}</span>
                   </th>
                   <th scope="col" class="game-end-total">{{ $t('Total') }}</th>
-                  <th v-for="{key, label, hint, icon, path} in otherColumns" :key="key" scope="col" :title="$t(hint ?? label)">
+                  <th v-for="{key, label, hint, icon, path} in extraColumns" :key="key" scope="col" :title="$t(hint ?? label)">
                     <svg v-if="path !== undefined" class="game-end-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg>
                     <img v-else class="game-end-icon" :src="icon" alt="">
-                    {{ $t(label) }}
+                    <span class="game-end-label">{{ $t(label) }}</span>
                   </th>
                 </tr>
               </thead>
@@ -31,13 +31,13 @@
                       <PlayerShape :color="p.color" />
                       <a :href="'player?id='+p.id+'&noredirect'">{{ p.name }}</a>
                     </span>
-                    <span class="game-end-corporation">
+                    <span v-if="!isPhone" class="game-end-corporation">
                       <span v-for="(corporationName, index) in getCorporationName(p)" :key="index" v-i18n>{{ corporationName }}</span>
                     </span>
                   </th>
                   <td v-for="{key, valueOf} in scoreColumns" :key="key" :data-test="key">{{ valueOf(p) }}</td>
                   <td class="game-end-total" data-test="total">{{ p.victoryPointsBreakdown.total }}</td>
-                  <td v-for="{key, valueOf} in otherColumns" :key="key" class="game-end-other" :data-test="key">{{ valueOf(p) }}</td>
+                  <td v-for="{key, valueOf} in extraColumns" :key="key" class="game-end-other" :data-test="key">{{ valueOf(p) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -96,6 +96,18 @@
             <PlayerShape :color="p.color" />
             <a :href="'player?id='+p.id+'&noredirect'">{{ p.name }}</a>
           </h3>
+          <!-- What the ranking has no room for on a phone. -->
+          <template v-if="isPhone">
+            <div class="game-end-corporation">
+              <span v-for="(corporationName, index) in getCorporationName(p)" :key="index" v-i18n>{{ corporationName }}</span>
+            </div>
+            <dl data-test="other">
+              <div v-for="{key, label, hint, valueOf} in otherColumns" :key="key">
+                <dt>{{ $t(hint ?? label) }}</dt>
+                <dd>{{ valueOf(p) }}</dd>
+              </div>
+            </dl>
+          </template>
           <dl v-for="(group, index) in detailsOf(p)" :key="index">
             <div v-for="{points, text} in group" :key="text">
               <dt>{{ text }}</dt>
@@ -116,7 +128,7 @@
                 <th scope="col" :aria-label="$t('Player')"></th>
                 <th v-for="{key, label, icon} in contributionColumns" :key="key" scope="col">
                   <img class="game-end-icon" :src="icon" alt="">
-                  {{ $t(label) }}
+                  <span class="game-end-label">{{ $t(label) }}</span>
                 </th>
                 <th scope="col" class="game-end-total">{{ $t('Total') }}</th>
               </tr>
@@ -158,7 +170,7 @@
             :players="participant.players"
             :boardsOnly="true">
             <template #mars>
-              <MarsMap v-model:tilesHidden="tilesHidden" class="game-end-map" :game="game" />
+              <MarsMap v-model:tilesHidden="tilesHidden" class="game-end-map" :game="game" :zoomable="isPhone" />
             </template>
           </GameBoardView>
         </div>
@@ -191,6 +203,7 @@ import {GoalSummary} from '@/client/components/desktop/GoalSummary';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import ParameterBar from '@/client/components/desktop/ParameterBar.vue';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
+import {useScreenLayout} from '@/client/components/desktop/ScreenLayout';
 import VictoryPointChart, {DataSet} from '@/client/components/gameend/VictoryPointChart.vue';
 import {Timer} from '@/common/Timer';
 import {Color} from '@/common/Color';
@@ -237,6 +250,10 @@ const MEDAL = 'M5.5 9a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0zM8 14l-2 9 6-3 6 3-2
 
 export default defineComponent({
   name: 'GameEnd',
+  setup() {
+    const {isPhone} = useScreenLayout();
+    return {isPhone};
+  },
   props: {
     participant: {
       type: Object as () => ViewModel,
@@ -348,6 +365,10 @@ export default defineComponent({
         ] : []),
         {key: 'actions', label: 'Actions', hint: 'Actions taken this game', icon: 'assets/sidebar/preferences_actions.png', valueOf: (p) => p.actionsTakenThisGame},
       ];
+    },
+    /** The `otherColumns` of the ranking. A phone has no room for them, so there they are in the details of each player. */
+    extraColumns(): ReadonlyArray<Column> {
+      return this.isPhone ? [] : this.otherColumns;
     },
     goals(): ReadonlyArray<Goal> {
       const {players} = this.participant;

@@ -233,4 +233,21 @@ describe('GameEnd', () => {
     expect(scrolledTo).has.length(1);
     expect(scrolledTo[0].contains(wrapper.findComponent(MarsMap).element)).is.true;
   });
+
+  for (const run of [
+    {width: 390, expected: {ranking: [], details: ['M€ 12', 'Actions taken this game 34'], zoomable: true}},
+    {width: 760, expected: {ranking: ['12', '34'], details: [], zoomable: false}},
+  ]) {
+    it(`has the columns that don't count towards the score where there is room at ${run.width}px`, () => {
+      vi.stubGlobal('innerWidth', run.width);
+      const wrapper = createWrapper([OLA, MAREK]);
+      const ranking = wrapper.findAll('[data-test=ranking] [data-test=player]')[1];
+      const details = wrapper.findAll('[data-test=details]')[1];
+
+      expect(ranking.findAll('.game-end-other').map((cell) => cell.text())).deep.eq(run.expected.ranking);
+      expect(ranking.find('[data-test=total]').text()).eq('70');
+      expect(details.findAll('[data-test=other] > div').map((row) => `${row.find('dt').text()} ${row.find('dd').text()}`)).deep.eq(run.expected.details);
+      expect(wrapper.findComponent(MarsMap).props('zoomable')).eq(run.expected.zoomable);
+    });
+  }
 });
