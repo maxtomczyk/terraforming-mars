@@ -7,7 +7,7 @@
         <Party :party="party" :isDominant="isDominant(party.name)" :isAvailable="partyAvailableToSelect(party.name)" />
       </label>
     </div>
-    <div v-if="showsave === true" class="nofloat">
+    <div v-if="showsave === true" class="nofloat wf-select-party-save">
       <AppButton :disabled="selectedParty === undefined" @click="saveData" :title="playerinput.buttonLabel" />
     </div>
   </div>
