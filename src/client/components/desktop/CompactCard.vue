@@ -13,6 +13,10 @@
       </span>
     </span>
     <span class="desktop-card-name" data-test="name">{{ summary.name }}</span>
+    <!-- The styles of the requirements need `card-container`. -->
+    <span v-if="requirements.length > 0 && !folded" v-i18n class="desktop-card-requirements card-container" data-test="requirements">
+      <CardRequirementsComponent :requirements="requirements" />
+    </span>
     <!-- Stays mounted while folded, so that it is measured again when it reappears. -->
     <span v-show="!folded"
       ref="effects"
@@ -37,6 +41,7 @@
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {getCardOrThrow} from '@/client/cards/ClientCardManifest';
 import CardRenderData from '@/client/components/card/CardRenderData.vue';
+import CardRequirementsComponent from '@/client/components/card/CardRequirementsComponent.vue';
 import PointsBadge from '@/client/components/desktop/PointsBadge.vue';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
 import {$t} from '@/client/directives/i18n';
@@ -73,6 +78,8 @@ const symbols = ref<HTMLElement>();
 
 const clientCard = computed(() => getCardOrThrow(props.card.name));
 const summary = computed(() => new CardSummary(props.card));
+
+const requirements = computed(() => clientCard.value.requirements ?? []);
 
 const renderData = computed(() => {
   const {renderData} = clientCard.value.metadata;
@@ -206,6 +213,20 @@ onBeforeUnmount(() => {
 .desktop-card-name {
   font-size: 1.05rem;
   line-height: 1.15;
+}
+
+/* The requirements of the full card, smaller. */
+.desktop-card-requirements {
+  zoom: .7;
+  color: #000;
+  font: bold 16px / 20px Arial, sans-serif;
+  text-align: center;
+}
+
+.desktop-card-requirements :deep(.card-requirements) {
+  position: static;
+  width: 100%;
+  margin: 0;
 }
 
 /* Light, because the symbols are made for the background of the full card. Some of them are black. */

@@ -132,6 +132,15 @@ describe('CompactCard', () => {
     expect(wrapper.find<HTMLElement>('[data-test=effects]').element.style.display).eq('none');
   });
 
+  it('shows the requirements, except when folded', async () => {
+    const wrapper = createWrapper({name: CardName.SEARCH_FOR_LIFE});
+    expect(wrapper.find('[data-test=requirements] .card-requirements').text()).to.contain('6');
+
+    await wrapper.setProps({folded: true});
+    expect(wrapper.find('[data-test=requirements]').exists()).to.be.false;
+    expect(createWrapper({name: CardName.MINE}).find('[data-test=requirements]').exists()).to.be.false;
+  });
+
   it('can be selected', async () => {
     const wrapper = createWrapper({name: CardName.COMET});
     expect(wrapper.attributes('aria-pressed')).eq('false');
