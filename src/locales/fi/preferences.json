@@ -26,5 +26,7 @@
   "to see changes": "nähdäksesi muutokset",
   "Report a bug": "Ilmoita virheestä",
   "Animated Title": "Animoitu otsikko",
-  "Show spinning circle in window title on your turn.": "Näytä pyörivä ympyrä ikkunan otsikossa vuorosi aikana."
+  "Show spinning circle in window title on your turn.": "Näytä pyörivä ympyrä ikkunan otsikossa vuorosi aikana.",
+  "Desktop game screen": "Tietokoneen pelinäkymä",
+  "Show the whole game on one screen. Only in games with 2 to 5 players, after setup. Otherwise the current view is used.": "Näytä koko peli yhdellä näytöllä. Vain 2–5 pelaajan peleissä, alkuvalmistelujen jälkeen. Muulloin käytetään nykyistä näkymää."
 }

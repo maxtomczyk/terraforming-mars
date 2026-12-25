@@ -399,7 +399,7 @@
   "earth": "Föld",
   "venus": "Vénusz",
   "jovian": "Jupiter",
-  "mars": "",
+  "mars": "Mars",
   "moon": "Hold",
   "${0} spent ${1}:r:steel: and gained ${2}:r:heat:": "${0} elköltött ${1}:r:steel:-t és szerzett ${2}:r:heat:-t.",
   "${0} turned the clone tag on ${1} into a ${2} tag": "${0} átváltoztatta a klón ikont a(z) ${1} kártyán ${2} ikonná.",

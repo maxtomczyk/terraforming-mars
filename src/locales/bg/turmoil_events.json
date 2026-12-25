@@ -34,5 +34,15 @@
   "Gain 2 M€ for each city tile (max 5) and influence.": "Печелете 2 M€ за всяка градска плочка (максимум 5) и влияние.",
   "Increase temperature 2 steps. Increase heat production 1 step per influence.": "Увеличете температурата с 2 стъпки. Увеличете производството на топлина с 1 стъпка за всяко влияние.",
   "Reduce TR 4 steps. Each influence prevents 1 step.": "Намалете ТР с 4 стъпки. Всяко влияние предотвратява 1 стъпка.",
-  "Diaspora": "Разселване: Изгубете 3 M€ за всяка своя колония (максимум 5), след което намалете броя им с вашия брой влияния."
+  "Diaspora": "Разселване: Изгубете 3 M€ за всяка своя колония (максимум 5), след което намалете броя им с вашия брой влияния.",
+  "Fair Trade Complaint": "Жалба за справедлива търговия",
+  "Lose 1 M€ for each card in your hand over 6 (no limit) reduced by 2 M€ per influence (min 0M€). Draw 2 cards if your hand contains 6 cards or less.": "Загубете 1 M€ за всяка карта в ръката си над 6 (без ограничение), намалено с 2 M€ за всяко влияние (мин. 0 M€). Вземете 2 карти, ако имате 6 или по-малко карти в ръка.",
+  "Lagging Regulation": "Закъсняла регулация",
+  "Count crime tags (INCLUDING EVENTS) and ADD influence. Players with the most get 1 corruption and 9 M€. Players with 2nd most get 1 corruption and 3 M€. Min 1 to place. (SOLO: Place 1st with sum of 5 or more.)": "Пребройте етикетите за престъпност (ВКЛЮЧИТЕЛНО СЪБИТИЯТА) и ДОБАВЕТЕ влиянието. Играчите с най-много получават 1 корупция и 9 M€. Вторите получават 1 корупция и 3 M€. За класиране е нужно поне 1. (СОЛО: 1-во място при сбор 5 или повече.)",
+  "Media Stir": "Медиен шум",
+  "Lose 3 M€ per corruption resource you have (max 5), minus influence. Players with 0 corruption gain 1 TR.": "Загубете 3 M€ за всеки ваш ресурс корупция (макс. 5), минус влиянието. Играчите без корупция получават 1 ТР.",
+  "Migration Underground": "Подземна миграция",
+  "Gain 1 M€ production (max 5) for every 2 underworld tokens you own. Each point of influence counts as an extra underworld token.": "Увеличете производството на M€ с 1 (макс. 5) за всеки 2 ваши подземни жетона. Всяка точка влияние се брои за допълнителен подземен жетон.",
+  "Seismic Predictions": "Сеизмични прогнози",
+  "Discard all unclaimed underground resources. Lose 2 M€ for each building tag (max 7) minus influence and claimed underground resource tokens.": "Изхвърлете всички непотърсени подземни ресурси. Загубете 2 M€ за всеки етикет 'Сграда' (макс. 7), минус влиянието и придобитите жетони за подземни ресурси."
 }

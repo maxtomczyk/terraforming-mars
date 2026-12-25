@@ -22,5 +22,11 @@
     "to see changes": "para ver cambios",
     "Ok": "",
     "Experimental UI": "Interfaz experimental",
+    "Symbol Overlay": "Símbolos sobre los colores",
+    "Add symbols on top of player colors.": "Añadir símbolos a los colores de los jugadores.",
+    "Animated Title": "Título animado",
+    "Show spinning circle in window title on your turn.": "Mostrar un círculo giratorio en el título de la ventana durante tu turno.",
+    "Desktop game screen": "Pantalla de juego para ordenador",
+    "Show the whole game on one screen. Only in games with 2 to 5 players, after setup. Otherwise the current view is used.": "Mostrar toda la partida en una sola pantalla. Solo en partidas de 2 a 5 jugadores, después de la preparación. En los demás casos se usa la vista actual.",
     "Report a bug": "Reportar un error"
 }

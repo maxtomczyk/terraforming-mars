@@ -35,6 +35,7 @@
 
   "Miranda": "",
   "Add 1 animal to ANY card": "Lisää 1 eläin MILLE TAHANSA kortille",
+  "Add 2 asteroids to ANY card": "Lisää 2 asteroidia MILLE TAHANSA kortille",
   "Add n animals to ANY card": "Lisää n eläintä MILLE TAHANSA kortille",
 
   "Pluto": "",
@@ -44,6 +45,7 @@
   "Titan": "",
   "Add 3 floaters to ANY card": "Lisää 3 kellujaa MILLE TAHANSA kortille",
   "Add n floaters to ANY card": "Lisää n kellujaa MILLE TAHANSA kortille",
+  "Add N asteroids to ANY card": "Lisää n asteroidia MILLE TAHANSA kortille",
 
   "Triton": "",
   "Gain n titanium": "Saat n titaania",
@@ -58,6 +60,7 @@
 
   "Hygiea": "",
   "Choose opponent to discard 1 card": "Valitse vastustaja joka hylkää 1 kortin",
+  "Draw an Earth card": "Nosta Maa-kortti",
   "Steal 3 units of the listed type": "Varasta 3 yksikköä luetellun tyypin resurssia",
   "Gain 3 M€": "Saat 3 M€",
 
@@ -76,18 +79,46 @@
   "Add 1 resource to ANY Venus card": "Lisää 1 resurssi MILLE TAHANSA Venus-kortille",
 
   "Pallas": "",
+  "Terra": "Maa",
   "Gain +1 influence": "Saat +1 vaikutusvaltaa",
   "Place n delegates": "Aseta n edustajaa",
   "Gain 1 M€ for each delegate in any party": "Saat 1 M€ jokaisesta edustajasta missä tahansa puolueessa",
+  "Gain 1 M€ per 3 Earth tags in play": "Saat 1 M€ jokaista 3 pelissä olevaa Maa-ympyrää kohden",
 
   "Iapetus II": "",
+  "Gain ${0} energy": "Saat ${0} energiaa",
+  "Gain ${0} steel": "Saat ${0} terästä",
+  "Gain ${0} titanium": "Saat ${0} titaania",
+  "Gain ${0} plants": "Saat ${0} kasvia",
+  "Gain ${0} heat": "Saat ${0} lämpöä",
+  "Gain ${0} M€": "Saat ${0} M€",
+  "Gain ${0} TR": "Nosta MKL:ääsi ${0} askelta",
+  "Gain ${0} VP": "Saat ${0} VP",
+  "Gain ${0} ${1} production": "Saat ${0} tuotantoa: ${1}",
+  "Steal ${0} ${1}": "Varasta ${0} ${1}",
+  "Add ${0} microbes to ANY card": "Lisää ${0} mikrobia MILLE TAHANSA kortille",
+  "Add ${0} animals to ANY card": "Lisää ${0} eläintä MILLE TAHANSA kortille",
+  "Add ${0} floaters to ANY card": "Lisää ${0} kellujaa MILLE TAHANSA kortille",
+  "Add ${0} asteroids to ANY card": "Lisää ${0} asteroidia MILLE TAHANSA kortille",
+  "Add ${0} data to ANY card": "Lisää ${0} dataa MILLE TAHANSA kortille",
+  "Add ${0} resources to ANY Venus card": "Lisää ${0} resurssia MILLE TAHANSA Venus-kortille",
+  "Draw ${0} cards": "Nosta ${0} korttia",
+  "Draw ${0} cards, keep 1": "Nosta ${0} korttia, pidä 1",
+  "Place ${0} delegates": "Aseta ${0} edustajaa",
+  "Erode ${0} spaces adjacent to hazard tiles (gaining placement bonuses)": "Käytä ${0} tilaa vaaralaattojen vierestä (saat sijoitusbonukset)",
+  "Raise any planetary track ${0} steps": "Nosta mitä tahansa planeettaraitaa ${0} askelta",
+  "The World Government raises the temperature": "Maailmanhallitus nostaa lämpötilaa",
+  "The World Government raises the oxygen level": "Maailmanhallitus nostaa happitasoa",
+  "The World Government places an ocean": "Maailmanhallitus asettaa valtameren",
   "Add 3 data to ANY card": "Lisää 3 dataa MILLE TAHANSA kortille",
   "Add n data to ANY card": "Lisää n dataa MILLE TAHANSA kortille",
   "Add 1 data to ANY card": "Lisää 1 data MILLE TAHANSA kortille",
 
   "Deimos": "",
+  "Leavitt II": "Leavitt-asema II",
   "Place a hazard tile next to no other tile": "Aseta vaarallaatta ei muiden laattojen viereen",
   "Erode n spaces adjacent to hazard tiles (gaining placement bonuses)": "Käytä n tilaa vaaralaattojen vierestä (saat sijoitusbonukset)",
+  "WGT raises indicated global parameter": "Maailmanhallitus nostaa merkittyä yhteistä muuttujaa",
   "Gain 1 M€ per hazard tile on Mars": "Saat 1 M€ jokaista vaaralaattaa kohden Marsissa",
 
   "Colony Bonus": "Siirtokuntabonus",
@@ -100,8 +131,10 @@
   "BUY OR DISCARD IT.": "OSTA TAI HYLKÄÄ SE.",
   "Trade Income: Draw X cards and keep 1": "Kauppatulot: Nosta X korttia ja pidä 1",
   "Trade Income: Steal 3 indicated resources": "Kauppatulot: Varasta 3 merkittyä resurssia",
+  "Trade Income: WGT raises global parameter": "Kauppatulot: Maailmanhallitus nostaa yhteistä muuttujaa",
   "Trade Income: Erode X adjacent spaces": "Kauppatulot: Käytä X viereistä tilaa",
   "Copy Trade": "Kopioi kauppa",
+  "/ party": "/ puolue",
   "Party": "Puolue",
 
   "Callisto - (Energy)": "Callisto - (Energia)",
@@ -124,5 +157,6 @@
   "Pallas - (Politics)": "Pallas - (Politiikka)",
   "Iapetus II - (Data)": "",
   "Deimos - (Hazards)": "Deimos - (Vaarat)",
-  "Bonus": ""
+  "Bonus": "",
+  "WGT": "Maailmanhallitus"
 }

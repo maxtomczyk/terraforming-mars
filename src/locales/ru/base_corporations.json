@@ -3,5 +3,7 @@
 
      "You start with 47 M€.": "Вы начинаете с 47 М€.",
      "Action: Spend 4 M€ to increase (one of) your LOWEST PRODUCTION 1 step.": "Действие: Потратьте 4 М€, чтобы увеличить одно своё НАИМЕНЬШЕЕ производство на 1.",
-     "${0} drew ${1} and ${2}": "${0} добрал карту ${1} и ${2}"
+     "${0} drew ${1} and ${2}": "${0} добрал карту ${1} и ${2}",
+     "United Nations Mars Initiative": "",
+     "Teractor": ""
  }

@@ -26,6 +26,12 @@
   "Show sidebar notification": "Покажи страничното уведомление",
   "Learner Mode": "Режим на ученика",
   "Experimental UI": "Експериментален UI",
+  "Symbol Overlay": "Символи върху цветовете",
+  "Add symbols on top of player colors.": "Добавяне на символи върху цветовете на играчите.",
+  "Animated Title": "Анимирано заглавие",
+  "Show spinning circle in window title on your turn.": "Показване на въртящ се кръг в заглавието на прозореца, когато сте на ход.",
+  "Desktop game screen": "Игрови екран за компютър",
+  "Show the whole game on one screen. Only in games with 2 to 5 players, after setup. Otherwise the current view is used.": "Показване на цялата игра на един екран. Само в игри с 2 до 5 играчи, след подготовката. Иначе се използва текущият изглед.",
   "Debug View": "Изглед за дебъгване",
   "Ok": "Добре",
   "Report a bug": "Сигнализирай за грешка"
