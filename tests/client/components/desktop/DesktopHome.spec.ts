@@ -296,7 +296,7 @@ describe('DesktopHome', () => {
   });
 
   describe('search for life', () => {
-  useFakeDialog();
+    useFakeDialog();
 
     it('shows the result of a new search, but not of an old one', async () => {
       const color = view().thisPlayer.color;
