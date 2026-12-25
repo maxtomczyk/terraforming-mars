@@ -282,3 +282,83 @@
     min-height: @tap;
   }
 }
+
+// Lobby
+
+.game-home-container--phone {
+  gap: 12px;
+  padding: 16px 12px;
+
+  h1 {
+    align-self: flex-start;
+    font-size: 27px;
+  }
+
+  h2 {
+    font-size: 19px;
+  }
+
+  p {
+    font-size: 15px;
+  }
+
+  .game-home-invite,
+  .game-home-settings {
+    gap: 10px;
+    order: 0;
+    padding: 14px;
+  }
+
+  .game-home-settings {
+    order: 1;
+  }
+
+  .game-home-invite ul {
+    gap: 10px;
+  }
+
+  // The place in the turn order is below the name.
+  .game-home-invite li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 14px;
+  }
+
+  .game-home-shape,
+  .game-home-invite .btn {
+    grid-row: 1 / 3;
+  }
+
+  // The link covers the place too.
+  .player-name {
+    grid-area: ~"1 / 2 / 3 / 3";
+    padding: 23px 0;
+
+    &:has(+ .turn-order) {
+      padding: 12px 0 32px;
+    }
+  }
+
+  .turn-order {
+    grid-area: ~"2 / 2";
+    align-self: end;
+    padding-bottom: 13px;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+
+  .home-link,
+  .game-setup-detail-container a,
+  .general-warning a,
+  .game-home-settings a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .game-home-id {
+    margin: -12px 0;
+  }
+}

@@ -14,6 +14,7 @@ describe('GameHome', () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     Reflect.deleteProperty(document, 'execCommand');
   });
 
@@ -72,4 +73,18 @@ describe('GameHome', () => {
     await wrapper.vm.$nextTick();
     expect(labels()).deep.eq(['copy', 'copy', 'copy']);
   });
+
+  for (const run of [
+    {width: 390, expected: {phone: true, inPanel: false}},
+    {width: 760, expected: {phone: false, inPanel: true}},
+  ]) {
+    it(`has one heading at ${run.width}px`, () => {
+      vi.stubGlobal('innerWidth', run.width);
+      const wrapper = createWrapper();
+
+      expect(wrapper.classes('game-home-container--phone')).eq(run.expected.phone);
+      expect(wrapper.findAll('h1').map((heading) => heading.text())).deep.eq(['Invite players']);
+      expect(wrapper.find('.game-home-invite h1').exists()).eq(run.expected.inPanel);
+    });
+  }
 });
