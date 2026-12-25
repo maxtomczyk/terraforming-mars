@@ -33,11 +33,14 @@ export function availableWidth({innerWidth, screen}: Sizes): number {
 }
 
 /**
- * Follows which layout fits, for as long as the component is mounted.
+ * The layouts in which the page gets the width of the device. In the others, it keeps the viewport of `index.html`.
  *
- * With the phone layout, the page gets the width of the device. The desktop layout keeps the viewport of the page.
+ * `both` is for screens that fit any width. `none` is for a component on a screen that already takes care of it.
  */
-export function useScreenLayout(): {isPhone: Readonly<Ref<boolean>>, isShortPhone: Readonly<Ref<boolean>>} {
+export type DeviceWidth = 'phone' | 'both' | 'none';
+
+/** Follows which layout fits, for as long as the component is mounted. */
+export function useScreenLayout(deviceWidth: DeviceWidth = 'phone'): {isPhone: Readonly<Ref<boolean>>, isShortPhone: Readonly<Ref<boolean>>} {
   const layout = ref(layoutForWidth(availableWidth(window)));
   const height = ref(window.innerHeight);
   const isPhone = computed(() => layout.value === 'phone');
@@ -52,15 +55,18 @@ export function useScreenLayout(): {isPhone: Readonly<Ref<boolean>>, isShortPhon
   let viewport: Element | null = null;
   let originalViewport = '';
 
-  watch(isPhone, (isPhone) => {
-    viewport?.setAttribute('content', isPhone ? DEVICE_VIEWPORT : originalViewport);
-  });
+  function updateViewport() {
+    const followsDevice = deviceWidth === 'both' || isPhone.value;
+    viewport?.setAttribute('content', followsDevice ? DEVICE_VIEWPORT : originalViewport);
+  }
+
+  watch(isPhone, updateViewport);
 
   onMounted(() => {
-    viewport = document.querySelector('meta[name="viewport"]');
-    originalViewport = viewport?.getAttribute('content') ?? '';
-    if (isPhone.value) {
-      viewport?.setAttribute('content', DEVICE_VIEWPORT);
+    if (deviceWidth !== 'none') {
+      viewport = document.querySelector('meta[name="viewport"]');
+      originalViewport = viewport?.getAttribute('content') ?? '';
+      updateViewport();
     }
     window.addEventListener('resize', measure);
     window.addEventListener('orientationchange', measure);

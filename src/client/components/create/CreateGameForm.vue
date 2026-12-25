@@ -1,5 +1,5 @@
 <template>
-  <div id="create-game" class="create-game">
+  <div id="create-game" class="create-game" :class="{'create-game--phone': isPhone}">
     <header class="create-game-header">
       <h1 v-i18n>Create New Game</h1>
       <nav class="create-game-links">
@@ -9,9 +9,19 @@
       <PreferencesIcon />
     </header>
 
+    <div v-if="isPhone" class="phone-tabs" role="group" :aria-label="$t('Create New Game')">
+      <button v-for="{name, title} in SECTIONS"
+        :key="name"
+        type="button"
+        class="phone-tab"
+        :aria-pressed="section === name"
+        :data-test="'section-' + name"
+        @click="openSection(name)">{{ $t(title) }}</button>
+    </div>
+
     <div class="create-game-options">
       <div class="create-game-column">
-        <section class="create-game-panel create-game-players">
+        <section v-show="isShown('players')" class="create-game-panel create-game-players">
           <h2 v-i18n>№ of Players</h2>
           <div class="create-game-segments" role="group" :aria-label="$t('№ of Players')">
             <template v-for="pCount in [1,2,3,4,5,6]" :key="pCount">
@@ -21,7 +31,16 @@
           </div>
           <div v-for="(newPlayer, index) in getPlayers" :key="index" class="create-game-player" :style="{'--c': `var(--player-${newPlayer.color})`}">
             <div class="create-game-player-main">
-              <PlayerShape :color="newPlayer.color" class="create-game-player-shape" />
+              <button v-if="isPhone"
+                type="button"
+                class="create-game-player-color"
+                :aria-expanded="openColors === index"
+                :aria-label="`${$t('Color')}: ${getColorName(newPlayer.color)}`"
+                data-test="player-color"
+                @click="openColors = openColors === index ? undefined : index">
+                <PlayerShape :color="newPlayer.color" class="create-game-player-shape" />
+              </button>
+              <PlayerShape v-else :color="newPlayer.color" class="create-game-player-shape" />
               <input v-if="!requiresLogin" class="create-game-player-name" :placeholder="getPlayerNamePlaceholder(index)" :aria-label="getPlayerNamePlaceholder(index)" :maxlength="constants.MAX_PLAYER_NAME_LENGTH" v-model="newPlayer.name">
               <span v-else class="create-game-player-login">{{ getPlayerNamePlaceholder(index) }}</span>
               <label class="create-game-player-boost" v-if="!requiresLogin">
@@ -29,7 +48,7 @@
                 <input type="number" class="player-handicap" value="0" min="0" :max="10" v-model.number="newPlayer.handicap">
               </label>
             </div>
-            <div class="create-game-page-color-row">
+            <div v-show="!isPhone || openColors === index" class="create-game-page-color-row">
               <template v-for="color in PLAYER_COLORS" :key="color">
                 <input type="radio" :value="color" :name="'playerColor' + (index + 1)" v-model="newPlayer.color" :id="'radioBox' + color + (index + 1)" :aria-label="getColorName(color)">
                 <label :for="'radioBox' + color + (index + 1)" :title="getColorName(color)"><PlayerShape :color="color" /></label>
@@ -48,7 +67,7 @@
           </div>
         </section>
 
-        <section v-if="playersCount > 1" class="create-game-panel">
+        <section v-if="playersCount > 1" v-show="isShown('rules')" class="create-game-panel">
           <h2 v-i18n>Multiplayer Options</h2>
           <div class="create-game-list">
             <input type="checkbox" name="initialDraft" v-model="initialDraft" id="initialDraft-checkbox">
@@ -100,7 +119,7 @@
       </div>
 
       <div class="create-game-column">
-        <section class="create-game-panel">
+        <section v-show="isShown('expansions')" class="create-game-panel">
           <h2 v-i18n>Expansions</h2>
           <div class="create-game-list">
             <input type="checkbox" name="allOfficialExpansions" id="allOfficialExpansions-checkbox" v-model="allOfficialExpansions">
@@ -152,7 +171,7 @@
           </div>
         </section>
 
-        <section class="create-game-panel">
+        <section v-show="isShown('expansions')" class="create-game-panel">
           <div class="create-game-fan-heading">
             <h2 v-i18n>Fan-made</h2>
             <AppButton :title="showFanExpansions ? 'Hide' : 'Show'" size="small" :aria-expanded="showFanExpansions" @click="showFanExpansions = !showFanExpansions" />
@@ -263,7 +282,7 @@
       </div>
 
       <div class="create-game-column">
-        <section class="create-game-panel">
+        <section v-show="isShown('rules')" class="create-game-panel create-game-board-and-rules">
           <h2 v-i18n>Board and rules</h2>
           <div class="create-game-list">
             <BoardSelector v-model:boards="boards" v-model:shuffleMap="shuffleMapOption" />
@@ -298,7 +317,7 @@
           </div>
         </section>
 
-        <section class="create-game-panel">
+        <section v-show="isShown('rules')" class="create-game-panel">
           <h2 v-i18n>Options</h2>
           <div class="create-game-list">
             <label for="startingCorpNum-checkbox">
@@ -386,7 +405,7 @@
           </div>
         </section>
 
-        <section class="create-game-panel">
+        <section v-show="isShown('rules')" class="create-game-panel">
           <h2 v-i18n>Filter</h2>
           <div class="create-game-list">
             <input type="checkbox" v-model="showCorporationList" id="customCorps-checkbox">
@@ -433,7 +452,7 @@
           </div>
         </section>
 
-        <section v-if="requireLoginEnabled" class="create-game-panel">
+        <section v-if="requireLoginEnabled" v-show="isShown('rules')" class="create-game-panel">
           <h2 v-i18n>Experiment</h2>
           <div class="create-game-list">
             <input type="checkbox" v-model="experiment.auth" id="requireLogin-checkbox">
@@ -558,6 +577,7 @@ import {EXPANSIONS, Expansion, MODULE_NAMES} from '@/common/cards/GameModule';
 import {AgendaStyle} from '@/common/turmoil/Types';
 import PreferencesIcon from '@/client/components/PreferencesIcon.vue';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
+import {useScreenLayout} from '@/client/components/desktop/ScreenLayout';
 import {getCard} from '@/client/cards/ClientCardManifest';
 import {NewGameConfig, NewPlayerModel} from '@/common/game/NewGameConfig';
 import {SimpleGameModel} from '@/common/models/SimpleGameModel';
@@ -581,11 +601,24 @@ type Refs = {
   file: HTMLInputElement;
 };
 
+/** A part of the settings. On a phone, only one is on screen. */
+type Section = 'players' | 'expansions' | 'rules';
+
+/** `title` is in English. */
+const SECTIONS: ReadonlyArray<{name: Section, title: string}> = [
+  {name: 'players', title: 'Players'},
+  {name: 'expansions', title: 'Expansions'},
+  {name: 'rules', title: 'Rules'},
+];
+
 type FormModel = {
+  /** The part that is open on a phone. */
+  section: Section;
+  /** The index of the player whose colors are open on a phone. */
+  openColors: number | undefined;
   showValidationErrors: boolean;
   preludeToggled: boolean;
   uploading: boolean;
-  previousViewport: string;
   /** True when the Fan-made expansions section is visible. */
   showFanExpansions: boolean;
   /** The logged-in user, or undefined when not logged in or not yet checked. */
@@ -598,13 +631,18 @@ const OFFICIAL_EXPANSIONS: ReadonlyArray<Expansion> = ['corpera', 'promo', 'venu
 
 export default defineComponent({
   name: 'CreateGameForm',
+  setup() {
+    const {isPhone} = useScreenLayout('both');
+    return {isPhone};
+  },
   data(): CreateGameModel & FormModel {
     return {
       ...defaultCreateGameModel(),
+      section: 'players',
+      openColors: undefined,
       showValidationErrors: false,
       preludeToggled: false,
       uploading: false,
-      previousViewport: '',
       showFanExpansions: true,
       loggedInUser: undefined,
       requireLoginEnabled: false,
@@ -676,24 +714,6 @@ export default defineComponent({
     setDocumentTitle('Create New Game');
     this.restoreLastSettings();
     this.testLogin();
-
-    // Set the viewport width to width=device-width on the create game form so mobile browsers use their actual CSS viewport width.
-    // The current global viewport is width=1260, which prevents the create game form from using the device width on phones.
-    // This is a temporary solution in order to make this edit scoped to the create game form.
-    // TODO: Once responsiveness covers the whole project, this code should be removed and the tag in index.html should be updated directly.
-    const viewport = document.querySelector('meta[name="viewport"]');
-    if (viewport !== null) {
-      this.previousViewport = viewport.getAttribute('content') ?? '';
-      viewport.setAttribute(
-        'content',
-        'width=device-width, initial-scale=1, viewport-fit=cover',
-      );
-    }
-  },
-  beforeUnmount() {
-    document
-      .querySelector('meta[name="viewport"]')
-      ?.setAttribute('content', this.previousViewport);
   },
   computed: {
     rememberSettings: {
@@ -796,6 +816,9 @@ export default defineComponent({
     requiresLogin(): boolean {
       return this.requireLoginEnabled && this.experiment.auth === true;
     },
+    SECTIONS(): typeof SECTIONS {
+      return SECTIONS;
+    },
     PLAYER_COLORS(): typeof PLAYER_COLORS {
       return PLAYER_COLORS;
     },
@@ -823,6 +846,13 @@ export default defineComponent({
     },
   },
   methods: {
+    isShown(section: Section): boolean {
+      return !this.isPhone || this.section === section;
+    },
+    openSection(section: Section) {
+      this.section = section;
+      document.documentElement.scrollTop = 0;
+    },
     restoreLastSettings() {
       if (!this.rememberSettings) {
         return;

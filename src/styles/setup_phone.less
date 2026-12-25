@@ -1,0 +1,284 @@
+// The screens around a game on a phone. They follow docs/design/a2-desktop/reference/S-*-telefon.dc.html.
+//
+// `ScreenLayout.ts` decides when a screen gets its `--phone` class. The mixins are in `desktop_phone.less`.
+
+// Buttons that switch between the parts of a screen. They stay in sight while the part below scrolls.
+.phone-tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  position: sticky;
+  z-index: 2;
+  top: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 0 20px #1c0c1499;
+}
+
+.phone-tab {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mut);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: var(--cell);
+    box-shadow: inset 0 -3px 0 var(--acc);
+    color: var(--ink);
+  }
+}
+
+// New game
+
+.create-game--phone {
+  @tap: 44px;
+  @gap: 10px;
+  --tap: @tap;
+
+  gap: 12px;
+  position: relative;
+  padding: 16px 12px 10px;
+
+  .phone-controls();
+
+  h2 {
+    font-size: 19px;
+  }
+
+  // The links are at the end of the page.
+  .create-game-header {
+    display: contents;
+
+    h1 {
+      min-height: 32px;
+      margin-right: 56px;
+      font-size: 27px;
+    }
+  }
+
+  .sidebar-item--settings {
+    position: absolute;
+    top: 9px;
+    right: 12px;
+  }
+
+  .create-game-links {
+    order: 1;
+    flex-direction: column;
+    gap: 0;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: @tap;
+    }
+  }
+
+  // The parts are below each other, whatever column they are in.
+  .create-game-options {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .create-game-column {
+    display: contents;
+  }
+
+  .create-game-board-and-rules {
+    order: -1;
+  }
+
+  .create-game-panel {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  // The links with an "ⓘ" are inside other labels. They get room for a finger, and take as much as they show.
+  label .tooltip,
+  .create-game-choice .tooltip,
+  .create-game-note a,
+  .popup-inner .tooltip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: @tap;
+    min-height: @tap;
+    margin: -12px -10px;
+  }
+
+  .create-game-choice .create-game-segments input[type="radio"] + label {
+    min-height: @tap;
+  }
+
+  // Players
+
+  .create-game-player {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 10px 8px 12px;
+  }
+
+  .create-game-player-main,
+  .create-game-player-options {
+    display: contents;
+  }
+
+  .create-game-player-color {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: @tap;
+    height: @tap;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line);
+    cursor: pointer;
+
+    &[aria-expanded="true"] {
+      box-shadow: inset 0 0 0 2px var(--acc);
+    }
+  }
+
+  .create-game-player-name {
+    flex: 1 0 ~"calc(100% - 56px)";
+    height: 50px;
+    font-size: 17px;
+  }
+
+  .create-game-page-color-row {
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(@tap, 1fr));
+    order: 1;
+
+    label {
+      height: @tap;
+    }
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .create-game-player-boost,
+  .create-game-player-options > label {
+    display: inline-flex;
+    align-items: center;
+    order: 2;
+    min-height: @tap;
+    margin: 0;
+  }
+
+  input.player-handicap,
+  input.create-game-corporations-count {
+    height: @tap;
+  }
+
+  // The summary and the button stay in sight. What comes after them is below the edge until the end of the page.
+
+  .create-game-action-row {
+    gap: @gap;
+    order: 2;
+    bottom: -(@tap + @gap);
+    padding: 12px 14px @gap;
+    box-shadow: 0 0 20px #1c0c1499;
+  }
+
+  .create-game-action {
+    display: contents;
+  }
+
+  .create-game-summary {
+    flex: 1 1 200px;
+    display: block;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .create-game-custom-preludes-warning,
+  .create-game-validation-warning {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: @tap;
+    height: @tap;
+  }
+
+  .create-game-action .btn.create-game-submit {
+    flex: 1 0 100%;
+    order: 1;
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+
+  .create-game-tool,
+  .create-game-remember,
+  .create-game-action > .btn:not(.create-game-submit) {
+    flex: none;
+    order: 2;
+    height: @tap;
+    min-width: @tap;
+  }
+
+  // Takes what the buttons next to it leave, so that they stay on one line.
+  .create-game-remember {
+    flex: 1 1 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  // Windows
+
+  .popup-outer .popup-inner {
+    box-sizing: border-box;
+    width: ~"calc(100vw - 1rem)";
+    max-width: none;
+    height: ~"calc(100dvh - 1rem)";
+    max-height: none;
+    padding: 0 14px 14px;
+  }
+
+  // As high as what is in them.
+  .create-game-board-popup .popup-inner,
+  .popup-outer.create-game-validation-popup .popup-inner {
+    height: auto;
+    max-height: ~"calc(100dvh - 1rem)";
+  }
+
+  // Next to the button that closes it.
+  .popup-header h2 {
+    margin-right: 90px;
+  }
+
+  .popup-inner input.filter,
+  .popup-inner .form-input {
+    height: @tap;
+  }
+
+  .popup-inner a:not(.tooltip) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: @tap;
+    min-height: @tap;
+  }
+}

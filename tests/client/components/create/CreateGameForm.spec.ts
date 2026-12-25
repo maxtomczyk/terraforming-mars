@@ -1,6 +1,7 @@
 import {mount, shallowMount} from '@vue/test-utils';
 import {globalConfig} from '../getLocalVue';
 import {expect} from 'chai';
+import {afterEach, vi} from 'vitest';
 import CreateGameForm from '@/client/components/create/CreateGameForm.vue';
 import {createGameSettingsStorage} from '@/client/components/create/createGameSettingsStorage';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
@@ -59,6 +60,9 @@ describe('CreateGameForm', () => {
   useFakeLocalStorage();
   beforeEach(() => {
     PreferencesManager.resetForTest();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('mounts without errors', () => {
@@ -404,5 +408,56 @@ describe('CreateGameForm', () => {
     wrapper.vm.boards = [BoardName.HELLAS, BoardName.ELYSIUM];
     await wrapper.vm.$nextTick();
     expect(summary()).eq('4 players, random board, expansions: Venus Next, Colonies');
+  });
+
+  /** The titles of the panels on screen. */
+  function shownPanels(wrapper: ReturnType<typeof mountForm>): Array<string> {
+    return wrapper.findAll<HTMLElement>('.create-game-panel')
+      .filter((panel) => panel.element.style.display !== 'none')
+      .map((panel) => panel.find('h2').text());
+  }
+
+  it('shows one part of the settings at a time on a phone', async () => {
+    vi.stubGlobal('innerWidth', 390);
+    const wrapper = mountForm();
+    wrapper.vm.playersCount = 2;
+    await wrapper.vm.$nextTick();
+    expect(shownPanels(wrapper)).deep.eq(['№ of Players']);
+
+    await wrapper.find('[data-test=section-expansions]').trigger('click');
+    expect(shownPanels(wrapper)).deep.eq(['Expansions', 'Fan-made']);
+    expect(wrapper.find('[data-test=section-expansions]').attributes('aria-pressed')).eq('true');
+
+    await wrapper.find('[data-test=section-rules]').trigger('click');
+    expect(shownPanels(wrapper)).deep.eq(['Multiplayer Options', 'Board and rules', 'Options', 'Filter']);
+  });
+
+  it('opens the colors of one player at a time on a phone', async () => {
+    vi.stubGlobal('innerWidth', 390);
+    const wrapper = mountForm();
+    wrapper.vm.playersCount = 2;
+    await wrapper.vm.$nextTick();
+    const buttons = wrapper.findAll('[data-test=player-color]');
+    const open = () => wrapper.findAll<HTMLElement>('.create-game-page-color-row').map((row) => row.element.style.display !== 'none');
+    expect(open()).deep.eq([false, false]);
+
+    await buttons[0].trigger('click');
+    expect(open()).deep.eq([true, false]);
+    await wrapper.find('#radioBoxpink1').setValue(true);
+    expect(buttons[0].attributes('aria-label')).matches(/pink/i);
+
+    await buttons[1].trigger('click');
+    expect(open()).deep.eq([false, true]);
+    await buttons[1].trigger('click');
+    expect(open()).deep.eq([false, false]);
+  });
+
+  it('has everything on screen from 760px on', () => {
+    vi.stubGlobal('innerWidth', 760);
+    const wrapper = mountForm();
+
+    expect(wrapper.find('.phone-tabs').exists()).is.false;
+    expect(wrapper.find('[data-test=player-color]').exists()).is.false;
+    expect(shownPanels(wrapper)).deep.eq(['№ of Players', 'Expansions', 'Fan-made', 'Board and rules', 'Options', 'Filter']);
   });
 });

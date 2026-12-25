@@ -2,7 +2,7 @@ import {mount} from '@vue/test-utils';
 import {expect} from 'chai';
 import {afterEach, vi} from 'vitest';
 import {defineComponent} from 'vue';
-import {availableWidth, layoutForWidth, useScreenLayout} from '@/client/components/desktop/ScreenLayout';
+import {availableWidth, DeviceWidth, layoutForWidth, useScreenLayout} from '@/client/components/desktop/ScreenLayout';
 
 const PORTRAIT = {type: 'portrait-primary'};
 const LANDSCAPE = {type: 'landscape-primary'};
@@ -58,9 +58,9 @@ describe('ScreenLayout', () => {
       window.dispatchEvent(new Event('resize'));
     }
 
-    function createWrapper() {
+    function createWrapper(deviceWidth?: DeviceWidth) {
       return mount(defineComponent({
-        setup: () => useScreenLayout(),
+        setup: () => useScreenLayout(deviceWidth),
         template: '<p>{{ isPhone }} {{ isShortPhone }}</p>',
       }));
     }
@@ -82,6 +82,30 @@ describe('ScreenLayout', () => {
       resize(844, 390);
       await wrapper.vm.$nextTick();
       expect(wrapper.text()).eq('false false');
+      expect(viewport.content).eq('width=1260');
+    });
+
+    it('keeps the width of the device in both layouts when asked to', async () => {
+      const wrapper = createWrapper('both');
+      expect(wrapper.text()).eq('false false');
+      expect(viewport.content).contains('width=device-width');
+
+      resize(390, 844);
+      await wrapper.vm.$nextTick();
+      expect(wrapper.text()).eq('true false');
+      resize(844, 390);
+      await wrapper.vm.$nextTick();
+      expect(viewport.content).contains('width=device-width');
+
+      wrapper.unmount();
+      expect(viewport.content).eq('width=1260');
+    });
+
+    it('leaves the page alone when asked to', () => {
+      resize(390, 844);
+      const wrapper = createWrapper('none');
+
+      expect(wrapper.text()).eq('true false');
       expect(viewport.content).eq('width=1260');
     });
 
