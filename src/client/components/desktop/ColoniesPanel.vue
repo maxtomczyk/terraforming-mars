@@ -58,7 +58,7 @@
           </div>
         </div>
         <img v-if="row.icon !== undefined" class="desktop-row-icon" :src="row.icon" alt="">
-        <button v-if="row.isActive"
+        <button v-if="row.isActive && thisPlayer !== undefined"
           type="button"
           class="desktop-row-button"
           :disabled="row.blocked !== undefined"
@@ -81,6 +81,7 @@ import {getColonyOrThrow} from '@/client/colonies/ClientColonyManifest';
 import Colony from '@/client/components/colonies/Colony.vue';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
+import {DesktopView} from '@/client/components/desktop/DesktopView';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
 import {CardName} from '@/common/cards/CardName';
@@ -92,7 +93,6 @@ import {MAX_COLONIES_PER_TILE} from '@/common/constants';
 import {InputResponse} from '@/common/inputs/InputResponse';
 import {ColonyModel} from '@/common/models/ColonyModel';
 import {OrOptionsModel, SelectColonyModel} from '@/common/models/PlayerInputModel';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {Resource} from '@/common/Resource';
 
 type Row = {
@@ -147,7 +147,7 @@ const TRACK_CARDS: ReadonlySet<CardName> = new Set([
 ]);
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
 }>();
 
 const emit = defineEmits<{
@@ -170,7 +170,7 @@ const fees = computed((): ReadonlyArray<string> => (feeInput.value?.options ?? [
 /** Index of the selected fee. As in the original form, one is selected from the start. */
 const fee = computed((): number => chosenFee.value ?? feeInput.value?.initialIdx ?? 0);
 
-const raisesTrack = computed(() => thisPlayer.value.tableau.some((card) => TRACK_CARDS.has(card.name)));
+const raisesTrack = computed(() => thisPlayer.value?.tableau.some((card) => TRACK_CARDS.has(card.name)) === true);
 
 const ships = computed(() => props.playerView.players.map(({color, fleetSize, tradesThisGeneration}) => {
   // Some cards block trading by counting more trades than there are ships.
@@ -197,7 +197,7 @@ const rows = computed((): ReadonlyArray<Row> => props.playerView.game.colonies.m
 }));
 
 function nameOf(color: Color): string {
-  return color === thisPlayer.value.color ?
+  return color === thisPlayer.value?.color ?
     $t('You') :
     props.playerView.players.find((player) => player.color === color)?.name ?? color;
 }
@@ -256,7 +256,7 @@ function blockedReason({name, visitors}: ColonyModel): string | undefined {
   if (blocked.value !== undefined) {
     return $t(blocked.value);
   }
-  if (thisPlayer.value.fleetSize <= thisPlayer.value.tradesThisGeneration) {
+  if (thisPlayer.value !== undefined && thisPlayer.value.fleetSize <= thisPlayer.value.tradesThisGeneration) {
     return $t('You have no trade ships left');
   }
   // Provisional: Q6. The server doesn't say why it does not offer a trade.

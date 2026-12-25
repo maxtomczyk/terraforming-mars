@@ -25,6 +25,7 @@ import buying from './fixtures/buying.json';
 import ownTurn from './fixtures/own-turn.json';
 import placement from './fixtures/placement.json';
 import rivalsTurn from './fixtures/rivals-turn.json';
+import {toSpectator} from './toSpectator';
 
 const DIRECTORY = 'src/locales/pl/';
 
@@ -122,6 +123,7 @@ describe('Polish on the desktop screen', () => {
     {name: 'rival\'s turn', fixture: rivalsTurn},
     {name: 'placement', fixture: placement},
     {name: 'buying cards', fixture: buying},
+    {name: 'spectator', fixture: toSpectator(rivalsTurn)},
   ]) {
     it('has no text without a translation: ' + run.name, async () => {
       await lookAround(createWrapper(run.fixture));

@@ -28,10 +28,10 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
+import {DesktopView} from '@/client/components/desktop/DesktopView';
 import {GoalSummary} from '@/client/components/desktop/GoalSummary';
 import {PANEL_TAB_NAMES, PanelTab} from '@/client/components/desktop/PanelTab';
 import {$t} from '@/client/directives/i18n';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
 
 const ICONS: Readonly<Record<Exclude<PanelTab, 'players'>, string>> = {
   now: 'assets/misc/circle-checkmark.png',
@@ -43,7 +43,7 @@ const ICONS: Readonly<Record<Exclude<PanelTab, 'players'>, string>> = {
 };
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
   tabs: ReadonlyArray<PanelTab>;
   /** The tab on screen. `undefined` while the panel is hidden. */
   selected: PanelTab | undefined;

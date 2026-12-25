@@ -7,7 +7,7 @@ import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {Phase} from '@/common/Phase';
 import {range} from '@/common/utils/utils';
 import {useFakeLocalStorage} from '../FakeLocalStorage';
-import {fakeGameModel, fakeGameOptionsModel, fakePlayerViewModel, fakePublicPlayerModel} from '../testHelpers';
+import {fakeGameModel, fakeGameOptionsModel, fakePlayerViewModel, fakePublicPlayerModel, fakeSpectatorModel} from '../testHelpers';
 
 type State = {
   playerCount?: number;
@@ -96,6 +96,21 @@ describe('DesktopEligibility', () => {
       const expansions = {...DEFAULT_EXPANSIONS, [expansion]: true};
 
       expect(DesktopEligibility.isEligible(createView({expansions}))).is.true;
+    });
+  }
+
+  for (const run of [
+    {name: 'in a game', desktopUi: true, phase: Phase.ACTION, expected: true},
+    {name: 'during setup', desktopUi: true, phase: Phase.RESEARCH, expected: true},
+    {name: 'when the preference is off', desktopUi: false, phase: Phase.ACTION, expected: false},
+    {name: 'when the game is over', desktopUi: true, phase: Phase.END, expected: false},
+  ]) {
+    it('spectator ' + run.name, () => {
+      PreferencesManager.INSTANCE.set('desktop_ui', run.desktopUi);
+
+      const spectator = {...fakeSpectatorModel(), game: fakeGameModel({phase: run.phase})};
+
+      expect(DesktopEligibility.isSpectatorEligible(spectator)).eq(run.expected);
     });
   }
 });

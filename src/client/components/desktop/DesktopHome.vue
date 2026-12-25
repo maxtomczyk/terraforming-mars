@@ -5,6 +5,7 @@
       <div class="desktop-game-info">
         <GameMenu :playerView="playerView" />
         <GameInfoBox :playerView="playerView" />
+        <span v-if="ownView === undefined" class="desktop-spectator" data-test="spectator-badge">{{ $t('Spectator') }}</span>
       </div>
       <div class="desktop-parameters">
         <ParameterBar :game="game" />
@@ -14,15 +15,15 @@
           :key="player.color"
           :player="player"
           :actionLabel="ActionLabeler.label(player, playerView)"
-          :isThisPlayer="player.color === thisPlayer.color"
+          :isThisPlayer="player.color === playerView.thisPlayer?.color"
           :isFirstPlayer="index === 0"
           :showTimer="game.gameOptions.showTimers"
           @select="openTab('players')" />
       </section>
     </header>
     <main class="desktop-main">
-      <div class="desktop-resources">
-        <ResourceColumn :player="thisPlayer" />
+      <div v-if="ownView !== undefined" class="desktop-resources">
+        <ResourceColumn :player="ownView.thisPlayer" />
       </div>
       <div class="desktop-map">
         <!-- Never unmounted: `SelectSpace` looks up the spaces of the Moon board when its prompt appears. -->
@@ -57,7 +58,9 @@
       </div>
       <SidePanel v-show="panelOpen" ref="sidePanel" :tab="tab" :title="selectedTitle" @hide="panelOpen = false" @close="openTab('now')">
         <template #prompt>
-          <WaitingFor ref="prompt"
+          <!-- A spectator has nothing to answer, but this also polls the server. -->
+          <WaitingFor v-show="ownView !== undefined"
+            ref="prompt"
             :playerView="playerView"
             :waitingfor="playerView.waitingFor"
             :requestId="playerView.requestId"
@@ -77,24 +80,24 @@
             @respond="respond"
             @open="openTab"
             @spaceClicked="highlightSpace" />
-          <div v-if="playerView.draftedCards.length > 0" data-test="drafted">
-            <DynamicTitle title="Drafted cards" :color="thisPlayer.color" />
-            <div v-for="card in playerView.draftedCards" :key="card.name" class="cardbox">
+          <div v-if="ownView !== undefined && ownView.draftedCards.length > 0" data-test="drafted">
+            <DynamicTitle title="Drafted cards" :color="ownView.thisPlayer.color" />
+            <div v-for="card in ownView.draftedCards" :key="card.name" class="cardbox">
               <Card :card="card" />
             </div>
           </div>
         </template>
-        <CardDetailPanel v-if="selectedCard !== undefined"
+        <CardDetailPanel v-if="ownView !== undefined && selectedCard !== undefined"
           :key="selectedCard.name"
-          :playerView="playerView"
+          :playerView="ownView"
           :card="selectedCard"
           @respond="respond" />
-        <CardsPanel v-else-if="tab === 'cards'"
-          :playerView="playerView"
+        <CardsPanel v-else-if="ownView !== undefined && handOrder !== undefined && tab === 'cards'"
+          :playerView="ownView"
           :cards="cardsInHand"
           :order="handOrder"
           @select="toggleCard" />
-        <ActionsPanel v-else-if="tab === 'actions'" :playerView="playerView" :start="start" @respond="respond" />
+        <ActionsPanel v-else-if="ownView !== undefined && tab === 'actions'" :playerView="ownView" :start="start" @respond="respond" />
         <ColoniesPanel v-else-if="tab === 'colonies'" :playerView="playerView" @respond="respond" />
         <PoliticsPanel v-else-if="tab === 'politics' && game.turmoil !== undefined"
           :playerView="playerView"
@@ -105,20 +108,20 @@
       </SidePanel>
       <NavRail ref="navRail" :playerView="playerView" :tabs="tabs" :selected="visibleTab" @select="openTab" />
     </main>
-    <footer class="desktop-footer">
+    <footer v-if="ownView !== undefined && handOrder !== undefined" class="desktop-footer">
       <HandBar ref="handBar"
-        :playerView="playerView"
+        :playerView="ownView"
         :cards="cardsInHand"
         :order="handOrder"
         :selected="selectedCard?.name"
         @select="toggleCard" />
-      <TurnBox :playerView="playerView" :compact="getPreferences().hide_hand" @respond="respond" />
+      <TurnBox :playerView="ownView" :compact="getPreferences().hide_hand" @respond="respond" />
     </footer>
     <!-- The server gives every prompt its own `requestId`, so other updates leave the choice alone. -->
-    <BuyCardsDialog v-if="buyPrompt !== undefined"
+    <BuyCardsDialog v-if="ownView !== undefined && buyPrompt !== undefined"
       :key="playerView.requestId"
       ref="buyCards"
-      :playerView="playerView"
+      :playerView="ownView"
       :prompt="buyPrompt"
       @close="maybeRecoverFocus"
       @respond="respond" />
@@ -128,6 +131,7 @@
 
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch} from 'vue';
+import {DesktopView, isPlayerView} from '@/client/components/desktop/DesktopView';
 import GameBoardView from '@/client/components/GameBoardView.vue';
 import {KeyboardNavigation} from '@/client/components/KeyboardNavigation';
 import WaitingFor from '@/client/components/WaitingFor.vue';
@@ -168,7 +172,6 @@ import {getPreferences} from '@/client/utils/PreferencesManager';
 import {CardName} from '@/common/cards/CardName';
 import {InputResponse} from '@/common/inputs/InputResponse';
 import {CardModel} from '@/common/models/CardModel';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {SpaceId} from '@/common/Types';
 
 /** Class on `html` that turns on the page-wide rules in `desktop.less`. */
@@ -180,11 +183,16 @@ const OUT_OF_USE = ':disabled, [style*="display: none"], [style*="display: none"
 /** Selector of the windows on screen: those of this screen, and the popups of the existing components. */
 const OPEN_WINDOWS = 'dialog[open], .popup-outer';
 
+/** The game screen of a player, and of a spectator, who sees the same without anything to do. */
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
 }>();
 
-const tab = ref<PanelTab>('now');
+/** The view of a player, with their secrets. `undefined` for a spectator. */
+const ownView = computed(() => isPlayerView(props.playerView) ? props.playerView : undefined);
+
+/** A spectator has little to see in `now`, and starts with everyone's results. */
+const tab = ref<PanelTab>(ownView.value === undefined ? 'players' : 'now');
 /** The part of the tab that a shortcut opened. `undefined` when the tab starts as usual. */
 const start = ref<PanelStart>();
 const panelOpen = ref(true);
@@ -201,17 +209,19 @@ const navRail = ref<InstanceType<typeof NavRail>>();
 const handBar = ref<InstanceType<typeof HandBar>>();
 const shortcuts = ref<InstanceType<typeof ShortcutsDialog>>();
 
-const handOrder = new HandOrder(props.playerView.id);
+const handOrder = ownView.value === undefined ? undefined : new HandOrder(ownView.value.id);
 const log = new GameLogStore(props.playerView.id);
 
 const mapSelection = new MapSelection();
 provide(MapSelection.KEY, mapSelection);
 
 const game = computed(() => props.playerView.game);
-const thisPlayer = computed(() => props.playerView.thisPlayer);
 
 const cardsInHand = computed((): Array<CardModel> => {
-  const {preludeCardsInHand, ceoCardsInHand, cardsInHand} = props.playerView;
+  if (ownView.value === undefined) {
+    return [];
+  }
+  const {preludeCardsInHand, ceoCardsInHand, cardsInHand} = ownView.value;
   return [...preludeCardsInHand, ...ceoCardsInHand, ...cardsInHand];
 });
 
@@ -227,6 +237,8 @@ const tabs = computed(() => {
   const all: ReadonlyArray<PanelTab> = ['now', 'cards', 'actions', 'colonies', 'politics', 'goals', 'players'];
   return all.filter((tab) => {
     switch (tab) {
+    case 'cards':
+    case 'actions': return ownView.value !== undefined;
     case 'colonies': return gameOptions.expansions.colonies;
     case 'politics': return turmoil !== undefined;
     default: return true;
@@ -238,7 +250,7 @@ const tabs = computed(() => {
 const isMenuOpen = computed(() => ActionMenu.from(props.playerView.waitingFor) !== undefined);
 
 /** The prompt that `BuyCardsDialog` replaces. `undefined` when the player is asked for anything else. */
-const buyPrompt = computed(() => BuyPrompt.from(props.playerView));
+const buyPrompt = computed(() => ownView.value === undefined ? undefined : BuyPrompt.from(ownView.value));
 
 /**
  * True when the game waits for this player to answer a prompt.
@@ -351,8 +363,8 @@ function onKeydown(event: KeyboardEvent) {
     return;
   } else if (event.code === KeyboardNavigation.GAMEBOARD) {
     marsMap.value?.focus();
-  } else if (event.code === KeyboardNavigation.HAND) {
-    handBar.value?.focus();
+  } else if (event.code === KeyboardNavigation.HAND && handBar.value !== undefined) {
+    handBar.value.focus();
   } else if (tabToOpen !== undefined) {
     openTab(tabToOpen);
     nextTick(() => sidePanel.value?.focus());
@@ -423,6 +435,15 @@ onBeforeUnmount(() => {
   z-index: 1;
   top: 0;
   right: 0;
+}
+
+.desktop-spectator {
+  margin-right: 1rem;
+  padding: .3rem .6rem;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--acc);
+  font-size: var(--t-s);
 }
 
 .desktop-decision-button {

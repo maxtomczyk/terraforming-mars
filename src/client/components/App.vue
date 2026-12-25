@@ -33,6 +33,10 @@
         v-else-if="screen === 'player-home' && playerView !== undefined"
         :player-view="playerView"
       />
+      <DesktopHome
+        v-else-if="screen === 'spectator-home' && spectator !== undefined && DesktopEligibility.isSpectatorEligible(spectator)"
+        :player-view="spectator"
+      />
       <SpectatorHome
         v-else-if="screen === 'spectator-home' && spectator !== undefined"
         :spectator="spectator"

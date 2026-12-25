@@ -34,7 +34,7 @@ const dialog = ref<HTMLDialogElement>();
 const shortcuts = computed((): ReadonlyArray<{keys: string, label: string}> => [
   {keys: 'A', label: 'Go to the map'},
   {keys: 'S', label: 'Open the players'},
-  {keys: 'D', label: 'Go to the cards in hand'},
+  ...(props.tabs.includes('cards') ? [{keys: 'D', label: 'Go to the cards in hand'}] : []),
   ...(props.tabs.includes('colonies') ? [{keys: 'F', label: 'Open the colonies'}] : []),
   {keys: `1–${props.tabs.length}`, label: 'Open a panel, in the order of the buttons'},
   {keys: '?', label: 'Show this help'},

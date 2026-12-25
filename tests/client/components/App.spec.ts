@@ -8,7 +8,7 @@ import {CardName} from '@/common/cards/CardName';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {Phase} from '@/common/Phase';
 import {useFakeLocalStorage} from './FakeLocalStorage';
-import {fakeGameModel, fakePlayerViewModel, fakePublicPlayerModel} from './testHelpers';
+import {fakeGameModel, fakePlayerViewModel, fakePublicPlayerModel, fakeSpectatorModel} from './testHelpers';
 
 describe('App', () => {
   useFakeLocalStorage();
@@ -90,4 +90,19 @@ describe('App', () => {
 
     expect(shownHomes(wrapper)).deep.eq(['player-home-stub']);
   });
+
+  for (const run of [
+    {name: 'by default', phase: Phase.ACTION, desktopUi: true, expected: 'desktop-home-stub'},
+    {name: 'when the desktop preference is off', phase: Phase.ACTION, desktopUi: false, expected: 'spectator-home-stub'},
+    {name: 'when the game is over', phase: Phase.END, desktopUi: true, expected: 'spectator-home-stub'},
+  ]) {
+    it('shows a spectator the right view ' + run.name, async () => {
+      PreferencesManager.INSTANCE.set('desktop_ui', run.desktopUi);
+      const wrapper = shallowMount(App, globalConfig);
+
+      await wrapper.setData({screen: 'spectator-home', spectator: {...fakeSpectatorModel(), game: fakeGameModel({phase: run.phase})}});
+
+      expect(shownHomes(wrapper)).deep.eq([run.expected]);
+    });
+  }
 });

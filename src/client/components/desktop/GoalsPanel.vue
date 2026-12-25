@@ -20,7 +20,7 @@
             <span v-for="{color, score, claimable, label} in row.scores"
               :key="color"
               class="desktop-goals-score"
-              :class="{'desktop-goals-score--mine': color === thisPlayer.color, 'desktop-goals-score--claimable': claimable}"
+              :class="{'desktop-goals-score--mine': color === thisPlayer?.color, 'desktop-goals-score--claimable': claimable}"
               role="img"
               :aria-label="label"
               :title="label"
@@ -48,6 +48,7 @@ import {computed} from 'vue';
 import {getAward, getMilestone} from '@/client/MilestoneAwardManifest';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionEntry, ActionMenu} from '@/client/components/desktop/ActionMenu';
+import {DesktopView} from '@/client/components/desktop/DesktopView';
 import {GoalSummary} from '@/client/components/desktop/GoalSummary';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
@@ -57,7 +58,6 @@ import {InputResponse} from '@/common/inputs/InputResponse';
 import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
 import {ClaimedMilestoneModel, MilestoneScore} from '@/common/models/ClaimedMilestoneModel';
 import {AwardScore, FundedAwardModel} from '@/common/models/FundedAwardModel';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {comparing, reversed} from '@/common/utils/Ordering';
 
 type Score = {
@@ -89,7 +89,7 @@ type Row = {
   owner: {color: Color, text: string} | undefined,
   /** The highest first. Empty once the server stops counting. */
   scores: ReadonlyArray<Score>,
-  /** `undefined` when there is nothing to claim or fund. */
+  /** `undefined` when there is nothing to claim or fund, and for a spectator. */
   action: Action | undefined,
 };
 
@@ -105,7 +105,7 @@ type Section = {
 type GoalEntry = Extract<ActionEntry, {kind: 'claimMilestone' | 'fundAward'}>;
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
 }>();
 
 const emit = defineEmits<{
@@ -187,7 +187,7 @@ function awardRow(award: FundedAwardModel): Row {
     description: $t(getAward(award.name).description),
     owner: ownerOf(award, 'Funded by ${0}'),
     scores: scoresOf(award.scores),
-    action: !isTaken(award) && awardsLeft.value > 0 ? actionOf(award.name, fundAward.value, 'Fund') : undefined,
+    action: thisPlayer.value !== undefined && !isTaken(award) && awardsLeft.value > 0 ? actionOf(award.name, fundAward.value, 'Fund') : undefined,
   };
 }
 
@@ -204,7 +204,7 @@ function scoresOf(scores: ReadonlyArray<MilestoneScore | AwardScore>): ReadonlyA
   return scores.toSorted(reversed(comparing(({score}) => score))).map((entry) => {
     const {color, score} = entry;
     const claimable = 'claimable' in entry && entry.claimable;
-    const name = color === thisPlayer.value.color ?
+    const name = color === thisPlayer.value?.color ?
       $t('You') :
       props.playerView.players.find((player) => player.color === color)?.name ?? color;
     const label = `${name}: ${score}`;

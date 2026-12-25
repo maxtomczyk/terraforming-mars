@@ -3,6 +3,7 @@
     <p v-if="menu !== undefined" class="desktop-lead" data-test="lead">
       {{ $t(moves.length > 0 ? 'The main moves in this turn.' : 'Nothing stands out now. All your actions are in the Actions panel.') }}
     </p>
+    <p v-if="playerView.thisPlayer === undefined" class="desktop-lead" data-test="spectating">{{ $t('You are watching this game. Only the players can act.') }}</p>
     <div v-for="row in rows" :key="row.key" class="desktop-item desktop-row" :data-test="row.key">
       <img :class="row.isGoal ? 'desktop-now-goal' : 'desktop-row-icon'" :src="row.icon" alt="">
       <div class="desktop-row-text">
@@ -19,14 +20,14 @@
     <div v-if="rivalMove !== undefined" class="desktop-item desktop-row" data-test="rival">
       <PlayerShape class="desktop-row-icon" :color="rivalMove.color" />
       <div class="desktop-row-text">
-        <h3 class="desktop-row-title">{{ $t('Rival\'s last move') }}</h3>
+        <h3 class="desktop-row-title">{{ lastMoveTitle }}</h3>
         <ul class="desktop-now-move">
           <LogMessageComponent :message="rivalMove.message" :viewModel="playerView" @spaceClicked="emit('spaceClicked', $event)" />
         </ul>
       </div>
       <button type="button"
         class="desktop-row-button"
-        :aria-label="`${$t('Rival\'s last move')}: ${$t('Log')}`"
+        :aria-label="`${lastMoveTitle}: ${$t('Log')}`"
         data-test="button"
         @click="emit('open', 'players', 'log')">{{ $t('Log') }}</button>
     </div>
@@ -35,6 +36,7 @@
 
 <script setup lang="ts">
 import {computed} from 'vue';
+import {DesktopView, isPlayerView} from '@/client/components/desktop/DesktopView';
 import WarningsComponent from '@/client/components/WarningsComponent.vue';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
 import {GameLogStore} from '@/client/components/desktop/GameLogStore';
@@ -52,7 +54,6 @@ import {InputResponse} from '@/common/inputs/InputResponse';
 import {LogMessage} from '@/common/logs/LogMessage';
 import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
 import {MilestoneName} from '@/common/ma/MilestoneName';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {SpaceId} from '@/common/Types';
 
 type Row = {
@@ -78,7 +79,7 @@ type Row = {
 const MOVE = /^\$\{0\} (played|used|claimed|funded|passed|sold|sent|took the first action|spent .* to trade with)\b/;
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
   log: GameLogStore;
 }>();
 
@@ -144,6 +145,9 @@ const milestoneRows = computed((): ReadonlyArray<Row> => GoalSummary.claimable(p
 })));
 
 const cardRows = computed((): ReadonlyArray<Row> => {
+  if (!isPlayerView(props.playerView)) {
+    return [];
+  }
   const {cardsInHand} = props.playerView;
   const playableCards = new PlayableCards(props.playerView);
   const count = cardsInHand.filter((card) => playableCards.has(card) === true).length;
@@ -196,12 +200,14 @@ const eventRows = computed((): ReadonlyArray<Row> => {
   }];
 });
 
-/** The last thing a rival chose to do in this generation. `undefined` before that, and until the log arrives. */
+const lastMoveTitle = computed(() => $t(props.playerView.thisPlayer === undefined ? 'Last move' : 'Rival\'s last move'));
+
+/** The last thing a rival chose to do in this generation. For a spectator, any player. `undefined` before that, and until the log arrives. */
 const rivalMove = computed((): {color: Color, message: LogMessage} | undefined => {
   const {game, thisPlayer} = props.playerView;
   for (const message of props.log.get(game.generation)?.toReversed() ?? []) {
     const author = message.data[0];
-    if (author?.type === LogMessageDataType.PLAYER && author.value !== thisPlayer.color && MOVE.test(message.message)) {
+    if (author?.type === LogMessageDataType.PLAYER && author.value !== thisPlayer?.color && MOVE.test(message.message)) {
       return {color: author.value, message};
     }
   }

@@ -1,9 +1,9 @@
+import {DesktopView} from '@/client/components/desktop/DesktopView';
 import {MAX_MILESTONES} from '@/common/constants';
 import {AwardName} from '@/common/ma/AwardName';
 import {MilestoneName} from '@/common/ma/MilestoneName';
 import {ClaimedMilestoneModel} from '@/common/models/ClaimedMilestoneModel';
 import {GameModel} from '@/common/models/GameModel';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
 
 /** Describes milestones and awards for the panels that show them. */
 export class GoalSummary {
@@ -19,12 +19,12 @@ export class GoalSummary {
     return name.replace(/[0-9]+$/, '');
   }
 
-  /** The milestones that this player may still claim and meets the requirement of, whether or not they can pay. */
-  public static claimable({game, thisPlayer}: PlayerViewModel): ReadonlyArray<ClaimedMilestoneModel> {
+  /** The milestones that this player may still claim and meets the requirement of, whether or not they can pay. None for a spectator. */
+  public static claimable({game, thisPlayer}: DesktopView): ReadonlyArray<ClaimedMilestoneModel> {
     const free = game.milestones.filter(({playerName}) => playerName === undefined);
     if (game.milestones.length - free.length >= MAX_MILESTONES) {
       return [];
     }
-    return free.filter(({scores}) => scores.some(({color, claimable}) => claimable && color === thisPlayer.color));
+    return free.filter(({scores}) => scores.some(({color, claimable}) => claimable && color === thisPlayer?.color));
   }
 }

@@ -44,7 +44,8 @@
             </span>
           </div>
         </div>
-        <button type="button"
+        <button v-if="thisPlayer !== undefined"
+          type="button"
           class="desktop-row-button"
           :disabled="row.blocked !== undefined"
           :title="row.blocked ?? price"
@@ -69,7 +70,8 @@
             </span>
           </div>
         </div>
-        <button type="button"
+        <button v-if="thisPlayer !== undefined"
+          type="button"
           class="desktop-row-button"
           :disabled="row.action.blocked !== undefined"
           :title="row.action.blocked"
@@ -95,6 +97,7 @@
 import {computed} from 'vue';
 import {ActionBlocker} from '@/client/components/desktop/ActionBlocker';
 import {ActionMenu} from '@/client/components/desktop/ActionMenu';
+import {DesktopView} from '@/client/components/desktop/DesktopView';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import {POLICY_ACTIONS} from '@/client/components/desktop/PolicyActions';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
@@ -103,7 +106,6 @@ import {getGlobalEventOrThrow} from '@/client/turmoil/ClientGlobalEventManifest'
 import {Color} from '@/common/Color';
 import {POLITICAL_AGENDAS_MAX_ACTION_USES} from '@/common/constants';
 import {InputResponse} from '@/common/inputs/InputResponse';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {PartyModel, PoliticalAgendasModel, TurmoilModel} from '@/common/models/TurmoilModel';
 import {PartyName} from '@/common/turmoil/PartyName';
 import {Agenda} from '@/common/turmoil/Types';
@@ -183,7 +185,7 @@ const AGENDA_KEYS: Readonly<Record<PartyName, keyof PoliticalAgendasModel>> = {
 };
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
   turmoil: TurmoilModel;
 }>();
 
@@ -200,7 +202,7 @@ const blocked = computed(() => ActionBlocker.reason(props.playerView));
 
 /** What this player's next delegate costs, translated. `undefined` when the server doesn't say. */
 const price = computed((): string | undefined => {
-  if (props.turmoil.lobby.includes(thisPlayer.value.color)) {
+  if (thisPlayer.value !== undefined && props.turmoil.lobby.includes(thisPlayer.value.color)) {
     return $t('Your delegate in the lobby is free');
   }
   const cost = delegateEntry.value?.cost;
@@ -284,7 +286,7 @@ function nameOf(color: Color): string {
   if (color === 'neutral') {
     return $t('Neutral');
   }
-  return color === thisPlayer.value.color ?
+  return color === thisPlayer.value?.color ?
     $t('You') :
     props.playerView.players.find((player) => player.color === color)?.name ?? color;
 }
@@ -303,7 +305,7 @@ function sendBlocked({name}: PartyModel): string | undefined {
   }
   if (delegateEntry.value === undefined) {
     // The server offers this action to everyone who has a delegate and can pay for it.
-    const hasDelegate = props.turmoil.reserve.some(({color}) => color === thisPlayer.value.color);
+    const hasDelegate = props.turmoil.reserve.some(({color}) => color === thisPlayer.value?.color);
     return $t(hasDelegate ? 'Not enough M€' : 'You have no delegates left');
   }
   return delegateEntry.value.input.parties.includes(name) ? undefined : $t('Not available now');
@@ -316,7 +318,7 @@ function policyActionOf(agenda: Agenda): PolicyAction {
     count: politicalAgendasActionUsedCount + (turmoilPolicyActionUsed ? 1 : 0),
     isUsedUp: turmoilPolicyActionUsed || politicalAgendasActionUsedCount >= POLITICAL_AGENDAS_MAX_ACTION_USES,
   }));
-  const isUsedUp = users.some((user) => user.isUsedUp && user.color === thisPlayer.value.color);
+  const isUsedUp = users.some((user) => user.isUsedUp && user.color === thisPlayer.value?.color);
   return {
     description: policyOf(agenda),
     users: users.filter(({count}) => count > 0).map(({color, count}) => counted(color, count)),

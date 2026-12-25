@@ -128,6 +128,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue';
 import {SpecialTags} from '@/client/cards/SpecialTags';
+import {DesktopView} from '@/client/components/desktop/DesktopView';
 import GameLogList from '@/client/components/desktop/GameLogList.vue';
 import {GameLogStore} from '@/client/components/desktop/GameLogStore';
 import {PanelStart} from '@/client/components/desktop/PanelTab';
@@ -141,7 +142,7 @@ import {InterfaceTagsType, TagDetail, TagDetails} from '@/client/components/over
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
 import {getAgendaOrThrow} from '@/client/turmoil/ClientAgendaManifest';
 import {Color} from '@/common/Color';
-import {PlayerViewModel, PublicPlayerModel} from '@/common/models/PlayerModel';
+import {PublicPlayerModel} from '@/common/models/PlayerModel';
 import {GREENERY_TILES} from '@/common/TileType';
 import {SpaceId} from '@/common/Types';
 
@@ -186,7 +187,7 @@ const SECTIONS: Readonly<Record<Section, string>> = {
 const RESULT_TAGS: ReadonlySet<InterfaceTagsType> = new Set(Object.values(SpecialTags).filter((tag) => tag !== SpecialTags.NONE));
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
   log: GameLogStore;
   /** What to open first. Later changes have no effect. */
   start?: PanelStart;
@@ -207,7 +208,7 @@ const players = computed((): ReadonlyArray<PublicPlayerModel> => props.playerVie
 const columns = computed(() => players.value.map((player) => ({player, name: isThisPlayer(player) ? $t('You') : player.name})));
 const turnOrder = computed(() => `${$t('Turn order')}: ${columns.value.map(({name}) => name).join(', ')}`);
 
-/** The player whose cards are on screen. At first a rival, because the own cards have a tab too. */
+/** The player whose cards are on screen. At first a rival, because the own cards have a tab too. A spectator starts with the first player. */
 const cardOwner = computed((): PublicPlayerModel | undefined =>
   players.value.find(({color}) => color === chosenOwner.value) ??
   players.value.find((player) => !isThisPlayer(player)));
@@ -284,7 +285,7 @@ const discounts = computed((): ReadonlyArray<{color: Color, text: string}> => co
 }));
 
 function isThisPlayer(player: PublicPlayerModel): boolean {
-  return player.color === props.playerView.thisPlayer.color;
+  return player.color === props.playerView.thisPlayer?.color;
 }
 
 /** False when the server sent zeros instead of the points of `player`. */

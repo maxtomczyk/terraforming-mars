@@ -8,12 +8,13 @@
 
 <script setup lang="ts">
 import {computed} from 'vue';
+import {DesktopView} from '@/client/components/desktop/DesktopView';
 import {$t, translateTextWithParams} from '@/client/directives/i18n';
-import {PlayerViewModel, PublicPlayerModel} from '@/common/models/PlayerModel';
+import {PublicPlayerModel} from '@/common/models/PlayerModel';
 import {Phase} from '@/common/Phase';
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
 }>();
 
 const game = computed(() => props.playerView.game);
@@ -36,7 +37,7 @@ const who = computed((): string | undefined => {
   if (deciding.value.length === 0) {
     return undefined;
   }
-  const isThisPlayer = (player: PublicPlayerModel) => player.color === props.playerView.thisPlayer.color;
+  const isThisPlayer = (player: PublicPlayerModel) => player.color === props.playerView.thisPlayer?.color;
   const names = deciding.value.map((player) => isThisPlayer(player) ? $t('you') : player.name).join(', ');
   switch (game.value.phase) {
   case Phase.DRAFTING: return `${$t('choosing a card')}: ${names}`;

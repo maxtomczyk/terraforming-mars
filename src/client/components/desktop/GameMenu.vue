@@ -64,12 +64,12 @@
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue';
 import BugReportDialog from '@/client/components/BugReportDialog.vue';
+import {DesktopView} from '@/client/components/desktop/DesktopView';
 import {showModal} from '@/client/components/HTMLDialogElementCompatibility';
 import InfoPanel from '@/client/components/InfoPanel.vue';
 import LanguageSelectionDialog from '@/client/components/LanguageSelectionDialog.vue';
 import PreferencesDialog from '@/client/components/PreferencesDialog.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
 
 type MenuWindow = 'preferences' | 'language' | 'setup' | 'bug';
 
@@ -81,7 +81,7 @@ const TITLES: Readonly<Record<Exclude<MenuWindow, 'bug'>, string>> = {
 };
 
 const props = defineProps<{
-  playerView: PlayerViewModel;
+  playerView: DesktopView;
 }>();
 
 const root = ref<HTMLElement>();
