@@ -36,6 +36,19 @@ describe('SidePanel', () => {
     expect(wrapper.emitted('hide')).to.have.length(1);
   });
 
+  for (const tab of ['now', 'cards'] as const) {
+    it('closes as a whole when it is a drawer: ' + tab, async () => {
+      const wrapper = createWrapper(tab);
+      await wrapper.setProps({drawer: true});
+      expect(wrapper.find('[data-test=hide]').exists()).to.be.false;
+
+      await wrapper.find('[data-test=close]').trigger('click');
+
+      expect(wrapper.emitted('hide')).to.have.length(1);
+      expect(wrapper.emitted('close')).to.be.undefined;
+    });
+  }
+
   it('covers the prompt on other tabs without unmounting it', async () => {
     const wrapper = createWrapper('now');
     const prompt = wrapper.find('.prompt').element;

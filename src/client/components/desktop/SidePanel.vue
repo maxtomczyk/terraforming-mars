@@ -2,7 +2,7 @@
   <aside ref="root" class="desktop-panel" tabindex="-1" :aria-label="$t('Panel')">
     <div class="desktop-panel-head">
       <h2>{{ title ?? $t(PANEL_TAB_NAMES[tab]) }}</h2>
-      <button v-if="tab === 'now'"
+      <button v-if="tab === 'now' && !drawer"
         type="button"
         class="desktop-panel-button"
         :aria-label="$t('Hide panel')"
@@ -15,7 +15,7 @@
         :aria-label="$t('Close panel')"
         :title="$t('Close panel')"
         data-test="close"
-        @click="emit('close')">×</button>
+        @click="drawer ? emit('hide') : emit('close')">×</button>
     </div>
     <!-- Only covered by the other tabs, never unmounted: `WaitingFor` polls the server from here. -->
     <div v-show="tab === 'now'"
@@ -46,6 +46,8 @@ defineProps<{
   tab: PanelTab;
   /** The name of what replaces the usual contents of the tab, translated. */
   title?: string;
+  /** True when the panel opens from the bottom of a phone screen. It then closes as a whole, from every tab. */
+  drawer?: boolean;
 }>();
 
 const emit = defineEmits<{
