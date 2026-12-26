@@ -462,6 +462,8 @@ describe('DesktopHome', () => {
     }
 
     it('changes nothing for an update without news', async () => {
+      // Otherwise, the clock of the rival could reach the next second during the test.
+      vi.useFakeTimers({toFake: ['setInterval', 'clearInterval', 'Date']});
       const {wrapper} = createGame(rivalsTurn);
       await flushPromises();
 
