@@ -263,6 +263,24 @@ html.desktop-ui {
   background: var(--panel);
 }
 
+// The parties wrap into as many columns as the panel fits.
+#desktop-home .wf-component--list-party {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+
+  // `zoom` also shrinks the room the tile takes, which `transform` would not.
+  .party-container {
+    zoom: .66;
+    margin: 0;
+  }
+
+  // Makes up for the zoom.
+  .party-name {
+    font-size: 18px;
+  }
+}
+
 // The list of parties is long. The button that sends the choice stays at the bottom of the panel.
 #desktop-home .desktop-panel-body .wf-select-party-save {
   position: sticky;
