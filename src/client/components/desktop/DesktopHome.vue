@@ -133,7 +133,7 @@
           :turmoil="game.turmoil"
           @respond="respond" />
         <GoalsPanel v-else-if="tab === 'goals'" :playerView="playerView" @respond="respond" />
-        <PlayersPanel v-else-if="tab === 'players'" :playerView="playerView" :log="log" :start="start" @spaceClicked="highlightSpace" />
+        <PlayersPanel v-else-if="tab === 'players'" :playerView="playerView" :log="log" :start="start" :wide="isExpanded" @spaceClicked="highlightSpace" />
       </SidePanel>
       <NavRail ref="navRail" :playerView="playerView" :tabs="tabs" :selected="visibleTab" @select="selectTab" />
     </main>

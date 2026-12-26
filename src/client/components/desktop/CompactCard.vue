@@ -63,6 +63,8 @@ const props = withDefaults(defineProps<{
   selected?: boolean;
   /** True to show only the cost and the name. */
   folded?: boolean;
+  /** Translated. Takes the place of whether the card can be played, as on a card that was played. */
+  statusText?: string;
 }>(), {
   // Vue turns a missing boolean into `false`.
   playable: undefined,
@@ -92,6 +94,9 @@ const isReadable = ref(renderData.value !== undefined);
 
 /** Provisional: Q6. The server doesn't say why a card can't be played. */
 const status = computed((): string => {
+  if (props.statusText !== undefined) {
+    return props.statusText;
+  }
   if (props.playable === undefined) {
     return '';
   }

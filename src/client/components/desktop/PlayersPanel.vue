@@ -40,7 +40,7 @@
             data-test="discord">{{ $t('Discord profile') }}</a>
           <p v-if="cardOwner.alliedParty !== undefined" class="desktop-lead" data-test="allied-party">{{ alliedPartyOf(cardOwner.alliedParty) }}</p>
           <!-- The key closes the card that is shown in full. -->
-          <PlayedCardList :key="cardOwner.color" :player="cardOwner" filter="all" />
+          <PlayedCardList :key="cardOwner.color" :player="cardOwner" filter="all" :wide="wide" />
         </template>
       </template>
 
@@ -191,6 +191,8 @@ const props = defineProps<{
   log: GameLogStore;
   /** What to open first. Later changes have no effect. */
   start?: PanelStart;
+  /** True when the panel has the full width. */
+  wide?: boolean;
 }>();
 
 const emit = defineEmits<{

@@ -2,24 +2,38 @@
   <div class="desktop-played">
     <template v-for="group in groups" :key="group.key">
       <DynamicTitle v-if="group.title !== undefined" :title="group.title" :color="player.color" />
-      <div v-for="{card, summary, status} in group.cards" :key="card.name" class="desktop-item" :data-test="card.name">
-        <button type="button"
-          class="desktop-row desktop-played-row"
-          :aria-expanded="card.name === expanded"
-          data-test="button"
-          @click="expanded = card.name === expanded ? undefined : card.name">
-          <span class="desktop-row-text">
-            <span class="desktop-row-title">{{ summary.name }}</span>
-            <span v-for="fact in factsOf(summary)" :key="fact" data-test="fact">{{ fact }}</span>
-            <span v-if="status !== undefined" class="desktop-played-status" data-test="status">{{ $t(status) }}</span>
-          </span>
-          <img v-for="(tag, index) in summary.tags" :key="index" class="desktop-played-tag" :src="`assets/tags/${tag}.png`" alt="">
-        </button>
-        <div v-if="card.name === expanded" class="cardbox">
-          <Card :card="card" :actionUsed="isCardActivated(card, player)" :cubeColor="player.color" />
+      <div v-if="wide && group.cards.length > 0" class="desktop-played-grid">
+        <div v-for="{card, status} in group.cards" :key="card.name" class="desktop-item" :data-test="card.name">
+          <CompactCard :card="card"
+            :statusText="status === undefined ? undefined : $t(status)"
+            :selected="card.name === expanded"
+            @select="toggle(card.name)" />
         </div>
       </div>
+      <template v-else>
+        <div v-for="{card, summary, status} in group.cards" :key="card.name" class="desktop-item" :data-test="card.name">
+          <button type="button"
+            class="desktop-row desktop-played-row"
+            :aria-expanded="card.name === expanded"
+            data-test="button"
+            @click="toggle(card.name)">
+            <span class="desktop-row-text">
+              <span class="desktop-row-title">{{ summary.name }}</span>
+              <span v-for="fact in factsOf(summary)" :key="fact" data-test="fact">{{ fact }}</span>
+              <span v-if="status !== undefined" class="desktop-played-status" data-test="status">{{ $t(status) }}</span>
+            </span>
+            <img v-for="(tag, index) in summary.tags" :key="index" class="desktop-played-tag" :src="`assets/tags/${tag}.png`" alt="">
+          </button>
+          <div v-if="card.name === expanded" class="cardbox">
+            <Card :card="card" :actionUsed="isCardActivated(card, player)" :cubeColor="player.color" />
+          </div>
+        </div>
+      </template>
     </template>
+    <!-- A grid has no room for a whole card between its items. -->
+    <div v-if="wide && expandedCard !== undefined" ref="detail" class="cardbox">
+      <Card :card="expandedCard" :actionUsed="isCardActivated(expandedCard, player)" :cubeColor="player.color" />
+    </div>
     <p v-if="played.length === 0" class="desktop-lead" data-test="empty">{{ $t('There are no cards of this kind.') }}</p>
     <template v-if="filter === 'all' && player.underworldData.tokens.length > 0">
       <DynamicTitle title="Claimed Underground Resource Tokens" :color="player.color" />
@@ -29,11 +43,12 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from 'vue';
+import {computed, nextTick, ref, watch} from 'vue';
 import {getCard} from '@/client/cards/ClientCardManifest';
 import Card from '@/client/components/card/Card.vue';
 import DynamicTitle from '@/client/components/common/DynamicTitle.vue';
 import {CardSummary} from '@/client/components/desktop/CardSummary';
+import CompactCard from '@/client/components/desktop/CompactCard.vue';
 import {PlayedCardFilter} from '@/client/components/desktop/PlayedCardFilter';
 import UndergroundTokens from '@/client/components/underworld/UndergroundTokens.vue';
 import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
@@ -54,10 +69,23 @@ const props = defineProps<{
   /** The player who played the cards. */
   player: PublicPlayerModel;
   filter: PlayedCardFilter;
+  /** True when there is room for a grid of cards instead of rows. */
+  wide?: boolean;
 }>();
 
 /** The card that is shown in full. */
 const expanded = ref<CardName>();
+
+/** The full card of the wide mode, which can be far below the grid. */
+const detail = ref<HTMLElement>();
+
+watch(expanded, async (name) => {
+  if (name !== undefined && props.wide) {
+    await nextTick();
+    // jsdom has no `scrollIntoView`, so call it only where it exists.
+    detail.value?.scrollIntoView?.({block: 'nearest'});
+  }
+});
 
 /** The tableau, with the cards that the player uses most first. */
 const tableau = computed((): ReadonlyArray<CardModel> => {
@@ -89,6 +117,13 @@ const groups = computed((): ReadonlyArray<{key: string, title?: string, cards: R
     },
   ];
 });
+
+/** The card that is shown in full, if it is still in one of the lists. */
+const expandedCard = computed(() => groups.value.flatMap((group) => group.cards).find(({card}) => card.name === expanded.value)?.card);
+
+function toggle(name: CardName) {
+  expanded.value = name === expanded.value ? undefined : name;
+}
 
 function hasAction(card: CardModel): boolean {
   return getCard(card.name)?.hasAction === true;
@@ -125,6 +160,19 @@ function factsOf({kind, actionsAndEffects, description, resources}: CardSummary)
   display: flex;
   flex-direction: column;
   gap: .35rem;
+}
+
+.desktop-played-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  align-items: stretch;
+  gap: .35rem;
+}
+
+/* Cards in one row are equally high. */
+.desktop-played-grid .desktop-item {
+  display: grid;
+  min-width: 0;
 }
 
 .desktop-played-row {
