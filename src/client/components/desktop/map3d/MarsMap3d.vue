@@ -11,6 +11,7 @@ import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {BoardField} from '@/client/components/desktop/BoardLayout';
 import {BoardAdapter, Place} from '@/client/components/desktop/map3d/BoardAdapter';
 import {BoardScene} from '@/client/components/desktop/map3d/BoardScene';
+import {getPreferences} from '@/client/utils/PreferencesManager';
 import {Color} from '@/common/Color';
 import {SpaceId} from '@/common/Types';
 
@@ -91,7 +92,7 @@ function updateView() {
     // There is a gap between the map and the hand.
     height.value = `calc(${offset.y + regionHeight}px + var(--gap))`;
   }
-  const {x, y, scale} = BoardAdapter.view(props.region, props.mapSize);
+  const {x, y, scale} = BoardAdapter.view(props.region, props.mapSize, BoardAdapter.rowLengths(spaces.value).length);
   scene.setView({x: x + Math.round(offset.x), y: y + Math.round(offset.y), scale});
 }
 
@@ -110,6 +111,7 @@ onMounted(() => {
     fail(err);
     return;
   }
+  scene?.setAnimated(getPreferences().desktop_animations);
   updateHighlight();
   updateView();
 });
@@ -121,6 +123,7 @@ onBeforeUnmount(() => {
 
 watch([spaces, () => props.greening, () => props.tilesHidden], updateState);
 watch([spaces, () => props.selectableSpaces], updateHighlight);
+watch(() => getPreferences().desktop_animations, (isAnimated) => scene?.setAnimated(isAnimated));
 watch([() => props.region, () => props.mapSize], updateView, {flush: 'post'});
 
 defineExpose({

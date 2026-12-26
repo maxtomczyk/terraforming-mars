@@ -1,4 +1,6 @@
 import {BoardAdapter, Place} from '@/client/components/desktop/map3d/BoardAdapter';
+import {BoardAnimation} from '@/client/components/desktop/map3d/BoardAnimation';
+import {BoardMotion} from '@/client/components/desktop/map3d/BoardMotion';
 import {Board3D, BoardState, View} from '@/client/components/desktop/map3d/vendor/board3d/board3d.js';
 import {SpaceId} from '@/common/Types';
 
@@ -14,6 +16,9 @@ export type SceneEvents = {
 /** The part of `Board3D` that the scene uses. */
 export type SceneBoard = Pick<Board3D, 'update' | 'setHighlight' | 'pick' | 'project' | 'setView' | 'dispose'>;
 
+/** The part of `BoardAnimation` that the scene uses. */
+export type SceneAnimation = Pick<BoardAnimation, 'setEnabled' | 'setMotion' | 'hold' | 'release' | 'dispose'>;
+
 /**
  * The life of a `Board3D` in a container.
  *
@@ -22,6 +27,7 @@ export type SceneBoard = Pick<Board3D, 'update' | 'setHighlight' | 'pick' | 'pro
  */
 export class BoardScene {
   private readonly board: SceneBoard;
+  private readonly animation: SceneAnimation;
   private state: BoardState | undefined;
   /** Describes `state`. */
   private contents: string | undefined;
@@ -33,12 +39,20 @@ export class BoardScene {
   private buildTimer: number | undefined;
   private readyFrame: number | undefined;
 
-  /** Throws an error when the browser can't use WebGL 2. */
+  /**
+   * Throws an error when the browser can't use WebGL 2.
+   *
+   * `createBoard` gets what to call every time that the picture is finished.
+   */
   public constructor(
     private readonly container: HTMLElement,
     private readonly events: SceneEvents,
-    createBoard: (container: HTMLElement) => SceneBoard = (container) => new Board3D({container, quality: 'medium'})) {
-    this.board = createBoard(container);
+    createBoard: (container: HTMLElement, onFinished: () => void) => SceneBoard =
+    (container, onReady) => new Board3D({container, quality: 'medium', onReady}),
+    createAnimation: (container: HTMLElement) => SceneAnimation = (container) => new BoardAnimation(container)) {
+    this.board = createBoard(container, () => this.animation.release());
+    // After the board, whose canvas goes below.
+    this.animation = createAnimation(container);
     // Captured, because the event doesn't bubble.
     container.addEventListener('webglcontextlost', this.onContextLost, true);
   }
@@ -78,6 +92,11 @@ export class BoardScene {
     }
   }
 
+  /** Lets the water and the smoke move, or not. */
+  public setAnimated(isAnimated: boolean): void {
+    this.animation.setEnabled(isAnimated);
+  }
+
   /** The space at a point of the window. `undefined` outside the board. */
   public pick(clientX: number, clientY: number): SpaceId | undefined {
     return this.board.pick(clientX, clientY) as SpaceId | null ?? undefined;
@@ -87,6 +106,7 @@ export class BoardScene {
   public dispose(): void {
     this.stop();
     this.container.removeEventListener('webglcontextlost', this.onContextLost, true);
+    this.animation.dispose();
     const canvas = this.container.querySelector('canvas');
     this.board.dispose();
     // Browsers allow only a few contexts at a time, and would otherwise keep this one until they collect garbage.
@@ -122,6 +142,7 @@ export class BoardScene {
     if (this.state === undefined) {
       return;
     }
+    this.animation.hold();
     try {
       this.board.update(this.state);
     } catch (err) {
@@ -140,6 +161,9 @@ export class BoardScene {
 
   private reportPlaces(): void {
     // On the ground, which is where `pick` looks.
-    this.events.onPlaced(BoardAdapter.places(this.state?.spaces ?? [], (id) => this.board.project(id, 0)));
+    const spaces = this.state?.spaces ?? [];
+    const places = BoardAdapter.places(spaces, (id) => this.board.project(id, 0));
+    this.events.onPlaced(places);
+    this.animation.setMotion(new BoardMotion(spaces, places, (id) => this.board.project(id, 1)));
   }
 }

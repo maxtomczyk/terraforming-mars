@@ -67,8 +67,8 @@ function crater(x,z,sc,dens){let h=0;const a=Math.floor(x/sc),b=Math.floor(z/sc)
 function buildScene(o){
  const t=o.terraform,seedStart=77;seed=seedStart;
  const LC=(a,b)=>mix(L(a),L(b),t),TC=(a,b)=>new T.Color(...LC(a,b)),num=(a,b)=>a+(b-a)*t;
- const cells=o.cells,D=cells.D,root=new T.Group();
- cells.forEach((c,i)=>{c.sd??=i;c.stage=o.cityStage;c.ow=OCEAN_BASED.has(c.sp);c.ft??=c.r<=2?(c.i+c.r)%3==0?2:0:c.r>=6?((c.i*2+c.r)%4==0?2:1):[1,0,2,1][(c.i*3+c.r)%4];});
+ const cells=o.cells,D=cells.D,mid=cells.mid,root=new T.Group();
+ cells.forEach((c,i)=>{c.sd??=i;c.stage=o.cityStage;c.ow=OCEAN_BASED.has(c.sp);c.ft??=c.r<=mid-2?(c.i+c.r)%3==0?2:0:c.r>=mid+2?((c.i*2+c.r)%4==0?2:1):[1,0,2,1][(c.i*3+c.r)%4];});
  const rend=o.renderer,sc=new T.Scene();sc.add(root);
  const RAD=o.sheet?0:PLANET_RADIUS;
  // mapping plane->world, returns matrix basis
@@ -80,10 +80,11 @@ function buildScene(o){
   const X=f.e1.map((v,i)=>(v*c+f.e2[i]*n)*s[0]),Y=f.up.map(v=>v*s[1]),Z=f.e2.map((v,i)=>(v*c-f.e1[i]*n)*s[2]);
   m.set(X[0],Y[0],Z[0],f.p[0],X[1],Y[1],Z[1],f.p[1],X[2],Y[2],Z[2],f.p[2],0,0,0,1);return m}
  const ed=(c,x,z,pred)=>{let m=9;for(let k=0;k<6;k++){if(pred&&c.nb[k]&&pred(c.nb[k]))continue;m=Math.min(m,AP-((x-c.x)*D[k][0]+(z-c.z)*D[k][1]));}return m};
- const nearest=(x,z)=>{const r=Math.round(z/1.5);let b=null,bd=9;for(const c of cells){if(Math.abs(c.r-4-r)>1)continue;const d=(c.x-x)**2+(c.z-z)**2;if(d<bd){bd=d;b=c;}}
+ const nearest=(x,z)=>{const r=Math.round(z/1.5);let b=null,bd=9;for(const c of cells){if(Math.abs(c.r-mid-r)>1)continue;const d=(c.x-x)**2+(c.z-z)**2;if(d<bd){bd=d;b=c;}}
   if(!b)return null;return ed(b,x,z)>=0?b:null};
  // distance outside the board; exact only near it, which is all the callers need
- const outDist=(x,z)=>{if(x*x+z*z>115)return 99;let m=99;for(const c of cells)m=Math.min(m,-ed(c,x,z));return m};
+ const reach2=Math.max(115,(Math.max(...cells.map(c=>Math.hypot(c.x,c.z)))+3.795)**2);
+ const outDist=(x,z)=>{if(x*x+z*z>reach2)return 99;let m=99;for(const c of cells)m=Math.min(m,-ed(c,x,z));return m};
  function surf(pts,idx,fn,opt={}){ // fn(x,z)->[h,r,g,b]
   const n=pts.length/2,P=new Float32Array(n*3),Nn=new Float32Array(n*3),C=new Float32Array(n*(opt.rgba?4:3)),e=opt.e||.012,E=new Float32Array(n*2);
   for(let i=0;i<n;i++){const x=pts[2*i],z=pts[2*i+1],a=fn(x,z),hx=(fn(x+e,z)[0]-fn(x-e,z)[0])/(2*e),hz=(fn(x,z+e)[0]-fn(x,z-e)[0])/(2*e),f=frame(x,z,a[0]);
@@ -320,7 +321,7 @@ h=.05;col=mix(L('#a5532e'),L('#c98055'),G[0]);return [h,col]}
   const pk=(a)=>L(a[Math.floor(rnd()*a.length)]).map(v=>v*(.8+.4*rnd()));
   if(c.kind=='F'){const t=c.ft,N0=t==0?64:t==1?46:40,md=t==0?.155:t==1?.2:.18;
    for(const[X,Z]of spots(c,N0,md,.1)){const x=X-c.x,z=Z-c.z;if(!free(x,z,.3))continue;if(t==2&&Math.hypot((x+.24)/1.25,z+.22)<.37)continue;const con=t==0?rnd()<.94:t==1?rnd()<.06:rnd()<.42;
-    if(con){const s=.27+.15*rnd();let k=pk(PINE);if(c.r<=1&&!o.sheet&&rnd()<.45)k=k.map(v=>v*.7+.16);tree('pine',x,z,s,k);}else {let k=pk(LEAF);if(rnd()<.02)k=L('#c9963a');tree('leaf',x,z,.25+.11*rnd(),k);}}
+    if(con){const s=.27+.15*rnd();let k=pk(PINE);if(c.r<=mid-3&&!o.sheet&&rnd()<.45)k=k.map(v=>v*.7+.16);tree('pine',x,z,s,k);}else {let k=pk(LEAF);if(rnd()<.02)k=L('#c9963a');tree('leaf',x,z,.25+.11*rnd(),k);}}
    if(t==2){const g=new T.CircleGeometry(1,40).rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.MeshPhysicalMaterial({color:'#2391b8',roughness:.12,clearcoat:.5}));m.applyMatrix4(mat(c.x-.24,c.z-.22,at(-0.24,-0.22)+.05,0,[.4,1,.32]));m.receiveShadow=true;root.add(m);}
    for(let i=0;i<9;i++){const a=rnd()*6.28,q=.2+.1*rnd();const x=q*Math.cos(a)*1.3,z=.57+q*Math.sin(a);if(ed(c,c.x+x,c.z+z)>.1)pt('bush',G2.sph,std0,x,z,at(x,z)+.015,[.03,.024,.03],'#6d9440');}}
   const dome=(x,z,r)=>{const y=at(x,z);pt('base',G2.tube,M2.wall,x,z,y-.03,[r*1.1,.075,r*1.1],'#e9e5dc');pt('floor',G2.tube,M2.wall,x,z,y+.02,[r*.98,.035,r*.98],'#6fa046');

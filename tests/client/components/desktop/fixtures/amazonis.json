@@ -1,0 +1,736 @@
+{
+  "gameOptions": {
+    "boardName": "Amazonis Planitia"
+  },
+  "spaces": [
+    {
+      "id": "c01",
+      "spaceType": "colony",
+      "bonus": []
+    },
+    {
+      "id": "c02",
+      "spaceType": "colony",
+      "bonus": []
+    },
+    {
+      "id": "03",
+      "spaceType": "land",
+      "bonus": [
+        1
+      ],
+      "a9": "A1"
+    },
+    {
+      "id": "04",
+      "spaceType": "land",
+      "bonus": [
+        1,
+        1
+      ],
+      "a9": "A2"
+    },
+    {
+      "id": "05",
+      "spaceType": "land",
+      "bonus": [
+        1
+      ],
+      "a9": "A3"
+    },
+    {
+      "id": "06",
+      "spaceType": "land",
+      "bonus": [
+        3
+      ],
+      "a9": "A4"
+    },
+    {
+      "id": "07",
+      "spaceType": "land",
+      "bonus": [
+        0,
+        0
+      ],
+      "a9": "A5"
+    },
+    {
+      "id": "08",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "A6"
+    },
+    {
+      "id": "09",
+      "spaceType": "ocean",
+      "bonus": [],
+      "a9": "B1"
+    },
+    {
+      "id": "10",
+      "spaceType": "land",
+      "bonus": [
+        16
+      ],
+      "a9": "B2"
+    },
+    {
+      "id": "11",
+      "spaceType": "land",
+      "bonus": [
+        1
+      ],
+      "a9": "B3"
+    },
+    {
+      "id": "12",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "B4"
+    },
+    {
+      "id": "13",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "B5"
+    },
+    {
+      "id": "14",
+      "spaceType": "ocean",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "B6"
+    },
+    {
+      "id": "15",
+      "spaceType": "ocean",
+      "bonus": [
+        0,
+        0
+      ],
+      "a9": "B7"
+    },
+    {
+      "id": "16",
+      "spaceType": "ocean",
+      "bonus": [
+        1,
+        1
+      ],
+      "a9": "C1"
+    },
+    {
+      "id": "17",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "C2"
+    },
+    {
+      "id": "18",
+      "spaceType": "land",
+      "bonus": [
+        3,
+        3
+      ],
+      "a9": "C3"
+    },
+    {
+      "id": "19",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "C4"
+    },
+    {
+      "id": "20",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "C5"
+    },
+    {
+      "id": "21",
+      "spaceType": "ocean",
+      "bonus": [],
+      "a9": "C6"
+    },
+    {
+      "id": "22",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "C7"
+    },
+    {
+      "id": "23",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "C8"
+    },
+    {
+      "id": "24",
+      "spaceType": "land",
+      "bonus": [
+        0
+      ],
+      "a9": "D1"
+    },
+    {
+      "id": "25",
+      "spaceType": "ocean",
+      "bonus": [],
+      "a9": "D2"
+    },
+    {
+      "id": "26",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "D3"
+    },
+    {
+      "id": "27",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "D4"
+    },
+    {
+      "id": "28",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "D5"
+    },
+    {
+      "id": "29",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "D6"
+    },
+    {
+      "id": "30",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "D7"
+    },
+    {
+      "id": "31",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "D8"
+    },
+    {
+      "id": "32",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        3
+      ],
+      "a9": "D9"
+    },
+    {
+      "id": "33",
+      "spaceType": "land",
+      "bonus": [
+        1,
+        1
+      ],
+      "a9": "E1",
+      "highlight": "volcanic"
+    },
+    {
+      "id": "34",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "E2"
+    },
+    {
+      "id": "35",
+      "spaceType": "land",
+      "bonus": [
+        19
+      ],
+      "a9": "E3"
+    },
+    {
+      "id": "36",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "E4"
+    },
+    {
+      "id": "37",
+      "spaceType": "ocean",
+      "bonus": [
+        3
+      ],
+      "a9": "E5"
+    },
+    {
+      "id": "38",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "E6"
+    },
+    {
+      "id": "39",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "E7"
+    },
+    {
+      "id": "40",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "E8"
+    },
+    {
+      "id": "41",
+      "spaceType": "land",
+      "bonus": [
+        19
+      ],
+      "a9": "E9"
+    },
+    {
+      "id": "42",
+      "spaceType": "ocean",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "E10"
+    },
+    {
+      "id": "43",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "F1"
+    },
+    {
+      "id": "44",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "F2"
+    },
+    {
+      "id": "45",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "F3"
+    },
+    {
+      "id": "46",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "F4"
+    },
+    {
+      "id": "47",
+      "spaceType": "ocean",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "F5"
+    },
+    {
+      "id": "48",
+      "spaceType": "ocean",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "F6"
+    },
+    {
+      "id": "49",
+      "spaceType": "land",
+      "bonus": [
+        1,
+        2,
+        2
+      ],
+      "a9": "F7"
+    },
+    {
+      "id": "50",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "F8"
+    },
+    {
+      "id": "51",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "F9"
+    },
+    {
+      "id": "52",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "F10"
+    },
+    {
+      "id": "53",
+      "spaceType": "ocean",
+      "bonus": [
+        3
+      ],
+      "a9": "F11"
+    },
+    {
+      "id": "54",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "G1"
+    },
+    {
+      "id": "55",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "G2"
+    },
+    {
+      "id": "56",
+      "spaceType": "ocean",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "G3"
+    },
+    {
+      "id": "57",
+      "spaceType": "land",
+      "bonus": [
+        9,
+        9
+      ],
+      "a9": "G4"
+    },
+    {
+      "id": "58",
+      "spaceType": "land",
+      "bonus": [
+        9
+      ],
+      "a9": "G5"
+    },
+    {
+      "id": "59",
+      "spaceType": "land",
+      "bonus": [
+        9,
+        9
+      ],
+      "a9": "G6"
+    },
+    {
+      "id": "60",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "G7"
+    },
+    {
+      "id": "61",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "G8"
+    },
+    {
+      "id": "62",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "G9"
+    },
+    {
+      "id": "63",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "G10"
+    },
+    {
+      "id": "64",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "H1"
+    },
+    {
+      "id": "65",
+      "spaceType": "ocean",
+      "bonus": [
+        3,
+        3
+      ],
+      "a9": "H2"
+    },
+    {
+      "id": "66",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "H3"
+    },
+    {
+      "id": "67",
+      "spaceType": "land",
+      "bonus": [
+        9
+      ],
+      "a9": "H4"
+    },
+    {
+      "id": "68",
+      "spaceType": "land",
+      "bonus": [
+        9,
+        9
+      ],
+      "a9": "H5"
+    },
+    {
+      "id": "69",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "H6"
+    },
+    {
+      "id": "70",
+      "spaceType": "land",
+      "bonus": [
+        16,
+        16
+      ],
+      "a9": "H7",
+      "highlight": "volcanic"
+    },
+    {
+      "id": "71",
+      "spaceType": "land",
+      "bonus": [
+        1
+      ],
+      "a9": "H8"
+    },
+    {
+      "id": "72",
+      "spaceType": "land",
+      "bonus": [
+        16
+      ],
+      "a9": "H9",
+      "highlight": "volcanic"
+    },
+    {
+      "id": "73",
+      "spaceType": "ocean",
+      "bonus": [
+        1,
+        0
+      ],
+      "a9": "J1"
+    },
+    {
+      "id": "74",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "J2"
+    },
+    {
+      "id": "75",
+      "spaceType": "land",
+      "bonus": [
+        0
+      ],
+      "a9": "J3"
+    },
+    {
+      "id": "76",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "J4"
+    },
+    {
+      "id": "77",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "J5"
+    },
+    {
+      "id": "78",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "J6"
+    },
+    {
+      "id": "79",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "J7"
+    },
+    {
+      "id": "80",
+      "spaceType": "land",
+      "bonus": [
+        0
+      ],
+      "a9": "J8",
+      "highlight": "volcanic"
+    },
+    {
+      "id": "81",
+      "spaceType": "ocean",
+      "bonus": [],
+      "a9": "K1"
+    },
+    {
+      "id": "82",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "K2"
+    },
+    {
+      "id": "83",
+      "spaceType": "land",
+      "bonus": [
+        19
+      ],
+      "a9": "K3"
+    },
+    {
+      "id": "84",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "K4"
+    },
+    {
+      "id": "85",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        2,
+        2
+      ],
+      "a9": "K5"
+    },
+    {
+      "id": "86",
+      "spaceType": "land",
+      "bonus": [
+        2,
+        2
+      ],
+      "a9": "K6"
+    },
+    {
+      "id": "87",
+      "spaceType": "land",
+      "bonus": [
+        1,
+        1
+      ],
+      "a9": "K7",
+      "highlight": "volcanic"
+    },
+    {
+      "id": "88",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "L1"
+    },
+    {
+      "id": "89",
+      "spaceType": "land",
+      "bonus": [
+        1,
+        0
+      ],
+      "a9": "L2"
+    },
+    {
+      "id": "90",
+      "spaceType": "land",
+      "bonus": [
+        1,
+        1
+      ],
+      "a9": "L3"
+    },
+    {
+      "id": "91",
+      "spaceType": "land",
+      "bonus": [],
+      "a9": "L4"
+    },
+    {
+      "id": "92",
+      "spaceType": "land",
+      "bonus": [
+        2
+      ],
+      "a9": "L5"
+    },
+    {
+      "id": "93",
+      "spaceType": "land",
+      "bonus": [
+        3
+      ],
+      "a9": "L6"
+    }
+  ]
+}

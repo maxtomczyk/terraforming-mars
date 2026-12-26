@@ -29,7 +29,13 @@ describe('BoardScene', () => {
       dispose: vi.fn(),
     };
     const events = {onReady: vi.fn(), onPlaced: vi.fn(), onFailed: vi.fn()};
-    return {board, events, scene: new BoardScene(container, events, () => board)};
+    const animation = {setEnabled: vi.fn(), setMotion: vi.fn(), hold: vi.fn(), release: vi.fn(), dispose: vi.fn()};
+    let finish = () => {};
+    const scene = new BoardScene(container, events, (_, onFinished) => {
+      finish = onFinished;
+      return board;
+    }, () => animation);
+    return {board, animation, events, scene, finish: () => finish()};
   }
 
   function createBuiltScene() {
@@ -91,6 +97,29 @@ describe('BoardScene', () => {
     expect(board.setHighlight.mock.calls).deep.eq([[['03', '04']], [[]]]);
   });
 
+  it('moves the water and the smoke only above a finished picture', () => {
+    const {animation, scene, finish} = createBuiltScene();
+    scene.setAnimated(true);
+    expect(animation.setEnabled.mock.calls).deep.eq([[true]]);
+    expect(animation.hold.mock.calls).has.length(1);
+    expect(animation.setMotion.mock.calls).has.length(1);
+    expect(animation.release.mock.calls).is.empty;
+
+    finish();
+    expect(animation.release.mock.calls).has.length(1);
+
+    scene.setState(state(.5));
+    vi.runAllTimers();
+    expect(animation.hold.mock.calls).has.length(2);
+  });
+
+  it('moves the water and the smoke along with the board', () => {
+    const {animation, scene} = createBuiltScene();
+    scene.setView({...VIEW, scale: 40});
+    expect(animation.setMotion.mock.calls).has.length(2);
+    expect(animation.hold.mock.calls).has.length(1);
+  });
+
   it('has no space outside the board', () => {
     const {board, scene} = createBuiltScene();
     expect(scene.pick(1, 2)).is.undefined;
@@ -115,7 +144,7 @@ describe('BoardScene', () => {
   it('says when the graphics card is gone, but not after it is removed', () => {
     const canvas = container.appendChild(document.createElement('canvas'));
     vi.spyOn(canvas, 'getContext').mockReturnValue(null);
-    const {board, events, scene} = createBuiltScene();
+    const {board, animation, events, scene} = createBuiltScene();
     canvas.dispatchEvent(new Event('webglcontextlost'));
     expect(events.onFailed.mock.calls).has.length(1);
 
@@ -123,6 +152,7 @@ describe('BoardScene', () => {
     canvas.dispatchEvent(new Event('webglcontextlost'));
     expect(events.onFailed.mock.calls).has.length(1);
     expect(board.dispose.mock.calls).has.length(1);
+    expect(animation.dispose.mock.calls).has.length(1);
   });
 
   it('does not build after it is removed, and gives its context back', () => {

@@ -4,7 +4,7 @@ export type Marker = { color: string; shape: MarkerShape };
 
 export type Space3D = {
   id?: string;
-  /** 0..8, top to bottom */
+  /** 0-based, top to bottom. The board is centred on the middle row. */
   row: number;
   /** 0-based, left to right */
   col: number;
@@ -40,6 +40,8 @@ export const QUALITY: Record<'low' | 'medium' | 'high', QualitySettings>;
 export const LOOK: { exposure: number; bloomThreshold: number; bloomStrength: number; rimEarly: number[]; rimLate: number[] };
 export const TERRAFORM_STEPS: number;
 export function cityStageFor(terraform: number): 1 | 2 | 3;
+/** The cells that scene.js draws. `nb` holds the neighbour on each side, or null. */
+export function toCells(spaces: Space3D[]): Array<{ id: string; r: number; i: number; x: number; z: number; nb: unknown[] }>;
 
 export class Board3D {
   constructor(options: {

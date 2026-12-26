@@ -33,6 +33,7 @@ export const cityStageFor = (terraform) => (terraform < 1 / 3 ? 1 : terraform < 
 export function toCells(spaces) {
   const count = {};
   spaces.forEach((s) => (count[s.row] = Math.max(count[s.row] || 0, s.col + 1)));
+  const mid = Math.max(...spaces.map((s) => s.row)) / 2;
   const cells = spaces.map((s, i) => {
     const def = s.tile ? TILES[s.tile] : null;
     if (s.tile && !def) throw new Error(`Unknown tile: ${s.tile}`);
@@ -44,7 +45,7 @@ export function toCells(spaces) {
       i: s.col,
       sd: i,
       x: (s.col - (count[s.row] - 1) / 2) * SQ3,
-      z: (s.row - 4) * 1.5,
+      z: (s.row - mid) * 1.5,
       kind: !def ? 'E' : plain ? def.model : 'X',
       sp: def && !plain ? def.model : undefined,
       owner: s.owner || null,
@@ -55,6 +56,7 @@ export function toCells(spaces) {
     };
   });
   cells.D = DIRS;
+  cells.mid = mid;
   cells.forEach((c) => {
     c.nb = DIRS.map((d) => cells.find((o) => Math.hypot(o.x - c.x - d[0] * SQ3, o.z - c.z - d[1] * SQ3) < 0.1) || null);
   });
