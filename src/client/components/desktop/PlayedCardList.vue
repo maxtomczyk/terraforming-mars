@@ -51,7 +51,6 @@ import {CardSummary} from '@/client/components/desktop/CardSummary';
 import CompactCard from '@/client/components/desktop/CompactCard.vue';
 import {PlayedCardFilter} from '@/client/components/desktop/PlayedCardFilter';
 import UndergroundTokens from '@/client/components/underworld/UndergroundTokens.vue';
-import {sortActiveCards} from '@/client/utils/ActiveCardsSortingOrder';
 import {getCardsByType, isCardActivated} from '@/client/utils/CardUtils';
 import {CardName} from '@/common/cards/CardName';
 import {CardType} from '@/common/cards/CardType';
@@ -87,16 +86,16 @@ watch(expanded, async (name) => {
   }
 });
 
-/** The tableau, with the cards that the player uses most first. */
+/* The tableau, grouped the way the player keeps it: corporations and CEOs, preludes, then the blue
+ * (active), green (automated) and orange (event) cards. Within a group, the most recently played first. */
 const tableau = computed((): ReadonlyArray<CardModel> => {
   const cards = props.player.tableau;
-  const projects = getCardsByType(cards, [CardType.ACTIVE, CardType.AUTOMATED, CardType.PRELUDE]);
-  const isActive = (card: CardModel) => hasAction(card) || getCard(card.name)?.type === CardType.ACTIVE;
   return [
     ...getCardsByType(cards, [CardType.CORPORATION]),
     ...getCardsByType(cards, [CardType.CEO]),
-    ...sortActiveCards(projects.filter(isActive)),
-    ...projects.filter((card) => !isActive(card)),
+    ...getCardsByType(cards, [CardType.PRELUDE]),
+    ...getCardsByType(cards, [CardType.ACTIVE]),
+    ...getCardsByType(cards, [CardType.AUTOMATED]),
     ...getCardsByType(cards, [CardType.EVENT]),
   ];
 });

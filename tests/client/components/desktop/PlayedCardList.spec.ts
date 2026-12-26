@@ -24,6 +24,30 @@ describe('PlayedCardList', () => {
     expect(wrapper.findComponent(Card).props()).includes({actionUsed: true, cubeColor: 'green'});
   });
 
+  it('groups corporations, preludes, blue, green and event cards', () => {
+    // Played in the order below, listed here scrambled on purpose.
+    const player = {
+      ...fakePublicPlayerModel({color: 'green'}),
+      tableau: [
+        {name: CardName.AEROBRAKED_AMMONIA_ASTEROID},
+        {name: CardName.TARDIGRADES},
+        {name: CardName.ACQUIRED_SPACE_AGENCY},
+        {name: CardName.CAPITAL},
+        {name: CardName.THARSIS_REPUBLIC},
+      ],
+      actionsThisGeneration: [],
+    };
+    const wrapper = mount(PlayedCardList, {...globalConfig, props: {player, filter: 'all'}});
+    expect(wrapper.findAll('.desktop-item').map((item) => item.attributes('data-test')))
+      .deep.eq([
+        CardName.THARSIS_REPUBLIC,
+        CardName.ACQUIRED_SPACE_AGENCY,
+        CardName.TARDIGRADES,
+        CardName.CAPITAL,
+        CardName.AEROBRAKED_AMMONIA_ASTEROID,
+      ]);
+  });
+
   it('shows a grid of cards when wide', async () => {
     // jsdom has no layout, so it has no `ResizeObserver` either.
     vi.stubGlobal('ResizeObserver', class {
