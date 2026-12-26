@@ -7,6 +7,7 @@ import MapSpace from '@/client/components/desktop/MapSpace.vue';
 import MarsGlobe from '@/client/components/desktop/MarsGlobe.vue';
 import MarsMap from '@/client/components/desktop/MarsMap.vue';
 import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
+import MarsMap3d from '@/client/components/desktop/map3d/MarsMap3d.vue';
 import {setTranslationsForTest} from '@/client/directives/i18n';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {SpaceName} from '@/common/boards/SpaceName';
@@ -294,6 +295,107 @@ describe('MarsMap', () => {
       expect(createWrapper({...gameModel(), expectedPurgeTimeMs}).findComponent(PurgeWarning).exists()).eq(run.expected);
     });
   }
+
+  describe('3D', () => {
+    async function settle() {
+      await vi.dynamicImportSettled();
+      await flushPromises();
+    }
+
+    async function create3d() {
+      PreferencesManager.INSTANCE.set('map_3d', true);
+      const wrapper = mount(MarsMap, {
+        ...globalConfig,
+        global: {...globalConfig.global, stubs: {MarsMap3d: true}},
+        props: {game: gameModel()},
+      });
+      await settle();
+      return {
+        wrapper,
+        planet: () => wrapper.findComponent(MarsMap3d),
+        toggle: wrapper.find('[data-test=toggle-3d]'),
+        reliefs: () => new Set(mapSpaces(wrapper).filter((space) => space.props('space').a9 !== undefined).map((space) => space.props('relief'))),
+      };
+    }
+
+    it('is off at first', async () => {
+      const wrapper = createWrapper();
+      await settle();
+
+      expect(wrapper.find('[data-test=toggle-3d]').attributes('aria-checked')).eq('false');
+      expect(wrapper.findComponent(MarsMap3d).exists()).is.false;
+    });
+
+    it('keeps the flat map until the 3D map is ready', async () => {
+      const {wrapper, planet, reliefs} = await create3d();
+      expect(planet().props('fields')).has.length(61);
+      expect(wrapper.findComponent(MarsGlobe).exists()).is.true;
+      expect(Array.from(reliefs())).deep.eq([undefined]);
+
+      planet().vm.$emit('ready');
+      await wrapper.vm.$nextTick();
+
+      expect(wrapper.findComponent(MarsGlobe).exists()).is.false;
+      expect(reliefs()).does.not.include(undefined);
+    });
+
+    it('remembers the choice of the player, and goes back to the same flat map', async () => {
+      const flatMap = createWrapper();
+      const flat = mapSpaces(flatMap).map((space) => space.attributes('style'));
+      // The preference would turn on its 3D map too, which is not a stub.
+      flatMap.unmount();
+      const {wrapper, planet, toggle} = await create3d();
+      planet().vm.$emit('ready');
+      await wrapper.vm.$nextTick();
+      expect(toggle.attributes('aria-checked')).eq('true');
+      expect(mapSpaces(wrapper)[0].attributes('style')).does.not.eq(flat[0]);
+
+      await toggle.trigger('click');
+
+      expect(PreferencesManager.INSTANCE.values().map_3d).is.false;
+      expect(planet().exists()).is.false;
+      expect(wrapper.findComponent(MarsGlobe).exists()).is.true;
+      expect(mapSpaces(wrapper).map((space) => space.attributes('style'))).deep.eq(flat);
+    });
+
+    it('goes back to the flat map when the 3D map fails, and can try again', async () => {
+      const {wrapper, planet, toggle} = await create3d();
+      planet().vm.$emit('ready');
+      planet().vm.$emit('failed');
+      await wrapper.vm.$nextTick();
+
+      expect(planet().exists()).is.false;
+      expect(wrapper.findComponent(MarsGlobe).exists()).is.true;
+      expect(wrapper.find('[data-test=message]').text()).eq('The 3D map is not available. This is the flat map.');
+      expect(toggle.attributes('aria-checked')).eq('false');
+      expect(PreferencesManager.INSTANCE.values().map_3d).is.true;
+
+      await toggle.trigger('click');
+      await settle();
+      expect(planet().exists()).is.true;
+    });
+
+    it('is not there on a phone, even if the player wants it on larger screens', async () => {
+      const {wrapper, planet} = await create3d();
+      await wrapper.setProps({zoomable: true});
+
+      expect(planet().exists()).is.false;
+      expect(wrapper.find('[data-test=toggle-3d]').exists()).is.false;
+      expect(wrapper.findComponent(MarsGlobe).exists()).is.true;
+    });
+
+    it('selects a space as on the flat map', async () => {
+      const {wrapper, planet} = await create3d();
+      planet().vm.$emit('ready');
+      await wrapper.setProps({selectableSpaces: new Set<SpaceId>(['03', '04', SpaceName.GANYMEDE_COLONY])});
+      const targets = wrapper.findAll('[data-test=target]');
+      expect(targets.map((target) => target.attributes('aria-label')))
+        .deep.eq(['Select space A1', 'Select space A2', 'Ganymede Colony']);
+
+      await targets[1].trigger('click');
+      expect(wrapper.emitted('select')).deep.eq([['04']]);
+    });
+  });
 
   describe('zoom', () => {
     /** Two corners of the board, far from each other. */

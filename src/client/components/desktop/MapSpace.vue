@@ -1,11 +1,13 @@
 <template>
-  <div class="map-space">
+  <div class="map-space" :class="{'map-space--on-relief': relief !== undefined, 'map-space--modelled': relief === 'modelled'}">
     <svg v-if="hex !== undefined" class="map-space-hex" viewBox="-32 -37 64 74" aria-hidden="true" data-test="hex">
-      <path d="M0-37l32 18.5v37L0 37l-32-18.5v-37z"
-        :class="{'map-space-reserved': hex.border === undefined}"
-        :fill="hex.fill"
-        :fill-opacity="hex.opacity" />
-      <image v-if="hex.border !== undefined" :href="hex.border" x="-34" y="-38.5" width="68" height="77" preserveAspectRatio="none" />
+      <template v-if="relief === undefined">
+        <path d="M0-37l32 18.5v37L0 37l-32-18.5v-37z"
+          :class="{'map-space-reserved': hex.border === undefined}"
+          :fill="hex.fill"
+          :fill-opacity="hex.opacity" />
+        <image v-if="hex.border !== undefined" :href="hex.border" x="-34" y="-38.5" width="68" height="77" preserveAspectRatio="none" />
+      </template>
       <template v-if="showSymbol">
         <image v-if="hex.symbol === 'city'"
           href="assets/tiles/city.png" x="-24" y="-27.5" width="48" height="55" opacity=".45" data-test="city" />
@@ -74,6 +76,13 @@ const props = defineProps<{
   aresExtension: boolean;
   /** True to show the space as it was before anything was placed on it. */
   tilesHidden?: boolean;
+  /**
+   * What the 3D map draws below this space, which is then left out here. `undefined` on the flat map.
+   *
+   * On `ground`, the picture of a tile lies on a base. A `modelled` tile needs no picture, only its tooltip. Both need
+   * the CSS variables `--map-flat` and `--map-upright`, as in `Placement`.
+   */
+  relief?: 'ground' | 'modelled';
 }>();
 
 /** `undefined` for a space that is not part of the map. */
@@ -99,7 +108,7 @@ const showBonus = computed(() => isEmpty.value && props.space.bonus.length > 0);
 const showSymbol = computed(() => isEmpty.value && !showBonus.value);
 
 /** The sign sticks out of the hex. It is shown again above all tiles, because the next tile covers part of it. */
-const hasOxygenSign = computed(() => !props.tilesHidden && props.space.tileType === TileType.GREENERY);
+const hasOxygenSign = computed(() => !props.tilesHidden && props.relief === undefined && props.space.tileType === TileType.GREENERY);
 
 const claimedToken = computed((): ClaimedToken | undefined => {
   const token = props.space.undergroundResource;
@@ -242,5 +251,27 @@ const claimedToken = computed((): ClaimedToken | undefined => {
   width: 16px;
   height: 16px;
   filter: drop-shadow(0 0 1px var(--ink));
+}
+
+/* On the 3D map, bonuses and markers face the player, so they stay readable. */
+.map-space--on-relief .map-space-hex {
+  transform: scale(var(--map-upright));
+}
+
+.map-space--on-relief .map-space-content {
+  transform: scale(calc(1.5 * var(--map-upright)));
+}
+
+/* The picture of a tile lies flat on its base. This takes back the scale of the content around it. */
+.map-space--on-relief .map-space-tile {
+  transform: scale(calc(1 / var(--map-upright))) var(--map-flat);
+}
+
+.map-space--on-relief .map-space-tile.board-space-tile--crashlanding-rotated {
+  transform: scale(calc(1 / var(--map-upright))) var(--map-flat) rotate(60deg);
+}
+
+.map-space--modelled .map-space-tile {
+  background: none;
 }
 </style>

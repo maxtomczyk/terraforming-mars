@@ -1718,6 +1718,9 @@
   "Show bonuses": "Boni anzeigen",
   "Zoom in": "Vergrößern",
   "Zoom out": "Verkleinern",
+  "3D map": "3D-Karte",
+  "Only on the desktop game screen. Not on phones.": "Nur auf dem Desktop-Spielbildschirm. Nicht auf Smartphones.",
+  "The 3D map is not available. This is the flat map.": "Die 3D-Karte ist nicht verfügbar. Dies ist die flache Karte.",
   "Color": "Farbe",
   "Show tiles": "Plättchen anzeigen",
   "New on the map: ${0}": "Neu auf der Karte: ${0}"

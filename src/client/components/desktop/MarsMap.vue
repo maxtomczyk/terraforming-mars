@@ -10,25 +10,39 @@
       @touchcancel="endPinch">
       <div class="mars-map-stage" :style="stageStyle">
         <div class="mars-map-layer" :style="layerStyle" data-test="layer">
-          <MarsGlobe class="mars-map-globe" :greening="Greening.forGame(game)" />
-          <MapSpace v-for="{space, x, y} in layout.fields"
+          <component v-if="is3dOn && mars3d !== undefined"
+            :is="mars3d"
+            :key="mapHeight"
+            :projection="projection"
+            :fields="sceneFields"
+            :greening="Greening.forGame(game)"
+            :scale="scale"
+            :tilesHidden="tilesHidden"
+            @ready="is3dReady = true"
+            @failed="giveUp3d" />
+          <!-- Stays until the 3D map is ready, and then fades out above it. -->
+          <Transition name="mars-map-fade">
+            <MarsGlobe v-if="!shows3d" class="mars-map-globe" :greening="Greening.forGame(game)" />
+          </Transition>
+          <MapSpace v-for="{space, style, relief} in spots"
             :key="space.id"
             class="mars-map-space"
-            :style="{left: `${x - left}px`, top: `${y - top}px`}"
+            :style="style"
             :title="tilesHidden ? locationOf(space) : PlaceNames.of(game.gameOptions.boardName, space)"
             :space="space"
             :aresExtension="game.gameOptions.expansions.ares"
-            :tilesHidden="tilesHidden" />
-          <template v-for="{space, x, y} in layout.fields" :key="space.id">
+            :tilesHidden="tilesHidden"
+            :relief="relief" />
+          <template v-for="{space, hexStyle} in spots" :key="space.id">
             <SpaceTarget v-if="selectableSpaces?.has(space.id)"
               class="mars-map-space mars-map-target"
-              :style="{left: `${x - left}px`, top: `${y - top}px`}"
+              :style="hexStyle"
               :label="targetLabel(space)"
               :selected="space.id === selectedSpace"
               @click="emit('select', space.id)" />
             <div v-if="space.id === highlightedSpace"
               class="mars-map-space mars-map-highlight"
-              :style="{left: `${x - left}px`, top: `${y - top}px`}"
+              :style="hexStyle"
               data-test="highlight"></div>
           </template>
           <OffBoardStrip class="mars-map-off-board"
@@ -71,6 +85,16 @@
       </svg>
       <template v-else>{{ toggleLabel }}</template>
     </button>
+    <button v-if="!zoomable"
+      type="button"
+      role="switch"
+      class="mars-map-toggle mars-map-switch"
+      :class="{'mars-map-toggle--on': is3dOn}"
+      data-test="toggle-3d"
+      :aria-checked="is3dOn"
+      :aria-label="$t('3D map')"
+      :title="$t('3D map')"
+      @click="toggle3d">3D</button>
     <div class="mars-map-messages">
       <div v-if="game.isTerraformed" class="mars-map-notice" data-test="terraformed">{{ $t('Mars is Terraformed!') }}</div>
       <PurgeWarning v-if="isPurgeNear" class="mars-map-notice" :expectedPurgeTimeMs="game.expectedPurgeTimeMs" />
@@ -80,7 +104,8 @@
 </template>
 
 <script setup lang="ts">
-import {computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch} from 'vue';
+// Without `type`, Vue would take `Component` for the tag `<component>` in the template, and keep the import.
+import {type Component, computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type StyleValue, watch} from 'vue';
 import PurgeWarning from '@/client/components/common/PurgeWarning.vue';
 import {BoardLayout} from '@/client/components/desktop/BoardLayout';
 import {Greening} from '@/client/components/desktop/Greening';
@@ -91,7 +116,10 @@ import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
 import {PlaceNames} from '@/client/components/desktop/PlaceNames';
 import SpaceTarget from '@/client/components/desktop/SpaceTarget.vue';
 import StatusMessage from '@/client/components/desktop/StatusMessage.vue';
+import {MapProjection} from '@/client/components/desktop/map3d/MapProjection';
+import {TileModels} from '@/client/components/desktop/map3d/TileModels';
 import {$t, translateMessage, translateText} from '@/client/directives/i18n';
+import {getPreferences, PreferencesManager} from '@/client/utils/PreferencesManager';
 import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
 import {Message} from '@/common/logs/Message';
 import {GameModel} from '@/common/models/GameModel';
@@ -162,6 +190,57 @@ const stageStyle = computed(() => {
   return {width: `${width}px`, height: `${height}px`};
 });
 
+/** Draws the planet in 3D. `undefined` until a player asks for it, because it is a large download. */
+const mars3d = shallowRef<Component>();
+/** True once `mars3d` has drawn the map. */
+const is3dReady = ref(false);
+/** True when the last try to show the map in 3D didn't work. */
+const has3dFailed = ref(false);
+/** True when the player wants the 3D map, and has a screen for it. A phone has too little room for the tilted spaces. */
+const is3dOn = computed(() => getPreferences().map_3d && !props.zoomable && !has3dFailed.value);
+/** True while the 3D map is on screen. Until it is ready, the flat map stays. */
+const shows3d = computed(() => is3dOn.value && is3dReady.value);
+
+const mapHeight = computed(() => mapSize.value.height);
+const projection = computed(() => MapProjection.forMapHeight(mapHeight.value));
+/** The spaces, with positions relative to the middle of the planet. */
+const sceneFields = computed(() => layout.value.fields.map(({space, x, y}) => ({
+  space,
+  x: x - left.value - mapHeight.value / 2,
+  y: y - top.value - mapHeight.value / 2,
+})));
+
+type Spot = {
+  space: SpaceModel;
+  style: StyleValue;
+  /** For what covers the whole hex. */
+  hexStyle: StyleValue;
+  /** See `MapSpace`. */
+  relief?: 'ground' | 'modelled';
+};
+
+/** The spaces in their places, on the flat map or on the 3D map. */
+const spots = computed((): ReadonlyArray<Spot> => {
+  if (!shows3d.value) {
+    return layout.value.fields.map(({space, x, y}) => {
+      const style = {left: `${x - left.value}px`, top: `${y - top.value}px`};
+      return {space, style, hexStyle: style};
+    });
+  }
+  return sceneFields.value.map(({space, x, y}) => {
+    const tileType = tilesHidden.value ? undefined : space.tileType;
+    const pictureHeight = tileType === undefined ? 0 : TileModels.pictureHeight(tileType);
+    const place = projection.value.place(x, y, pictureHeight);
+    const position = {left: `${place.x}px`, top: `${place.y}px`};
+    return {
+      space,
+      style: {...position, '--map-flat': place.flat, '--map-upright': place.upright},
+      hexStyle: {...position, transform: place.flat},
+      relief: pictureHeight === undefined ? 'modelled' : 'ground',
+    };
+  });
+});
+
 const toggleLabel = computed(() => $t(tilesHidden.value ? 'Show tiles' : 'Show bonuses'));
 
 const isPurgeNear = computed(() => {
@@ -181,6 +260,34 @@ function targetLabel(space: SpaceModel): string {
     data: [{type: LogMessageDataType.MARKDOWN, value: locationOf(space)}],
   });
 }
+
+/** Turns the 3D map on or off, for all games in this browser. Tries again if it didn't work before. */
+function toggle3d() {
+  const isOn = is3dOn.value;
+  has3dFailed.value = false;
+  PreferencesManager.INSTANCE.set('map_3d', !isOn);
+}
+
+/** Goes back to the flat map. The preference stays, so the next visit tries again. */
+function giveUp3d() {
+  has3dFailed.value = true;
+  lastEvent.value = {message: 'The 3D map is not available. This is the flat map.', data: []};
+}
+
+watch(is3dOn, async (isOn) => {
+  is3dReady.value = false;
+  if (!isOn || mars3d.value !== undefined) {
+    return;
+  }
+  try {
+    const module = await import('@/client/components/desktop/map3d/MarsMap3d.vue');
+    // `main.ts` hides the error of a missing file. The module is `undefined` then, which throws here.
+    mars3d.value = module.default;
+  } catch (err) {
+    console.warn('Cannot load the 3D map.', err);
+    giveUp3d();
+  }
+}, {immediate: true});
 
 /** Draws attention to a space for a few seconds. */
 function highlightSpace(spaceId: SpaceId) {
@@ -381,6 +488,14 @@ onBeforeUnmount(() => {
   aspect-ratio: 1 / 1;
 }
 
+.mars-map-globe.mars-map-fade-leave-active {
+  transition: opacity .4s ease-out;
+}
+
+.mars-map-globe.mars-map-fade-leave-to {
+  opacity: 0;
+}
+
 /* The position is that of the centre of the hex. */
 .mars-map-layer > .mars-map-space {
   position: absolute;
@@ -434,6 +549,11 @@ onBeforeUnmount(() => {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+/* Below the button for the tiles. */
+.mars-map-switch {
+  top: calc(var(--tap) + .3rem);
 }
 
 .mars-map-zoom {

@@ -24,6 +24,7 @@ describe('PreferencesManager', () => {
     expect(values.animated_title).eq(true);
     expect(values.desktop_ui).eq(true);
     expect(values.desktop_animations).eq(true);
+    expect(values.map_3d).eq(false);
   });
 
   it('setter updates storage and references', () => {

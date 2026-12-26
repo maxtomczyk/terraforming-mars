@@ -27,6 +27,8 @@ export type Preferences = {
   desktop_ui: boolean,
   /** False to show the planet and the background of the desktop game screen as a still picture. */
   desktop_animations: boolean,
+  /** True to show Mars in 3D on the desktop game screen, if the browser and the screen can. */
+  map_3d: boolean,
   remember_create_game_settings: boolean,
   lang: string,
 }
@@ -60,6 +62,7 @@ const defaults: Preferences = {
   experimental_ui: false,
   desktop_ui: true,
   desktop_animations: true,
+  map_3d: false,
   debug_view: false,
 
   remember_create_game_settings: false,

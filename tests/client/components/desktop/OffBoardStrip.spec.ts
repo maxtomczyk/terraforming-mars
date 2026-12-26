@@ -81,7 +81,7 @@ describe('OffBoardStrip', () => {
     const space = spaceModel(SpaceName.PHOBOS_SPACE_HAVEN, {tileType: TileType.CITY, color: 'blue'});
     const mapSpace = createWrapper([space]).findComponent(MapSpace);
 
-    expect(mapSpace.props()).deep.eq({space, aresExtension: false, tilesHidden: false});
+    expect(mapSpace.props()).deep.eq({space, aresExtension: false, tilesHidden: false, relief: undefined});
     expect(mapSpace.find('[data-test=tile]').exists()).to.be.true;
     expect(mapSpace.find('[data-test=owner]').exists()).to.be.true;
   });

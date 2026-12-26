@@ -88,6 +88,22 @@ describe('PreferencesDialog', () => {
     }
   });
 
+  it('turns on the 3D map', async () => {
+    const wrapper = mount(PreferencesDialog, {
+      ...globalConfig,
+      props: {preferencesManager},
+    });
+    expect(getCheckbox(wrapper, 'map_3d').checked).is.false;
+
+    try {
+      await getDataTest(wrapper, 'map_3d').setValue(true);
+
+      expect(preferencesManager.values().map_3d).is.true;
+    } finally {
+      preferencesManager.set('map_3d', false);
+    }
+  });
+
   it('marks the page with the class the stylesheet uses for a preference that is on', () => {
     const target = document.createElement('div');
     target.id = 'ts-preferences-target';

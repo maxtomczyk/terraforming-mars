@@ -177,6 +177,28 @@ describe('MapSpace', () => {
     expect(wrapper.findComponent(Bonus).exists()).to.be.false;
   });
 
+  for (const run of [
+    {name: 'empty', relief: 'ground', space: {highlight: 'volcanic'}, expected: {images: 2, modelled: false}},
+    {name: 'greenery', relief: 'modelled', space: {tileType: TileType.GREENERY, color: 'red'}, expected: {images: 0, modelled: true}},
+    {name: 'special tile', relief: 'ground', space: {tileType: TileType.MOHOLE_AREA, color: 'red'}, expected: {images: 0, modelled: false}},
+  ] as const) {
+    it('leaves out what the 3D map draws, but keeps the rest: ' + run.name, async () => {
+      const wrapper = createWrapper(run.space);
+      const tileTitle = () => wrapper.findAll('[data-test=tile]').map((tile) => tile.attributes('title'));
+      const flatTitle = tileTitle();
+
+      await wrapper.setProps({relief: run.relief});
+
+      expect(wrapper.find('[data-test=hex] > path').exists()).is.false;
+      expect(wrapper.find('[data-test=hex] > image').exists()).is.false;
+      expect(wrapper.find('[data-test=hex]').findAll('image, [data-test=volcano]')).has.length(run.expected.images);
+      expect(wrapper.find('[data-test=oxygen]').exists()).is.false;
+      expect(wrapper.classes('map-space--modelled')).eq(run.expected.modelled);
+      expect(tileTitle()).deep.eq(flatTitle);
+      expect(wrapper.findComponent(PlayerShape).exists()).eq('color' in run.space);
+    });
+  }
+
   it('shows an underground token as unclaimed', () => {
     const token = createWrapper({undergroundResource: 'plant2'}).findComponent(UndergroundToken);
 

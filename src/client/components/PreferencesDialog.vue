@@ -107,6 +107,14 @@
     </div>
     <div class="preferences-panel-item">
       <label class="form-switch">
+        <input type="checkbox" @change="updatePreferences" v-model="prefs.map_3d" data-test="map_3d">
+        <i class="form-icon"></i>
+        <span v-i18n>3D map</span>
+        <span class="tooltip tooltip-left" :data-tooltip="$t('Only on the desktop game screen.\n Not on phones.')">&#9432;</span>
+      </label>
+    </div>
+    <div class="preferences-panel-item">
+      <label class="form-switch">
         <input type="checkbox" @change="updatePreferences" v-model="prefs.debug_view" data-test="debug_view">
         <i class="form-icon"></i>
         <span v-i18n>Debug View</span>
