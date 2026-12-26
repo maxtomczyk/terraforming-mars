@@ -6,6 +6,8 @@
     'with-turmoil': game.turmoil !== undefined,
   }">
     <DustBackground v-if="!getPreferences().remove_background" :greening="Greening.forGame(game)" />
+    <!-- The 3D map draws its planet here, behind all panels. -->
+    <div ref="backdrop" class="desktop-backdrop" aria-hidden="true"></div>
     <header class="desktop-header">
       <div class="desktop-game-info">
         <GameMenu :playerView="playerView" />
@@ -51,6 +53,7 @@
                 :selectedSpace="mapSelection.selected"
                 :prompt="isPlacingOnPhone ? undefined : mapSelection.title"
                 :zoomable="isPhone"
+                :backdrop="backdrop"
                 @select="selectSpace" />
             </template>
           </GameBoardView>
@@ -245,6 +248,7 @@ const selectedName = ref<CardName>();
 /** True while the boards show the bonuses under the tiles. */
 const tilesHidden = ref(false);
 const gameBoard = ref<InstanceType<typeof GameBoardView>>();
+const backdrop = ref<HTMLElement>();
 const marsMap = ref<InstanceType<typeof MarsMap>>();
 const prompt = ref<InstanceType<typeof WaitingFor>>();
 const buyCards = ref<InstanceType<typeof BuyCardsDialog>>();
@@ -558,6 +562,13 @@ onBeforeUnmount(() => {
  *
  * Scrolling regions are positioned so that absolutely positioned descendants scroll along.
  */
+.desktop-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
 .desktop-map-boards {
   display: flex;
   flex-wrap: wrap;

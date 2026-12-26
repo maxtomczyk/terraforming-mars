@@ -1,5 +1,5 @@
 <template>
-  <div class="map-space" :class="{'map-space--on-relief': relief !== undefined, 'map-space--modelled': relief === 'modelled'}">
+  <div class="map-space" :class="{'map-space--on-relief': relief !== undefined}">
     <svg v-if="hex !== undefined" class="map-space-hex" viewBox="-32 -37 64 74" aria-hidden="true" data-test="hex">
       <template v-if="relief === undefined">
         <path d="M0-37l32 18.5v37L0 37l-32-18.5v-37z"
@@ -33,7 +33,7 @@
         <div v-if="space.spaceType === SpaceType.DEFLECTION_ZONE"
           class="map-space-shield board-space-type-deflection-zone"
           data-test="deflection-zone"></div>
-        <PlayerShape v-if="space.color !== undefined" class="map-space-owner" :color="space.color" data-test="owner" />
+        <PlayerShape v-if="space.color !== undefined && showOwner" class="map-space-owner" :color="space.color" data-test="owner" />
       </template>
     </div>
     <div v-if="hasOxygenSign" class="map-space-content map-space-oxygen" data-test="oxygen"></div>
@@ -45,6 +45,7 @@ import {computed} from 'vue';
 import Bonus from '@/client/components/Bonus.vue';
 import BoardSpaceCube from '@/client/components/board/BoardSpaceCube.vue';
 import BoardSpaceTile from '@/client/components/board/BoardSpaceTile.vue';
+import {BoardAdapter} from '@/client/components/desktop/map3d/BoardAdapter';
 import PlayerShape from '@/client/components/desktop/PlayerShape.vue';
 import UndergroundToken from '@/client/components/underworld/UndergroundToken.vue';
 import {SpaceType} from '@/common/boards/SpaceType';
@@ -79,8 +80,9 @@ const props = defineProps<{
   /**
    * What the 3D map draws below this space, which is then left out here. `undefined` on the flat map.
    *
-   * On `ground`, the picture of a tile lies on a base. A `modelled` tile needs no picture, only its tooltip. Both need
-   * the CSS variables `--map-flat` and `--map-upright`, as in `Placement`.
+   * That is the `ground` with its bonuses, or a `modelled` tile with its owner. The tooltips stay here, with all that
+   * the 3D map can't draw. This needs two CSS variables: `--map-flat` is the transform that lays an element on the
+   * ground, and `--map-upright` is the scale of an element that faces the player.
    */
   relief?: 'ground' | 'modelled';
 }>();
@@ -103,9 +105,11 @@ const hex = computed((): Hex | undefined => {
 });
 
 const isEmpty = computed(() => props.tilesHidden || (props.space.tileType === undefined && props.space.cube === undefined));
-const showBonus = computed(() => isEmpty.value && props.space.bonus.length > 0);
+const showBonus = computed(() => isEmpty.value && props.space.bonus.length > 0 &&
+  (props.relief === undefined || !BoardAdapter.drawsBonuses(props.space.bonus)));
 /** The symbol would be behind the bonuses. The colour of the hex says the same. */
-const showSymbol = computed(() => isEmpty.value && !showBonus.value);
+const showSymbol = computed(() => isEmpty.value && !showBonus.value && props.relief === undefined);
+const showOwner = computed(() => props.relief === undefined || props.space.color === undefined || !BoardAdapter.drawsOwner(props.space.color));
 
 /** The sign sticks out of the hex. It is shown again above all tiles, because the next tile covers part of it. */
 const hasOxygenSign = computed(() => !props.tilesHidden && props.relief === undefined && props.space.tileType === TileType.GREENERY);
@@ -253,25 +257,35 @@ const claimedToken = computed((): ClaimedToken | undefined => {
   filter: drop-shadow(0 0 1px var(--ink));
 }
 
-/* On the 3D map, bonuses and markers face the player, so they stay readable. */
+/*
+ * On the 3D map, icons and markers face the player, so they stay readable. The hex and the tile lie on the ground. They
+ * are not visible, but show the tooltip where the player points at the space.
+ */
+.map-space--on-relief {
+  pointer-events: none;
+}
+
 .map-space--on-relief .map-space-hex {
-  transform: scale(var(--map-upright));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  transform: var(--map-flat);
+  pointer-events: auto;
 }
 
 .map-space--on-relief .map-space-content {
   transform: scale(calc(1.5 * var(--map-upright)));
 }
 
-/* The picture of a tile lies flat on its base. This takes back the scale of the content around it. */
+/* In the front of the hex, like the signs that the 3D map draws. */
+.map-space--on-relief .map-space-owner {
+  top: 30.5px;
+  left: 15px;
+}
+
+/* This takes back the scale of the content around it. */
 .map-space--on-relief .map-space-tile {
-  transform: scale(calc(1 / var(--map-upright))) var(--map-flat);
-}
-
-.map-space--on-relief .map-space-tile.board-space-tile--crashlanding-rotated {
-  transform: scale(calc(1 / var(--map-upright))) var(--map-flat) rotate(60deg);
-}
-
-.map-space--modelled .map-space-tile {
   background: none;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  transform: scale(calc(1 / var(--map-upright))) var(--map-flat);
+  pointer-events: auto;
 }
 </style>

@@ -164,6 +164,9 @@ const sharedConfig = {
 };
 
 export default [
+  // Made outside this project, and kept as it came.
+  {ignores: ['src/client/components/desktop/map3d/vendor/**']},
+
   // TypeScript files
   {
     files: ['src/**/*.ts', 'tests/**/*.ts'],

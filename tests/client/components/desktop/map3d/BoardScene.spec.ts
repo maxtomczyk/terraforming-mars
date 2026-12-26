@@ -1,0 +1,141 @@
+import {expect} from 'chai';
+import {afterEach, beforeEach, vi} from 'vitest';
+import {BoardScene} from '@/client/components/desktop/map3d/BoardScene';
+import {BoardState} from '@/client/components/desktop/map3d/vendor/board3d/board3d.js';
+
+describe('BoardScene', () => {
+  const VIEW = {x: 458, y: 368, scale: 34};
+  let container: HTMLElement;
+
+  beforeEach(() => {
+    vi.useFakeTimers({toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout']});
+    container = document.createElement('div');
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function state(terraform = 0): BoardState {
+    return {spaces: [{id: '03', row: 0, col: 0}, {id: '04', row: 0, col: 1}, {id: '08', row: 1, col: 1}], terraform};
+  }
+
+  function createScene() {
+    const board = {
+      update: vi.fn(),
+      setHighlight: vi.fn(),
+      pick: vi.fn((): string | null => null),
+      project: vi.fn(() => ({x: 1, y: 2})),
+      setView: vi.fn(),
+      dispose: vi.fn(),
+    };
+    const events = {onReady: vi.fn(), onPlaced: vi.fn(), onFailed: vi.fn()};
+    return {board, events, scene: new BoardScene(container, events, () => board)};
+  }
+
+  function createBuiltScene() {
+    const result = createScene();
+    result.scene.setView(VIEW);
+    result.scene.setState(state());
+    vi.runAllTimers();
+    return result;
+  }
+
+  it('builds once, when it knows what to show and where', () => {
+    const {board, events, scene} = createScene();
+    scene.setState(state());
+    vi.runAllTimers();
+    expect(board.update.mock.calls).is.empty;
+
+    scene.setView(VIEW);
+    expect(board.update.mock.calls).is.empty;
+    vi.runAllTimers();
+
+    expect(board.update.mock.calls).deep.eq([[state()]]);
+    expect(events.onPlaced.mock.calls[0][0].size).eq(3);
+    expect(events.onReady.mock.calls).has.length(1);
+  });
+
+  it('builds again only when the board looks different', () => {
+    const {board, events, scene} = createBuiltScene();
+
+    scene.setState(state());
+    vi.runAllTimers();
+    expect(board.update.mock.calls).has.length(1);
+
+    // Two changes before the next frame need only one build.
+    scene.setState(state(.5));
+    scene.setState(state(1));
+    vi.runAllTimers();
+    expect(board.update.mock.calls.map(([{terraform}]) => terraform)).deep.eq([0, 1]);
+    expect(events.onReady.mock.calls).has.length(1);
+  });
+
+  it('moves the board without a new build', () => {
+    const {board, events, scene} = createBuiltScene();
+    scene.setView({...VIEW});
+    scene.setView({...VIEW, scale: 40});
+    vi.runAllTimers();
+
+    expect(board.setView.mock.calls).has.length(2);
+    expect(board.update.mock.calls).has.length(1);
+    expect(events.onPlaced.mock.calls).has.length(2);
+  });
+
+  it('marks spaces only when they change', () => {
+    const {board, scene} = createBuiltScene();
+    scene.setHighlight([]);
+    scene.setHighlight(['03', '04']);
+    scene.setHighlight(['03', '04']);
+    scene.setHighlight([]);
+
+    expect(board.setHighlight.mock.calls).deep.eq([[['03', '04']], [[]]]);
+  });
+
+  it('has no space outside the board', () => {
+    const {board, scene} = createBuiltScene();
+    expect(scene.pick(1, 2)).is.undefined;
+
+    board.pick.mockReturnValue('03');
+    expect(scene.pick(1, 2)).eq('03');
+  });
+
+  it('says when the board cannot be built', () => {
+    const {board, events, scene} = createScene();
+    board.update.mockImplementation(() => {
+      throw new Error('Unknown tile');
+    });
+    scene.setView(VIEW);
+    scene.setState(state());
+    vi.runAllTimers();
+
+    expect(events.onFailed.mock.calls).has.length(1);
+    expect(events.onReady.mock.calls).is.empty;
+  });
+
+  it('says when the graphics card is gone, but not after it is removed', () => {
+    const canvas = container.appendChild(document.createElement('canvas'));
+    vi.spyOn(canvas, 'getContext').mockReturnValue(null);
+    const {board, events, scene} = createBuiltScene();
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(events.onFailed.mock.calls).has.length(1);
+
+    scene.dispose();
+    canvas.dispatchEvent(new Event('webglcontextlost'));
+    expect(events.onFailed.mock.calls).has.length(1);
+    expect(board.dispose.mock.calls).has.length(1);
+  });
+
+  it('does not build after it is removed, and gives its context back', () => {
+    const loseContext = vi.fn();
+    const canvas = container.appendChild(document.createElement('canvas'));
+    vi.spyOn(canvas, 'getContext').mockReturnValue({getExtension: () => ({loseContext})} as unknown as WebGL2RenderingContext);
+    const {board, scene} = createScene();
+    scene.setView(VIEW);
+    scene.setState(state());
+    scene.dispose();
+    vi.runAllTimers();
+
+    expect(board.update.mock.calls).is.empty;
+    expect(loseContext.mock.calls).has.length(1);
+  });
+});

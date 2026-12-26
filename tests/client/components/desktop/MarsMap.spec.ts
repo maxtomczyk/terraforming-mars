@@ -304,15 +304,26 @@ describe('MarsMap', () => {
 
     async function create3d() {
       PreferencesManager.INSTANCE.set('map_3d', true);
+      const game = gameModel();
       const wrapper = mount(MarsMap, {
         ...globalConfig,
         global: {...globalConfig.global, stubs: {MarsMap3d: true}},
-        props: {game: gameModel()},
+        props: {game},
       });
       await settle();
+      // Twice the size of the view box.
+      resize(1584, 1304);
+      await wrapper.vm.$nextTick();
       return {
         wrapper,
         planet: () => wrapper.findComponent(MarsMap3d),
+        showPlanet: async () => {
+          const spaces = game.spaces.filter((space) => space.a9 !== undefined);
+          const places = new Map(spaces.map(({id}, index) => [id, {x: 10 * index, y: 100, matrix: [1, 0, 0, .64]} as const]));
+          wrapper.findComponent(MarsMap3d).vm.$emit('placed', places);
+          wrapper.findComponent(MarsMap3d).vm.$emit('ready');
+          await wrapper.vm.$nextTick();
+        },
         toggle: wrapper.find('[data-test=toggle-3d]'),
         reliefs: () => new Set(mapSpaces(wrapper).filter((space) => space.props('space').a9 !== undefined).map((space) => space.props('relief'))),
       };
@@ -327,16 +338,26 @@ describe('MarsMap', () => {
     });
 
     it('keeps the flat map until the 3D map is ready', async () => {
-      const {wrapper, planet, reliefs} = await create3d();
+      const {wrapper, planet, showPlanet, reliefs} = await create3d();
       expect(planet().props('fields')).has.length(61);
       expect(wrapper.findComponent(MarsGlobe).exists()).is.true;
       expect(Array.from(reliefs())).deep.eq([undefined]);
 
-      planet().vm.$emit('ready');
-      await wrapper.vm.$nextTick();
+      await showPlanet();
 
       expect(wrapper.findComponent(MarsGlobe).exists()).is.false;
       expect(reliefs()).does.not.include(undefined);
+    });
+
+    it('puts the spaces where the 3D map shows them', async () => {
+      const {wrapper, showPlanet} = await create3d();
+      await showPlanet();
+      await wrapper.setProps({selectableSpaces: new Set<SpaceId>(['04'])});
+
+      // The second space is at 10, 100 px, and a unit of the map is 2 px.
+      expect(mapSpaces(wrapper)[1].attributes('style')).contains('left: 5px; top: 50px;').and.contains('--map-upright: 0.4;');
+      expect(wrapper.find('[data-test=target]').attributes('style'))
+        .eq('left: 5px; top: 50px; transform: matrix(0.5000, 0.0000, 0.0000, 0.3200, 0, 0);');
     });
 
     it('remembers the choice of the player, and goes back to the same flat map', async () => {
@@ -344,9 +365,8 @@ describe('MarsMap', () => {
       const flat = mapSpaces(flatMap).map((space) => space.attributes('style'));
       // The preference would turn on its 3D map too, which is not a stub.
       flatMap.unmount();
-      const {wrapper, planet, toggle} = await create3d();
-      planet().vm.$emit('ready');
-      await wrapper.vm.$nextTick();
+      const {wrapper, planet, showPlanet, toggle} = await create3d();
+      await showPlanet();
       expect(toggle.attributes('aria-checked')).eq('true');
       expect(mapSpaces(wrapper)[0].attributes('style')).does.not.eq(flat[0]);
 
@@ -384,9 +404,26 @@ describe('MarsMap', () => {
       expect(wrapper.findComponent(MarsGlobe).exists()).is.true;
     });
 
-    it('selects a space as on the flat map', async () => {
-      const {wrapper, planet} = await create3d();
-      planet().vm.$emit('ready');
+    for (const run of [
+      {picked: '04', expected: [['04']]},
+      {picked: '05', expected: undefined},
+      {picked: undefined, expected: undefined},
+    ] as const) {
+      it('selects the space that the 3D map finds under the mouse, if it is one to choose ' + JSON.stringify(run), async () => {
+        const {wrapper, planet, showPlanet} = await create3d();
+        await showPlanet();
+        await wrapper.setProps({selectableSpaces: new Set<SpaceId>(['03', '04'])});
+        Object.assign(planet().vm, {pick: () => run.picked});
+
+        wrapper.find('[data-test=scroller]').element.dispatchEvent(new MouseEvent('click', {bubbles: true, detail: 1}));
+
+        expect(wrapper.emitted('select')).deep.eq(run.expected);
+      });
+    }
+
+    it('selects a space with the keyboard as on the flat map', async () => {
+      const {wrapper, showPlanet} = await create3d();
+      await showPlanet();
       await wrapper.setProps({selectableSpaces: new Set<SpaceId>(['03', '04', SpaceName.GANYMEDE_COLONY])});
       const targets = wrapper.findAll('[data-test=target]');
       expect(targets.map((target) => target.attributes('aria-label')))

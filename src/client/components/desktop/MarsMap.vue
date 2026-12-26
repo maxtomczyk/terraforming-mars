@@ -1,5 +1,18 @@
 <template>
-  <section ref="map" class="mars-map" tabindex="-1" :aria-label="$t('Board')">
+  <section ref="map" class="mars-map" tabindex="-1" :aria-label="$t('Board')" @click.capture="pickSpace">
+    <component v-if="is3dOn && mars3d !== undefined"
+      :is="mars3d"
+      ref="planet"
+      :fields="layout.fields"
+      :greening="Greening.forGame(game)"
+      :tilesHidden="tilesHidden"
+      :region="region"
+      :mapSize="mapSize"
+      :selectableSpaces="selectableSpaces"
+      :backdrop="backdrop"
+      @placed="places = $event"
+      @ready="is3dReady = true"
+      @failed="giveUp3d" />
     <div ref="scroller"
       class="mars-map-scroller"
       :class="{'mars-map-scroller--zoomable': zoomable}"
@@ -10,16 +23,6 @@
       @touchcancel="endPinch">
       <div class="mars-map-stage" :style="stageStyle">
         <div class="mars-map-layer" :style="layerStyle" data-test="layer">
-          <component v-if="is3dOn && mars3d !== undefined"
-            :is="mars3d"
-            :key="mapHeight"
-            :projection="projection"
-            :fields="sceneFields"
-            :greening="Greening.forGame(game)"
-            :scale="scale"
-            :tilesHidden="tilesHidden"
-            @ready="is3dReady = true"
-            @failed="giveUp3d" />
           <!-- Stays until the 3D map is ready, and then fades out above it. -->
           <Transition name="mars-map-fade">
             <MarsGlobe v-if="!shows3d" class="mars-map-globe" :greening="Greening.forGame(game)" />
@@ -36,6 +39,7 @@
           <template v-for="{space, hexStyle} in spots" :key="space.id">
             <SpaceTarget v-if="selectableSpaces?.has(space.id)"
               class="mars-map-space mars-map-target"
+              :class="{'mars-map-target--drawn': shows3d}"
               :style="hexStyle"
               :label="targetLabel(space)"
               :selected="space.id === selectedSpace"
@@ -116,8 +120,7 @@ import OffBoardStrip from '@/client/components/desktop/OffBoardStrip.vue';
 import {PlaceNames} from '@/client/components/desktop/PlaceNames';
 import SpaceTarget from '@/client/components/desktop/SpaceTarget.vue';
 import StatusMessage from '@/client/components/desktop/StatusMessage.vue';
-import {MapProjection} from '@/client/components/desktop/map3d/MapProjection';
-import {TileModels} from '@/client/components/desktop/map3d/TileModels';
+import {Place} from '@/client/components/desktop/map3d/BoardAdapter';
 import {$t, translateMessage, translateText} from '@/client/directives/i18n';
 import {getPreferences, PreferencesManager} from '@/client/utils/PreferencesManager';
 import {LogMessageDataType} from '@/common/logs/LogMessageDataType';
@@ -142,6 +145,8 @@ const props = defineProps<{
   prompt?: string | Message;
   /** True to let the player zoom in, with buttons or two fingers, and scroll. For screens too small for the whole map. */
   zoomable?: boolean;
+  /** An element behind the map where the 3D map draws its planet. Without it, the planet stays inside the map. */
+  backdrop?: HTMLElement;
 }>();
 
 /** True while the map shows the bonuses under the tiles. */
@@ -201,14 +206,10 @@ const is3dOn = computed(() => getPreferences().map_3d && !props.zoomable && !has
 /** True while the 3D map is on screen. Until it is ready, the flat map stays. */
 const shows3d = computed(() => is3dOn.value && is3dReady.value);
 
-const mapHeight = computed(() => mapSize.value.height);
-const projection = computed(() => MapProjection.forMapHeight(mapHeight.value));
-/** The spaces, with positions relative to the middle of the planet. */
-const sceneFields = computed(() => layout.value.fields.map(({space, x, y}) => ({
-  space,
-  x: x - left.value - mapHeight.value / 2,
-  y: y - top.value - mapHeight.value / 2,
-})));
+/** The 3D map, while it is there. */
+const planet = ref<{pick: (clientX: number, clientY: number) => SpaceId | undefined}>();
+/** Where the 3D map shows the spaces, in px from the corner of the region. */
+const places = shallowRef<ReadonlyMap<SpaceId, Place>>(new Map());
 
 type Spot = {
   space: SpaceModel;
@@ -220,26 +221,27 @@ type Spot = {
 };
 
 /** The spaces in their places, on the flat map or on the 3D map. */
-const spots = computed((): ReadonlyArray<Spot> => {
-  if (!shows3d.value) {
-    return layout.value.fields.map(({space, x, y}) => {
-      const style = {left: `${x - left.value}px`, top: `${y - top.value}px`};
-      return {space, style, hexStyle: style};
-    });
+const spots = computed((): ReadonlyArray<Spot> => layout.value.fields.map(({space, x, y}) => {
+  const place = shows3d.value ? places.value.get(space.id) : undefined;
+  if (place === undefined || scale.value === 0) {
+    const style = {left: `${x - left.value}px`, top: `${y - top.value}px`};
+    return {space, style, hexStyle: style};
   }
-  return sceneFields.value.map(({space, x, y}) => {
-    const tileType = tilesHidden.value ? undefined : space.tileType;
-    const pictureHeight = tileType === undefined ? 0 : TileModels.pictureHeight(tileType);
-    const place = projection.value.place(x, y, pictureHeight);
-    const position = {left: `${place.x}px`, top: `${place.y}px`};
-    return {
-      space,
-      style: {...position, '--map-flat': place.flat, '--map-upright': place.upright},
-      hexStyle: {...position, transform: place.flat},
-      relief: pictureHeight === undefined ? 'modelled' : 'ground',
-    };
-  });
-});
+  // From px in the region to units of the map, which is in the middle of the region.
+  const position = {
+    left: `${(place.x - region.value.width / 2) / scale.value + mapSize.value.width / 2}px`,
+    top: `${(place.y - region.value.height / 2) / scale.value + mapSize.value.height / 2}px`,
+  };
+  const matrix = place.matrix.map((value) => value / scale.value);
+  const [a, b, c, d] = matrix;
+  const flat = `matrix(${matrix.map((value) => value.toFixed(4)).join(', ')}, 0, 0)`;
+  return {
+    space,
+    style: {...position, '--map-flat': flat, '--map-upright': Math.sqrt(a * d - b * c)},
+    hexStyle: {...position, transform: flat},
+    relief: space.tileType === undefined || tilesHidden.value ? 'ground' : 'modelled',
+  };
+}));
 
 const toggleLabel = computed(() => $t(tilesHidden.value ? 'Show tiles' : 'Show bonuses'));
 
@@ -259,6 +261,23 @@ function targetLabel(space: SpaceModel): string {
     message: 'Select space ${0}',
     data: [{type: LogMessageDataType.MARKDOWN, value: locationOf(space)}],
   });
+}
+
+/** Selects the space that the 3D map shows under the mouse. A click with the keyboard has no `detail`, and no place. */
+function pickSpace(event: MouseEvent) {
+  if (!shows3d.value || event.detail === 0) {
+    return;
+  }
+  const button = (event.target as Element).closest('button');
+  if (button !== null && !button.classList.contains('mars-map-target')) {
+    return;
+  }
+  const spaceId = planet.value?.pick(event.clientX, event.clientY);
+  if (spaceId !== undefined && props.selectableSpaces?.has(spaceId)) {
+    // The target of the space would select it again.
+    event.stopPropagation();
+    emit('select', spaceId);
+  }
 }
 
 /** Turns the 3D map on or off, for all games in this browser. Tries again if it didn't work before. */
@@ -506,6 +525,12 @@ onBeforeUnmount(() => {
 .mars-map-target,
 .mars-map-highlight {
   z-index: 2;
+}
+
+/* The 3D map marks the space itself. The target only shows what the player points at, or chose. */
+.mars-map-target--drawn:not(:hover, :focus-visible, [aria-pressed=true]) {
+  opacity: 0;
+  animation: none;
 }
 
 .mars-map-highlight {
