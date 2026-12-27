@@ -59,6 +59,39 @@ let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 function crater(x,z,sc,dens){let h=0;const a=Math.floor(x/sc),b=Math.floor(z/sc);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const A=a+i,B=b+j;if(h2(A*7+3,B*5+1)>dens)continue;
  const cx=(A+.2+.6*h2(A,B+99))*sc,cz=(B+.2+.6*h2(A+55,B))*sc,r=sc*(.14+.26*h2(A+9,B+4)),d=Math.hypot(x-cx,z-cz)/r;
  if(d<1.7)h+=r*(d<1?-0.34+.5*d*d*d*d:.16*(1-ss(1,1.7,d)));}return h}
+// ---------- detail per pixel
+// The same noise as above, so that the shaders continue what the vertices start. Every octave fades out before it gets
+// smaller than a pixel. `f` is the size of a pixel on the plane.
+const NOISE=`
+float h2(ivec2 p){int n=p.x*374761393+p.y*668265263;n=(n^int(uint(n)>>13))*1274126177;return float(uint(n)^(uint(n)>>16))/4294967296.;}
+float vn(vec2 p){vec2 i=floor(p),u=p-i;ivec2 q=ivec2(i);u=u*u*u*(u*(u*6.-15.)+10.);return mix(mix(h2(q),h2(q+ivec2(1,0)),u.x),mix(h2(q+ivec2(0,1)),h2(q+ivec2(1,1)),u.x),u.y);}
+float seen(float f){return 1.-smoothstep(.3,.9,f);}
+float fbm(vec2 p,int o,float f){float s=0.,a=.5,n=0.;for(int i=0;i<o;i++){float k=seen(f);s+=a*(k>0.?mix(.5,vn(p),k):.5);n+=a;a*=.5;f*=2.;p=vec2(p.x*1.6-p.y*1.2+7.3,p.x*1.2+p.y*1.6+3.1);}return s/n;}
+float pixel(vec2 p){return max(length(dFdx(p)),length(dFdy(p)));}
+float cloud(vec2 p,int o,float f){float w=fbm(p*.5,3,f*.5)*1.5;return smoothstep(.52,.8,fbm(vec2(p.x*.5+w+9.,p.y*.8-w+4.),o,f*.8));}`;
+// Bends the normal by the slope of the height H.
+const BUMP=`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);
+ normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(H)*r1+dFdy(H)*r2));}`;
+/** Adds `color`, GLSL that changes diffuseColor and may set the height H, to a material of geometry made by surf(). */
+function perPixel(m,key,color,t){
+ m.customProgramCacheKey=()=>key;
+ m.onBeforeCompile=s=>{s.uniforms.terra={value:t};
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 info;varying vec2 plane;varying float open;')
+   .replace('#include <begin_vertex>',`#include <begin_vertex>\nopen=info.y;{float q=length(position.xz);plane=position.xz*(q<1e-6?1.:atan(q,position.y+${PLANET_RADIUS}.)*${PLANET_RADIUS}./q);}`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float terra;varying vec2 plane;varying float open;'+NOISE)
+   .replace('#include <color_fragment>','#include <color_fragment>\nfloat H=0.;{float f=pixel(plane);'+color+'}')
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+BUMP);};
+ return m}
+// Clouds are at the same place in the terrain and the cloud layer; the sun moves their shadows to the right.
+const SHADE='if(open>.01&&terra>.02)diffuseColor.rgb*=1.-.26*terra*open*cloud(plane-vec2(.42,.14),4,f);';
+const GROUND=`vec3 c=diffuseColor.rgb;float top=max(c.r,max(c.g,c.b)),soil=smoothstep(.12,.4,(top-min(c.r,min(c.g,c.b)))/max(top,1e-3));
+ float d=0.,w=3.,a=.5;for(int i=0;i<5;i++){float k=seen(f*w);if(k<=0.)break;float v=(vn(plane*w+float(i)*17.3)-.5)*k*a;d+=v;H+=v/w;w*=2.1;a*=.86;}
+ float green=smoothstep(.02,.14,(c.g-c.r)/max(top,1e-3))*open,wood=smoothstep(.47,.62,fbm(plane*1.5+21.,4,f*1.5));
+ float crowns=seen(f*11.)*(vn(plane*11.)-.5);
+ c*=1.+green*(.09-.24*wood+wood*crowns*.6);H+=green*wood*crowns*.05;
+ diffuseColor.rgb=c*(1.+soil*d*mix(1.05,.8,terra));H*=.42*soil;`+SHADE;
+const WATER=`float d=0.,w=4.5;for(int i=0;i<3;i++){float k=seen(f*w);if(k<=0.)break;float v=(vn(vec2(plane.x*w,plane.y*w*1.7)+float(i)*9.1)-.5)*k;d+=v;H+=v/w*.05;w*=2.3;}diffuseColor.rgb*=1.+.16*d;`+SHADE;
+const CLOUDS=`float k=cloud(plane,7,f);H=k*.05;diffuseColor.a*=k*terra;diffuseColor.rgb*=mix(.9,1.06,k);`;
 // ---------- app
 /**
  * Builds the whole three.js scene (terrain, tiles, markers, surroundings, lights).
@@ -213,8 +246,8 @@ h=.05;col=mix(L('#a5532e'),L('#c98055'),G[0]);return [h,col]}
     return [h,...col]};
 }
  // ---------- materials
- const surfMat=std({vertexColors:true,roughness:.95,flatShading:false});
- const waterMat=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.36,clearcoat:.4,clearcoatRoughness:.08});
+ const surfMat=perPixel(std({vertexColors:true,roughness:.95,flatShading:false}),'ground',GROUND,t);
+ const waterMat=perPixel(new T.MeshPhysicalMaterial({vertexColors:true,roughness:.36,clearcoat:.4,clearcoatRoughness:.08}),'water',WATER,t);
  const TOP=new Map();
  const n=o.sheet?o.quality.tileDetail:44,sz=1;
  for(const c of cells){const fn=topFn(c);TOP.set(c,(x,z)=>fn(x,z)[0]);const[p,i]=hexPts(c,!o.sheet&&'XF'.includes(c.kind)?o.quality.tileDetail:n,sz);
@@ -374,10 +407,11 @@ h=.05;col=mix(L('#a5532e'),L('#c98055'),G[0]);return [h,col]}
      if(t<1){h+=(1-t)*(crater(x+100,z+40,1.1,.35)*.5+crater(x+10,z+4,3.4,.5)*.3*w+w*(G[2]-.5)*.16);}
      if(t>0){const cont=.04+fbm(x*.33+8,z*.33+2,5)-.5-.05*Math.max(z,-9)*.35;h+=t*w*(cont*1.1-.02);const n=t*ss(-13,-24,z+3*(fbm(x*.3,z*.3,3)-.5));col=mix(col,L('#e9f1f5'),n);if(h<SEA+.065)col=mix(L('#c9b98a'),col,ss(SEA+.005,SEA+.095,h));}
      {const v=fbm(x*.11+31,z*.16+7,4),v2=fbm(x*.035+3,z*.06+5,3),k=1+w*((v-.5)*1.1+(v2-.5)*.9);col=mix(col,LC('#a5552f','#5f7a3c'),w*.35).map(q=>q*k);}
-     return [h,...col]},surfMat,Rm,o.quality.terrainRings,o.quality.terrainSegments,{e:.02,pw:1.7,key:'terrain|'+t+'|'+cells.filter(c=>c.nb.includes(null)).map(cellKey).join(';')});
-   if(t>.02)polar((x,z)=>{const od=outDist(x,z);const s=fbm(x*.7,z*.7,4);return [(od<-0.05?-0.5:SEA)+(fbm(x*4,z*6,3)-.5)*.02,...mix(L('#1c6f94'),L('#0b3d6c'),ss(.3,.7,s))]},waterMat,Rm,Math.round(o.quality.terrainRings*.68),Math.round(o.quality.terrainSegments*.82),{cast:false,r0:4,pw:1.7,key:'sea|'+t});
-   const cl=new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:1,depthWrite:false});
-   if(t>.02)polar((x,z)=>{const q=fbm(x*.55+fbm(x*.5,z*.5,3)*2.2+9,z*.95+4,6);const od=outDist(x,z);return [.22,1,1,1,t*ss(.5,.74,q)*.6*ss(-0.2,1.6,od)]},cl,Rm,180,500,{rgba:true,cast:false,key:'clouds|'+t});
+     return [h,...col,1,ss(-0.2,1.6,od)]},surfMat,Rm,o.quality.terrainRings,o.quality.terrainSegments,{e:.02,pw:1.7,key:'terrain|'+t+'|'+cells.filter(c=>c.nb.includes(null)).map(cellKey).join(';')});
+   if(t>.02)polar((x,z)=>{const od=outDist(x,z);const s=fbm(x*.7,z*.7,4);return [(od<-0.05?-0.5:SEA)+(fbm(x*4,z*6,3)-.5)*.02,...mix(L('#1c6f94'),L('#0b3d6c'),ss(.3,.7,s)),1,ss(-0.2,1.6,od)]},waterMat,Rm,Math.round(o.quality.terrainRings*.68),Math.round(o.quality.terrainSegments*.82),{cast:false,r0:4,pw:1.7,key:'sea|'+t});
+   // No depth test: the hills would cut hard edges into the soft clouds. Drawn before the glass and the smoke.
+   const cl=new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:1,depthWrite:false,depthTest:false});
+   if(t>.02)polar((x,z)=>[.22,1,1,1,.86*ss(.3,2.2,outDist(x,z))],perPixel(cl,'clouds',CLOUDS,t),Rm,110,220,{rgba:true,cast:false,pw:1.5,key:'clouds'}).renderOrder=-1;
    // engraved grid
       const strips={};
    const strip=(c,k,w,col,op,inset)=>{if(!inset){w*=1.6;op=.62;}const a0=(k*60-30)*Math.PI/180,a1=a0+Math.PI/3,P=[],I=[],q=1-inset;for(let s=0;s<=16;s++){const t=s/16,x=(Math.cos(a0)*(1-t)+Math.cos(a1)*t),z=(Math.sin(a0)*(1-t)+Math.sin(a1)*t);for(const v of [q-w,q]){const X=c.x+x*v,Z=c.z+z*v;P.push(...frame(X,Z,Math.max(TOP.get(c)(X,Z),-0.04)+.03).p);}if(s<16){const b=s*2;I.push(b,b+1,b+2,b+1,b+3,b+2);}}

@@ -1,5 +1,5 @@
 <template>
-  <section ref="map" class="mars-map" tabindex="-1" :aria-label="$t('Board')" @click.capture="pickSpace">
+  <section ref="map" class="mars-map" tabindex="-1" :aria-label="$t('Board')" @click.capture="pickSpace" @scroll.capture="keepInPlace">
     <component v-if="is3dOn && mars3d !== undefined"
       :is="mars3d"
       ref="planet"
@@ -10,6 +10,7 @@
       :mapSize="mapSize"
       :selectableSpaces="selectableSpaces"
       :backdrop="backdrop"
+      :surface="shows3d ? map : undefined"
       @placed="places = $event"
       @ready="is3dReady = true"
       @failed="giveUp3d" />
@@ -43,6 +44,7 @@
               :style="hexStyle"
               :label="targetLabel(space)"
               :selected="space.id === selectedSpace"
+              @focus="showFocused($event, space.id)"
               @click="emit('select', space.id)" />
             <div v-if="space.id === highlightedSpace"
               class="mars-map-space mars-map-highlight"
@@ -50,6 +52,7 @@
               data-test="highlight"></div>
           </template>
           <OffBoardStrip class="mars-map-off-board"
+            :class="{'mars-map-off-board--above': shows3d}"
             :spaces="layout.offBoard"
             :aresExtension="game.gameOptions.expansions.ares"
             :tilesHidden="tilesHidden"
@@ -207,7 +210,11 @@ const is3dOn = computed(() => getPreferences().map_3d && !props.zoomable && !has
 const shows3d = computed(() => is3dOn.value && is3dReady.value);
 
 /** The 3D map, while it is there. */
-const planet = ref<{pick: (clientX: number, clientY: number) => SpaceId | undefined}>();
+const planet = ref<{
+  pick: (clientX: number, clientY: number) => SpaceId | undefined,
+  /** Moves the board if a space is out of sight. */
+  reveal: (spaceId: SpaceId) => void,
+}>();
 /** Where the 3D map shows the spaces, in px from the corner of the region. */
 const places = shallowRef<ReadonlyMap<SpaceId, Place>>(new Map());
 
@@ -268,6 +275,10 @@ function pickSpace(event: MouseEvent) {
   if (!shows3d.value || event.detail === 0) {
     return;
   }
+  // The board can be behind the spaces beside the map, and those don't choose what is below them.
+  if ((event.target as Element).closest('.off-board-space') !== null) {
+    return;
+  }
   const button = (event.target as Element).closest('button');
   if (button !== null && !button.classList.contains('mars-map-target')) {
     return;
@@ -277,6 +288,20 @@ function pickSpace(event: MouseEvent) {
     // The target of the space would select it again.
     event.stopPropagation();
     emit('select', spaceId);
+  }
+}
+
+/** Moves the board, not the map, to a space that the keyboard reached. */
+function showFocused(event: FocusEvent, spaceId: SpaceId) {
+  if (shows3d.value && (event.target as Element).matches(':focus-visible')) {
+    planet.value?.reveal(spaceId);
+  }
+}
+
+/** Takes back what the browser scrolls to show a focused space, which would move the map away from the planet. */
+function keepInPlace(event: Event) {
+  if (shows3d.value && event.target instanceof Element && event.target.closest('.mars-map-stage, .mars-map-scroller, .mars-map') === event.target) {
+    event.target.scrollTo?.(0, 0);
   }
 }
 
@@ -312,6 +337,7 @@ watch(is3dOn, async (isOn) => {
 function highlightSpace(spaceId: SpaceId) {
   window.clearTimeout(highlightTimer);
   highlightedSpace.value = spaceId;
+  planet.value?.reveal(spaceId);
   highlightTimer = window.setTimeout(() => {
     highlightedSpace.value = undefined;
   }, HIGHLIGHT_DURATION);
@@ -525,6 +551,11 @@ onBeforeUnmount(() => {
 .mars-map-target,
 .mars-map-highlight {
   z-index: 2;
+}
+
+/* The 3D map can move the targets there. */
+.mars-map-off-board--above {
+  z-index: 3;
 }
 
 /* The 3D map marks the space itself. The target only shows what the player points at, or chose. */

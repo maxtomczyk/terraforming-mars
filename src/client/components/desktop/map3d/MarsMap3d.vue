@@ -10,6 +10,8 @@
 import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {BoardField} from '@/client/components/desktop/BoardLayout';
 import {BoardAdapter, Place} from '@/client/components/desktop/map3d/BoardAdapter';
+import {BoardCamera} from '@/client/components/desktop/map3d/BoardCamera';
+import {BoardGestures} from '@/client/components/desktop/map3d/BoardGestures';
 import {BoardScene} from '@/client/components/desktop/map3d/BoardScene';
 import {getPreferences} from '@/client/utils/PreferencesManager';
 import {Color} from '@/common/Color';
@@ -37,6 +39,8 @@ const props = defineProps<{
   selectableSpaces?: ReadonlySet<SpaceId>;
   /** Where the planet goes, from its top to below the map. `undefined` to stay inside the map. */
   backdrop?: HTMLElement;
+  /** Where the player zooms and drags. `undefined` for a map that stays as it is. */
+  surface?: HTMLElement;
 }>();
 
 const emit = defineEmits<{
@@ -57,6 +61,9 @@ const height = ref<string>();
 
 // Not reactive. Vue would wrap every object of the scene, which is slow, and breaks some of them.
 let scene: BoardScene | undefined;
+const camera = new BoardCamera();
+let gestures: BoardGestures | undefined;
+let moveFrame: number | undefined;
 /** From the corner of the container to that of the map. */
 let offset = {x: 0, y: 0};
 
@@ -92,8 +99,56 @@ function updateView() {
     // There is a gap between the map and the hand.
     height.value = `calc(${offset.y + regionHeight}px + var(--gap))`;
   }
-  const {x, y, scale} = BoardAdapter.view(props.region, props.mapSize, BoardAdapter.rowLengths(spaces.value).length);
-  scene.setView({x: x + Math.round(offset.x), y: y + Math.round(offset.y), scale});
+  const rowCount = BoardAdapter.rowLengths(spaces.value).length;
+  const {x, y, scale} = BoardAdapter.view(props.region, props.mapSize, rowCount);
+  const base = {x: x + Math.round(offset.x), y: y + Math.round(offset.y), scale};
+  camera.setBase({...offset, width, height: regionHeight}, base, BoardAdapter.extent(rowCount));
+  scene.setView(camera.view, base);
+}
+
+/** Shows where the camera is now. Several steps before the next frame need only one picture. */
+function moveScene() {
+  gestures?.setZoomed(camera.isZoomed);
+  moveFrame ??= window.requestAnimationFrame(() => {
+    moveFrame = undefined;
+    scene?.moveView(camera.view, gestures?.isDragging);
+  });
+}
+
+/** From a point of the window to one of the container. */
+function toContainer(clientX: number, clientY: number) {
+  const corner = container.value?.getBoundingClientRect();
+  return {x: clientX - (corner?.left ?? 0), y: clientY - (corner?.top ?? 0)};
+}
+
+function updateSurface() {
+  gestures?.dispose();
+  gestures = props.surface === undefined ? undefined : new BoardGestures(props.surface, {
+    onZoom: (factor, clientX, clientY) => {
+      camera.zoomBy(factor, toContainer(clientX, clientY));
+      moveScene();
+    },
+    onPan: (right, down) => {
+      camera.panBy(right, down);
+      moveScene();
+    },
+    onEnd: moveScene,
+    onReset: () => {
+      camera.reset();
+      moveScene();
+    },
+    // Without a backdrop, the map is a part of a page that scrolls.
+  }, props.backdrop === undefined);
+  gestures?.setZoomed(camera.isZoomed);
+}
+
+/** Moves the board if a space is outside the map, or close to its edge. */
+function reveal(spaceId: SpaceId) {
+  const place = scene?.placeOf(spaceId);
+  if (place !== undefined && camera.isZoomed) {
+    camera.reveal(place, 1.2 * camera.view.scale);
+    moveScene();
+  }
 }
 
 function updateHighlight() {
@@ -114,9 +169,12 @@ onMounted(() => {
   scene?.setAnimated(getPreferences().desktop_animations);
   updateHighlight();
   updateView();
+  updateSurface();
 });
 
 onBeforeUnmount(() => {
+  gestures?.dispose();
+  window.cancelAnimationFrame(moveFrame ?? 0);
   scene?.dispose();
   scene = undefined;
 });
@@ -124,11 +182,13 @@ onBeforeUnmount(() => {
 watch([spaces, () => props.greening, () => props.tilesHidden], updateState);
 watch([spaces, () => props.selectableSpaces], updateHighlight);
 watch(() => getPreferences().desktop_animations, (isAnimated) => scene?.setAnimated(isAnimated));
+watch(() => props.surface, updateSurface);
 watch([() => props.region, () => props.mapSize], updateView, {flush: 'post'});
 
 defineExpose({
   /** The space at a point of the window. `undefined` outside the board, and before the map is ready. */
   pick: (clientX: number, clientY: number): SpaceId | undefined => scene?.pick(clientX, clientY),
+  reveal,
 });
 </script>
 
@@ -145,6 +205,7 @@ defineExpose({
   left: 0;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   pointer-events: none;
 }
 </style>

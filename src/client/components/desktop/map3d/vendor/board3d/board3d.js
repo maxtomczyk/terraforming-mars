@@ -23,6 +23,9 @@ export const QUALITY = {
   low: { samples: 16, shadowMap: 1024, terrainRings: 260, terrainSegments: 480, tileDetail: 28, foliageDetail: 0 },
 };
 
+/** Samples that a new view needs before it replaces the enlarged old picture. Fewer would show grain. */
+const QUIET_SAMPLES = 8;
+
 /** Resolution of the red-to-green transition of the whole planet. */
 export const TERRAFORM_STEPS = 10;
 
@@ -63,6 +66,8 @@ export function toCells(spaces) {
   return cells;
 }
 
+const sameView = (a, b) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.scale === b.scale);
+
 const VERT = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
 export class Board3D {
@@ -71,19 +76,20 @@ export class Board3D {
    * @param {HTMLElement} o.container element that the canvas fills; its CSS background shows through as the sky
    * @param {{x:number,y:number,scale:number}} [o.view] CSS px: where the board centre lands, and px per hex side
    */
-  constructor({ container, view, quality = 'medium', bonusIcons, onReady } = {}) {
+  constructor({ container, view, quality = 'medium', bonusIcons, onReady, onShow } = {}) {
     this.container = container;
     this.view = view;
     this.quality = typeof quality === 'string' ? QUALITY[quality] : quality;
     this.bonusIcons = bonusIcons;
     this.onReady = onReady;
+    this.onShow = onShow;
     this.cache = new Map();
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' }));
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.toneMapping = THREE.NoToneMapping;
     r.setClearColor(0, 0);
-    Object.assign(r.domElement.style, { display: 'block', width: '100%', height: '100%' });
+    Object.assign(r.domElement.style, { display: 'block', position: 'relative', width: '100%', height: '100%', transformOrigin: '0 0' });
     container.appendChild(r.domElement);
     this.camera = new THREE.PerspectiveCamera(20, 1, 1, 200);
     this._initPasses();
@@ -159,7 +165,7 @@ export class Board3D {
   /** Space id under a pointer position (clientX/clientY), or null. */
   pick(clientX, clientY) {
     if (!this.built) return null;
-    const b = this.renderer.domElement.getBoundingClientRect();
+    const b = this.container.getBoundingClientRect();
     this._place(0, 0);
     const ndc = new THREE.Vector2(((clientX - b.left) / b.width) * 2 - 1, 1 - ((clientY - b.top) / b.height) * 2);
     const ray = new THREE.Raycaster();
@@ -182,6 +188,36 @@ export class Board3D {
   setView(view) {
     this.view = view;
     this.invalidate();
+    this.quiet = false;
+  }
+
+  /**
+   * Shows `view` at once by moving and scaling the last picture. The camera is fixed, so only the sharpness is
+   * missing. `settle` draws it.
+   */
+  moveView(view) {
+    this.view = view;
+    cancelAnimationFrame(this._raf);
+    this._raf = 0;
+    this._fit();
+  }
+
+  /** Draws the view of the last `moveView`. The old picture stays until the new one has no grain. */
+  settle() {
+    if (sameView(this.view, this.sampled)) {
+      if (this.frame >= this.quality.samples) this.onReady?.();
+      else if (!this._raf) this._raf = requestAnimationFrame(this._tick);
+    } else this.invalidate();
+  }
+
+  /** Copies the last picture, if it shows `view`. Returns whether it did. */
+  copyPicture(canvas, view) {
+    if (!this.built || !sameView(view, this.shown) || !sameView(view, this.sampled) || !sameView(view, this.view)) return false;
+    canvas.width = this.W;
+    canvas.height = this.H;
+    this.present();
+    canvas.getContext('2d')?.drawImage(this.renderer.domElement, 0, 0);
+    return true;
   }
 
   resize() {
@@ -199,11 +235,13 @@ export class Board3D {
     this.rt.bloom.setSize(Math.ceil(W / 4), Math.ceil(H / 4));
     this.rt.bloom2.setSize(Math.ceil(W / 4), Math.ceil(H / 4));
     this.invalidate();
+    this.quiet = false; // the canvas is empty now
   }
 
   /** Restarts progressive rendering. The loop stops by itself once `samples` is reached. */
   invalidate() {
     this.frame = 0;
+    if (this.shown && !sameView(this.view, this.shown)) this.quiet = true;
     if (!this._raf) this._raf = requestAnimationFrame(this._tick);
   }
 
@@ -218,6 +256,12 @@ export class Board3D {
   }
 
   // ---------------------------------------------------------------- internals
+
+  /** Moves the canvas so that the picture of `shown` is where `view` wants it. */
+  _fit() {
+    const from = this.shown, to = this.view, k = from && to ? to.scale / from.scale : 1;
+    this.renderer.domElement.style.transform = !from || sameView(from, to) ? '' : `translate(${to.x - from.x * k}px, ${to.y - from.y * k}px) scale(${k})`;
+  }
 
   _disposeScene() {
     if (!this.built) return;
@@ -303,14 +347,30 @@ export class Board3D {
   _tick() {
     this._raf = 0;
     if (!this.built) return;
+    // One sample at a time: on a slow graphics card, a queue of them would block the whole screen when the player moves.
+    const gl = this.renderer.getContext();
+    if (this.fence && gl.clientWaitSync(this.fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+      this._raf = requestAnimationFrame(this._tick);
+      return;
+    }
+    gl.deleteSync(this.fence);
     this.renderSample();
-    this.present();
+    if (!this.quiet || this.frame >= Math.min(QUIET_SAMPLES, this.quality.samples)) {
+      this.quiet = false;
+      this.present();
+      this.shown = this.view;
+      this._fit();
+      this.onShow?.();
+    }
+    this.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
     if (this.frame < this.quality.samples) this._raf = requestAnimationFrame(this._tick);
     else this.onReady?.();
   }
 
   renderSample() {
     const h = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+    this.sampled = this.view;
     const n = ++this.frame, a = h(n, 2), b = h(n, 3), c = h(n, 5), d = h(n, 7);
     const { scene, sun, sky, sunDir, sunSpread } = this.built, r = this.renderer;
     this._place(a - 0.5, b - 0.5);

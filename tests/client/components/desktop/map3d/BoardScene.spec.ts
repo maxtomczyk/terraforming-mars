@@ -1,7 +1,7 @@
 import {expect} from 'chai';
 import {afterEach, beforeEach, vi} from 'vitest';
 import {BoardScene} from '@/client/components/desktop/map3d/BoardScene';
-import {BoardState} from '@/client/components/desktop/map3d/vendor/board3d/board3d.js';
+import {BoardState, View} from '@/client/components/desktop/map3d/vendor/board3d/board3d.js';
 
 describe('BoardScene', () => {
   const VIEW = {x: 458, y: 368, scale: 34};
@@ -26,16 +26,22 @@ describe('BoardScene', () => {
       pick: vi.fn((): string | null => null),
       project: vi.fn(() => ({x: 1, y: 2})),
       setView: vi.fn(),
+      moveView: vi.fn(),
+      settle: vi.fn(),
+      copyPicture: vi.fn(() => true),
+      shown: VIEW as View | undefined,
       dispose: vi.fn(),
     };
     const events = {onReady: vi.fn(), onPlaced: vi.fn(), onFailed: vi.fn()};
     const animation = {setEnabled: vi.fn(), setMotion: vi.fn(), hold: vi.fn(), release: vi.fn(), dispose: vi.fn()};
     let finish = () => {};
-    const scene = new BoardScene(container, events, (_, onFinished) => {
+    let show = () => {};
+    const scene = new BoardScene(container, events, (_, onShow, onFinished) => {
+      show = onShow;
       finish = onFinished;
       return board;
     }, () => animation);
-    return {board, animation, events, scene, finish: () => finish()};
+    return {board, animation, events, scene, finish: () => finish(), show: () => show()};
   }
 
   function createBuiltScene() {
@@ -85,6 +91,65 @@ describe('BoardScene', () => {
     expect(board.setView.mock.calls).has.length(2);
     expect(board.update.mock.calls).has.length(1);
     expect(events.onPlaced.mock.calls).has.length(2);
+  });
+
+  it('moves the picture at once, and draws it again when the player is done', () => {
+    const {board, animation, events, scene} = createBuiltScene();
+    scene.moveView({...VIEW, scale: 50});
+    vi.advanceTimersByTime(299);
+    scene.moveView({...VIEW, scale: 60});
+    vi.advanceTimersByTime(299);
+    expect(board.moveView.mock.calls.map(([{scale}]) => scale)).deep.eq([50, 60]);
+    expect(events.onPlaced.mock.calls).has.length(3);
+    expect(board.settle.mock.calls).is.empty;
+
+    vi.advanceTimersByTime(1);
+    expect(board.settle.mock.calls).has.length(1);
+    expect(board.update.mock.calls).has.length(1);
+    expect(board.setView.mock.calls).has.length(1);
+    expect(animation.hold.mock.calls).has.length(3);
+  });
+
+  it('fills the sides with the whole board while the player zooms out', () => {
+    const {board, scene, show} = createBuiltScene();
+    const still = container.querySelector('canvas');
+    scene.moveView({...VIEW, scale: 68});
+    // The picture on screen is that of the whole board.
+    expect(still?.style.display).eq('none');
+
+    vi.runAllTimers();
+    board.shown = {...VIEW, scale: 68};
+    show();
+    board.copyPicture.mockReturnValue(false);
+    scene.moveView({x: 400, y: 300, scale: 51});
+    expect(still?.style.display).eq('block');
+    expect(still?.style.transform).eq('translate(-287px, -252px) scale(1.5)');
+
+    vi.runAllTimers();
+    show();
+    expect(still?.style.display).eq('none');
+  });
+
+  it('does not draw while the player holds the board', () => {
+    const {board, scene} = createBuiltScene();
+    scene.moveView({...VIEW, scale: 50}, true);
+    vi.advanceTimersByTime(5000);
+    expect(board.settle.mock.calls).is.empty;
+
+    scene.moveView({...VIEW, scale: 50});
+    vi.runAllTimers();
+    scene.moveView({...VIEW, scale: 50});
+    vi.runAllTimers();
+    expect(board.settle.mock.calls).has.length(1);
+  });
+
+  it('forgets a move when the window changes', () => {
+    const {board, scene} = createBuiltScene();
+    scene.moveView({...VIEW, scale: 50});
+    scene.setView({...VIEW, scale: 40});
+    vi.runAllTimers();
+    expect(board.settle.mock.calls).is.empty;
+    expect(board.setView.mock.lastCall).deep.eq([{...VIEW, scale: 40}]);
   });
 
   it('marks spaces only when they change', () => {

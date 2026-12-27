@@ -18,6 +18,9 @@ export type Place = Point & {
   matrix: readonly [a: number, b: number, c: number, d: number];
 };
 
+/** The size of a board on screen, in sides of a hex. `above` and `below` are from its middle. */
+export type Extent = {width: number, above: number, below: number};
+
 /** A step from one space to the next: `x` and `z` on the board, `right` and `down` on screen. */
 type Step = {x: number, z: number, right: number, down: number};
 
@@ -119,6 +122,15 @@ export class BoardAdapter {
     return {spaces: spacesFromGame(models, {TileType, SpaceBonus, marker, rows: BoardAdapter.rowLengths(spaces)}), terraform};
   }
 
+  /** How far a board with `rowCount` rows reaches on screen, in sides of a hex at its middle. */
+  public static extent(rowCount: number): Extent {
+    return {
+      width: BOARD_WIDTH * rowCount / STANDARD_ROWS,
+      above: BOARD_HEIGHT * PART_ABOVE * BoardAdapter.reach(rowCount, -1) / BoardAdapter.reach(STANDARD_ROWS, -1),
+      below: BOARD_HEIGHT * (1 - PART_ABOVE) * BoardAdapter.reach(rowCount, 1) / BoardAdapter.reach(STANDARD_ROWS, 1),
+    };
+  }
+
   /**
    * Where the board goes in `region`, in CSS pixels from its corner.
    *
@@ -126,9 +138,7 @@ export class BoardAdapter {
    * number of rows on the board.
    */
   public static view(region: Size, map: Size, rowCount: number): View {
-    const boardWidth = BOARD_WIDTH * rowCount / STANDARD_ROWS;
-    const above = BOARD_HEIGHT * PART_ABOVE * BoardAdapter.reach(rowCount, -1) / BoardAdapter.reach(STANDARD_ROWS, -1);
-    const below = BOARD_HEIGHT * (1 - PART_ABOVE) * BoardAdapter.reach(rowCount, 1) / BoardAdapter.reach(STANDARD_ROWS, 1);
+    const {width: boardWidth, above, below} = BoardAdapter.extent(rowCount);
     const boardHeight = above + below;
     const fit = MapZoom.fit(region, map);
     const right = region.width / 2 + (map.height - RIGHT_ROOM - map.width / 2) * fit;

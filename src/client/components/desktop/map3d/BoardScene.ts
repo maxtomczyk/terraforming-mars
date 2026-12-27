@@ -14,10 +14,13 @@ export type SceneEvents = {
 };
 
 /** The part of `Board3D` that the scene uses. */
-export type SceneBoard = Pick<Board3D, 'update' | 'setHighlight' | 'pick' | 'project' | 'setView' | 'dispose'>;
+export type SceneBoard = Pick<Board3D, 'update' | 'setHighlight' | 'pick' | 'project' | 'setView' | 'moveView' | 'settle' | 'copyPicture' | 'shown' | 'dispose'>;
 
 /** The part of `BoardAnimation` that the scene uses. */
 export type SceneAnimation = Pick<BoardAnimation, 'setEnabled' | 'setMotion' | 'hold' | 'release' | 'dispose'>;
+
+/** How long the board has to stay in place before it is drawn again, in ms. */
+const SETTLE_TIME = 300;
 
 /**
  * The life of a `Board3D` in a container.
@@ -28,10 +31,21 @@ export type SceneAnimation = Pick<BoardAnimation, 'setEnabled' | 'setMotion' | '
 export class BoardScene {
   private readonly board: SceneBoard;
   private readonly animation: SceneAnimation;
+  /** The canvas of `board`. */
+  private readonly picture: HTMLCanvasElement | undefined;
+  /** The picture of the whole board, below `picture`. Fills the sides while the player zooms out. */
+  private readonly still = document.createElement('canvas');
+  /** Where `still` shows the board. `undefined` while it is empty. */
+  private stillView: View | undefined;
   private state: BoardState | undefined;
   /** Describes `state`. */
   private contents: string | undefined;
   private view: View | undefined;
+  /** The view of the whole board. */
+  private base: View | undefined;
+  private settleTimer: number | undefined;
+  /** True while the picture is only scaled. */
+  private isMoved = false;
   private highlight = '';
   private isBuilt = false;
   private isReady = false;
@@ -42,15 +56,18 @@ export class BoardScene {
   /**
    * Throws an error when the browser can't use WebGL 2.
    *
-   * `createBoard` gets what to call every time that the picture is finished.
+   * `createBoard` gets what to call for every new picture, and for every one that is finished.
    */
   public constructor(
     private readonly container: HTMLElement,
     private readonly events: SceneEvents,
-    createBoard: (container: HTMLElement, onFinished: () => void) => SceneBoard =
-    (container, onReady) => new Board3D({container, quality: 'medium', onReady}),
+    createBoard: (container: HTMLElement, onShow: () => void, onFinished: () => void) => SceneBoard =
+    (container, onShow, onReady) => new Board3D({container, quality: 'medium', onShow, onReady}),
     createAnimation: (container: HTMLElement) => SceneAnimation = (container) => new BoardAnimation(container)) {
-    this.board = createBoard(container, () => this.animation.release());
+    this.board = createBoard(container, this.onShow, () => this.animation.release());
+    this.picture = container.querySelector('canvas') ?? undefined;
+    Object.assign(this.still.style, {position: 'absolute', inset: '0', width: '100%', height: '100%', transformOrigin: '0 0', display: 'none'});
+    container.prepend(this.still);
     // After the board, whose canvas goes below.
     this.animation = createAnimation(container);
     // Captured, because the event doesn't bubble.
@@ -68,12 +85,21 @@ export class BoardScene {
     }
   }
 
-  /** Puts the board at `view`. Nothing is built before the first call. */
-  public setView(view: View): void {
+  /**
+   * Puts the board at `view`, for example after a change of the window. Nothing is built before the first call.
+   *
+   * `base` is the view of the whole board.
+   */
+  public setView(view: View, base: View = view): void {
     const isFirst = this.view === undefined;
+    if (base.x !== this.base?.x || base.y !== this.base.y || base.scale !== this.base.scale) {
+      this.base = base;
+      this.stillView = undefined;
+    }
     if (this.view?.x === view.x && this.view.y === view.y && this.view.scale === view.scale) {
       return;
     }
+    this.stopMoving();
     this.view = view;
     this.board.setView(view);
     if (isFirst) {
@@ -81,6 +107,46 @@ export class BoardScene {
     } else if (this.isBuilt) {
       this.reportPlaces();
     }
+  }
+
+  /**
+   * Moves the board to `view` at once, while the player drags or zooms.
+   *
+   * The picture is only scaled, and drawn again when nothing moved for a moment. With `isHeld`, that waits for the next
+   * call, because drawing would make a slow computer lose the pointer.
+   */
+  public moveView(view: View, isHeld = false): void {
+    if (!this.isBuilt || this.base === undefined) {
+      return;
+    }
+    if (this.view?.x === view.x && this.view.y === view.y && this.view.scale === view.scale) {
+      this.settleSoon(isHeld);
+      return;
+    }
+    // Only this moment has the whole board on screen for sure.
+    if (this.board.copyPicture(this.still, this.base)) {
+      this.stillView = this.base;
+    }
+    this.view = view;
+    this.board.moveView(view);
+    this.animation.hold();
+    this.placeStill(view);
+    this.reportPlaces();
+    this.isMoved = true;
+    this.settleSoon(isHeld);
+  }
+
+  private settleSoon(isHeld: boolean): void {
+    window.clearTimeout(this.settleTimer);
+    this.settleTimer = undefined;
+    if (isHeld || !this.isMoved) {
+      return;
+    }
+    this.settleTimer = window.setTimeout(() => {
+      this.settleTimer = undefined;
+      this.isMoved = false;
+      this.board.settle();
+    }, SETTLE_TIME);
   }
 
   /** Marks the spaces with `ids`, and no others. */
@@ -102,16 +168,28 @@ export class BoardScene {
     return this.board.pick(clientX, clientY) as SpaceId | null ?? undefined;
   }
 
+  /** Where the middle of a space is, in CSS pixels from the corner of the container. */
+  public placeOf(id: SpaceId): {x: number, y: number} | undefined {
+    return this.board.project(id, 0) ?? undefined;
+  }
+
   /** Frees the graphics card. The scene can't be used again. */
   public dispose(): void {
     this.stop();
     this.container.removeEventListener('webglcontextlost', this.onContextLost, true);
     this.animation.dispose();
-    const canvas = this.container.querySelector('canvas');
+    this.still.remove();
     this.board.dispose();
     // Browsers allow only a few contexts at a time, and would otherwise keep this one until they collect garbage.
-    canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+    this.picture?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   }
+
+  /** The new picture has no empty sides. The two would make the air above the horizon too bright. */
+  private readonly onShow = () => {
+    if (!this.isMoved) {
+      this.still.style.display = 'none';
+    }
+  };
 
   private readonly onContextLost = () => {
     this.stop();
@@ -136,6 +214,26 @@ export class BoardScene {
     window.cancelAnimationFrame(this.buildFrame ?? 0);
     window.cancelAnimationFrame(this.readyFrame ?? 0);
     window.clearTimeout(this.buildTimer);
+    window.clearTimeout(this.settleTimer);
+  }
+
+  /** Shows the whole board below the picture, enlarged to `view`. */
+  private placeStill(view: View): void {
+    const from = this.stillView;
+    if (from !== undefined) {
+      const zoom = view.scale / from.scale;
+      this.still.style.transform = `translate(${view.x - from.x * zoom}px, ${view.y - from.y * zoom}px) scale(${zoom})`;
+    }
+    const isPictureWhole = this.board.shown?.scale === this.base?.scale;
+    this.still.style.display = from === undefined || isPictureWhole ? 'none' : 'block';
+  }
+
+  /** Forgets a move that was not drawn yet. */
+  private stopMoving(): void {
+    window.clearTimeout(this.settleTimer);
+    this.settleTimer = undefined;
+    this.isMoved = false;
+    this.still.style.display = 'none';
   }
 
   private build(): void {

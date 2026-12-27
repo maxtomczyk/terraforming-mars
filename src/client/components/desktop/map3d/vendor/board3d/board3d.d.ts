@@ -51,12 +51,20 @@ export class Board3D {
     bonusIcons?: Record<string, CanvasImageSource>;
     /** Called when progressive rendering has converged. */
     onReady?: () => void;
+    /** Called with every picture that replaces the last one. */
+    onShow?: () => void;
   });
   update(state: BoardState): void;
   setHighlight(ids: string[], color?: string): void;
   pick(clientX: number, clientY: number): string | null;
   project(id: string, height?: number): { x: number; y: number } | null;
   setView(view: View): void;
+  /** Shows `view` at once with the last picture. Call `settle` when it stays. */
+  moveView(view: View): void;
+  settle(): void;
+  /** The view of the picture on screen, before `moveView` moved it. */
+  readonly shown?: View;
+  copyPicture(canvas: HTMLCanvasElement, view: View): boolean;
   resize(): void;
   invalidate(): void;
   dispose(): void;

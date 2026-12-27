@@ -421,6 +421,33 @@ describe('MarsMap', () => {
       });
     }
 
+    it('does not select what is below a space outside the map', async () => {
+      const {wrapper, planet, showPlanet} = await create3d();
+      await showPlanet();
+      await wrapper.setProps({selectableSpaces: new Set<SpaceId>(['04'])});
+      Object.assign(planet().vm, {pick: () => '04'});
+
+      wrapper.find('.off-board-space').element.dispatchEvent(new MouseEvent('click', {bubbles: true, detail: 1}));
+
+      expect(wrapper.emitted('select')).is.undefined;
+    });
+
+    it('can be moved once the planet is on screen', async () => {
+      const {wrapper, planet, showPlanet} = await create3d();
+      expect(planet().props('surface')).is.undefined;
+      await showPlanet();
+      expect(planet().props('surface')).eq(wrapper.element);
+    });
+
+    it('brings a space into sight that the log points at', async () => {
+      const {wrapper, planet, showPlanet} = await create3d();
+      await showPlanet();
+      const reveal = vi.fn();
+      Object.assign(planet().vm, {reveal});
+      (wrapper.vm as unknown as {highlightSpace: (id: SpaceId) => void}).highlightSpace('04');
+      expect(reveal.mock.calls).deep.eq([['04']]);
+    });
+
     it('selects a space with the keyboard as on the flat map', async () => {
       const {wrapper, showPlanet} = await create3d();
       await showPlanet();
