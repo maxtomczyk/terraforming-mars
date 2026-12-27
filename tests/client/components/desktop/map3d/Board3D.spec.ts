@@ -1,11 +1,11 @@
 import {expect} from 'chai';
-import {MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, type Mesh, type Scene} from 'three';
+import {Layers, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, type Mesh, type Scene} from 'three';
 import {afterAll, beforeAll, vi} from 'vitest';
 import {BoardLayout} from '@/client/components/desktop/BoardLayout';
 import {BoardAdapter} from '@/client/components/desktop/map3d/BoardAdapter';
 import {BoardCamera} from '@/client/components/desktop/map3d/BoardCamera';
 import {Board3D, toCells} from '@/client/components/desktop/map3d/vendor/board3d/board3d.js';
-import {buildScene} from '@/client/components/desktop/map3d/vendor/board3d/scene.js';
+import {buildScene, CLOUD_LAYER} from '@/client/components/desktop/map3d/vendor/board3d/scene.js';
 import {SpaceModel} from '@/common/models/SpaceModel';
 import amazonis from '../fixtures/amazonis.json';
 import ownTurn from '../fixtures/own-turn.json';
@@ -104,5 +104,18 @@ describe('Board3D', () => {
     expect(color.getW(0)).eq(0);
     expect(color.getW(color.count - 1)).is.greaterThan(.5);
     expect((clouds[0].material as MeshPhysicalMaterial).transparent).is.true;
+  });
+
+  it('can draw the clouds alone, in the same light', () => {
+    const {scene} = built.get('the standard map') ?? {};
+    const only = new Layers();
+    only.set(CLOUD_LAYER);
+    const kinds: Array<string> = [];
+    scene?.traverse((object) => {
+      if (object.layers.test(only)) {
+        kinds.push(object.type);
+      }
+    });
+    expect(kinds.sort()).deep.eq(['DirectionalLight', 'DirectionalLight', 'Mesh']);
   });
 });

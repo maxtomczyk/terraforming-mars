@@ -58,6 +58,11 @@ export class Board3D {
   setHighlight(ids: string[], color?: string): void;
   pick(clientX: number, clientY: number): string | null;
   project(id: string, height?: number): { x: number; y: number } | null;
+  /**
+   * Draws the clouds on `canvas` instead of in the picture. It is wider by `margin` hex sides on the left and on the
+   * right, and has the width 0 without clouds.
+   */
+  setCloudCanvas(canvas: HTMLCanvasElement | undefined, margin?: number): void;
   setView(view: View): void;
   /** Shows `view` at once with the last picture. Call `settle` when it stays. */
   moveView(view: View): void;

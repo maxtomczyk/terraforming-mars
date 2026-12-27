@@ -29,19 +29,24 @@ describe('BoardScene', () => {
       moveView: vi.fn(),
       settle: vi.fn(),
       copyPicture: vi.fn(() => true),
+      setCloudCanvas: vi.fn(),
       shown: VIEW as View | undefined,
       dispose: vi.fn(),
     };
     const events = {onReady: vi.fn(), onPlaced: vi.fn(), onFailed: vi.fn()};
-    const animation = {setEnabled: vi.fn(), setMotion: vi.fn(), hold: vi.fn(), release: vi.fn(), dispose: vi.fn()};
+    const animation = {setEnabled: vi.fn(), setMotion: vi.fn(), placeClouds: vi.fn(), paintClouds: vi.fn(), hold: vi.fn(), release: vi.fn(), dispose: vi.fn()};
     let finish = () => {};
     let show = () => {};
+    let setClouds: (canvas: HTMLCanvasElement | undefined) => void = () => {};
     const scene = new BoardScene(container, events, (_, onShow, onFinished) => {
       show = onShow;
       finish = onFinished;
       return board;
-    }, () => animation);
-    return {board, animation, events, scene, finish: () => finish(), show: () => show()};
+    }, (_, onClouds) => {
+      setClouds = onClouds;
+      return animation;
+    });
+    return {board, animation, events, scene, setClouds, finish: () => finish(), show: () => show()};
   }
 
   function createBuiltScene() {
@@ -183,6 +188,22 @@ describe('BoardScene', () => {
     scene.setView({...VIEW, scale: 40});
     expect(animation.setMotion.mock.calls).has.length(2);
     expect(animation.hold.mock.calls).has.length(1);
+  });
+
+  it('keeps the clouds on the picture, wherever it is', () => {
+    const {board, animation, scene, setClouds, show} = createBuiltScene();
+    const canvas = document.createElement('canvas');
+    setClouds(canvas);
+    expect(board.setCloudCanvas.mock.calls).deep.eq([[canvas, .6]]);
+
+    const zoomed = {...VIEW, scale: 68};
+    scene.moveView(zoomed);
+    expect(animation.placeClouds.mock.lastCall).deep.eq([VIEW, zoomed]);
+    expect(animation.paintClouds.mock.calls).deep.eq([[container.querySelector('canvas')]]);
+
+    board.shown = zoomed;
+    show();
+    expect(animation.placeClouds.mock.lastCall).deep.eq([zoomed, zoomed]);
   });
 
   it('has no space outside the board', () => {

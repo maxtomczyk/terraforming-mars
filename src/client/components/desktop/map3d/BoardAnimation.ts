@@ -1,4 +1,6 @@
+import {CloudDrift} from '@/client/components/desktop/map3d/CloudDrift';
 import {BoardMotion, Sprite} from '@/client/components/desktop/map3d/BoardMotion';
+import type {View} from '@/client/components/desktop/map3d/vendor/board3d/board3d.js';
 
 /** The shortest time between two pictures, in ms. Fast enough for slow smoke, and half the work of most screens. */
 const FRAME_TIME = 1000 / 30;
@@ -10,12 +12,13 @@ const LONGEST_STEP = 100;
 const COLORS = {steam: '236, 230, 224', soot: '74, 64, 60'} as const;
 
 /**
- * A see-through layer above the picture of `Board3D`, with everything that moves.
+ * See-through layers above the picture of `Board3D`, with everything that moves.
  *
  * Runs only while the player wants it and can see it. Without it, the picture is the still board.
  */
 export class BoardAnimation {
   private canvas: HTMLCanvasElement | undefined;
+  private clouds: CloudDrift | undefined;
   private readonly pictures: ReadonlyMap<Sprite['picture'], HTMLCanvasElement> = new Map([
     ['glint', BoardAnimation.paintGlint()],
     ['steam', BoardAnimation.paintPuff(COLORS.steam)],
@@ -37,7 +40,10 @@ export class BoardAnimation {
   // jsdom has no `matchMedia`.
   private readonly reducedMotion: MediaQueryList | undefined = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
-  public constructor(private readonly container: HTMLElement) {
+  /** `onClouds` gets the canvas for the clouds, or `undefined` when they have to be in the picture. */
+  public constructor(
+    private readonly container: HTMLElement,
+    private readonly onClouds: (canvas: HTMLCanvasElement | undefined) => void) {
     this.observer = new IntersectionObserver((entries) => {
       this.isInSight = entries[entries.length - 1].isIntersecting;
       this.update();
@@ -61,6 +67,17 @@ export class BoardAnimation {
     this.update();
   }
 
+  /** Keeps the clouds on the picture of the board, which was drawn for `picture` and is now moved to `view`. */
+  public placeClouds(picture: View, view: View): void {
+    this.clouds?.place(picture, view);
+    this.clouds?.moveTo(this.time);
+  }
+
+  /** Adds the clouds to a copy of the picture of the board. */
+  public paintClouds(still: HTMLCanvasElement): void {
+    this.clouds?.paintOn(still, this.time);
+  }
+
   /** Stops, with the last picture on screen, to leave the computer to `Board3D`. */
   public hold(): void {
     this.isHeld = true;
@@ -80,6 +97,8 @@ export class BoardAnimation {
     document.removeEventListener('visibilitychange', this.update);
     this.reducedMotion?.removeEventListener('change', this.update);
     this.removeCanvas();
+    this.clouds?.dispose();
+    this.clouds = undefined;
   }
 
   /** Starts, pauses or removes the animation, whichever fits now. */
@@ -88,19 +107,22 @@ export class BoardAnimation {
       this.pause();
       this.removeCanvas();
       this.time = 0;
+      this.setClouds(false);
       return;
     }
-    const canRun = !this.isHeld && this.isInSight && document.visibilityState === 'visible' && this.motion?.area !== undefined;
+    // Also while the board is being drawn, so that the picture is without clouds from the start.
+    this.setClouds(true);
+    const canRun = !this.isHeld && this.isInSight && document.visibilityState === 'visible' && (this.motion?.area !== undefined || this.clouds?.isEmpty === false);
     if (!canRun) {
       this.pause();
-    } else if (this.request === undefined) {
-      if (this.canvas === undefined) {
-        this.canvas = this.container.appendChild(document.createElement('canvas'));
-        this.canvas.style.position = 'absolute';
-        this.placeCanvas();
-      }
-      this.request = window.requestAnimationFrame(this.onFrame);
+      return;
     }
+    if (this.canvas === undefined && this.motion?.area !== undefined) {
+      this.canvas = this.container.appendChild(document.createElement('canvas'));
+      this.canvas.style.position = 'absolute';
+      this.placeCanvas();
+    }
+    this.request ??= window.requestAnimationFrame(this.onFrame);
   };
 
   private pause(): void {
@@ -136,6 +158,7 @@ export class BoardAnimation {
   }
 
   private draw(): void {
+    this.clouds?.moveTo(this.time);
     const area = this.motion?.area;
     const context = this.canvas?.getContext('2d') ?? undefined;
     if (this.motion === undefined || area === undefined || context === undefined) {
@@ -150,6 +173,16 @@ export class BoardAnimation {
         context.drawImage(image, x - area.x - width / 2, y - area.y - height / 2, width, height);
       }
     }
+  }
+
+  private setClouds(isMoving: boolean): void {
+    if (isMoving === (this.clouds !== undefined)) {
+      return;
+    }
+    const clouds = this.clouds;
+    this.clouds = isMoving ? new CloudDrift(this.container) : undefined;
+    this.onClouds(this.clouds?.canvas);
+    clouds?.dispose();
   }
 
   private removeCanvas(): void {

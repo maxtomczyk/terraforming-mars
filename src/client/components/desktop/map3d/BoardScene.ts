@@ -1,6 +1,7 @@
 import {BoardAdapter, Place} from '@/client/components/desktop/map3d/BoardAdapter';
 import {BoardAnimation} from '@/client/components/desktop/map3d/BoardAnimation';
 import {BoardMotion} from '@/client/components/desktop/map3d/BoardMotion';
+import {CloudDrift} from '@/client/components/desktop/map3d/CloudDrift';
 import {Board3D, BoardState, View} from '@/client/components/desktop/map3d/vendor/board3d/board3d.js';
 import {SpaceId} from '@/common/Types';
 
@@ -14,10 +15,10 @@ export type SceneEvents = {
 };
 
 /** The part of `Board3D` that the scene uses. */
-export type SceneBoard = Pick<Board3D, 'update' | 'setHighlight' | 'pick' | 'project' | 'setView' | 'moveView' | 'settle' | 'copyPicture' | 'shown' | 'dispose'>;
+export type SceneBoard = Pick<Board3D, 'update' | 'setHighlight' | 'pick' | 'project' | 'setView' | 'moveView' | 'settle' | 'copyPicture' | 'setCloudCanvas' | 'shown' | 'dispose'>;
 
 /** The part of `BoardAnimation` that the scene uses. */
-export type SceneAnimation = Pick<BoardAnimation, 'setEnabled' | 'setMotion' | 'hold' | 'release' | 'dispose'>;
+export type SceneAnimation = Pick<BoardAnimation, 'setEnabled' | 'setMotion' | 'placeClouds' | 'paintClouds' | 'hold' | 'release' | 'dispose'>;
 
 /** How long the board has to stay in place before it is drawn again, in ms. */
 const SETTLE_TIME = 300;
@@ -63,13 +64,14 @@ export class BoardScene {
     private readonly events: SceneEvents,
     createBoard: (container: HTMLElement, onShow: () => void, onFinished: () => void) => SceneBoard =
     (container, onShow, onReady) => new Board3D({container, quality: 'medium', onShow, onReady}),
-    createAnimation: (container: HTMLElement) => SceneAnimation = (container) => new BoardAnimation(container)) {
+    createAnimation: (container: HTMLElement, onClouds: (canvas: HTMLCanvasElement | undefined) => void) => SceneAnimation =
+    (container, onClouds) => new BoardAnimation(container, onClouds)) {
     this.board = createBoard(container, this.onShow, () => this.animation.release());
     this.picture = container.querySelector('canvas') ?? undefined;
     Object.assign(this.still.style, {position: 'absolute', inset: '0', width: '100%', height: '100%', transformOrigin: '0 0', display: 'none'});
     container.prepend(this.still);
     // After the board, whose canvas goes below.
-    this.animation = createAnimation(container);
+    this.animation = createAnimation(container, (canvas) => this.board.setCloudCanvas(canvas, CloudDrift.REACH));
     // Captured, because the event doesn't bubble.
     container.addEventListener('webglcontextlost', this.onContextLost, true);
   }
@@ -126,9 +128,11 @@ export class BoardScene {
     // Only this moment has the whole board on screen for sure.
     if (this.board.copyPicture(this.still, this.base)) {
       this.stillView = this.base;
+      this.animation.paintClouds(this.still);
     }
     this.view = view;
     this.board.moveView(view);
+    this.placeClouds();
     this.animation.hold();
     this.placeStill(view);
     this.reportPlaces();
@@ -186,6 +190,7 @@ export class BoardScene {
 
   /** The new picture has no empty sides. The two would make the air above the horizon too bright. */
   private readonly onShow = () => {
+    this.placeClouds();
     if (!this.isMoved) {
       this.still.style.display = 'none';
     }
@@ -226,6 +231,12 @@ export class BoardScene {
     }
     const isPictureWhole = this.board.shown?.scale === this.base?.scale;
     this.still.style.display = from === undefined || isPictureWhole ? 'none' : 'block';
+  }
+
+  private placeClouds(): void {
+    if (this.board.shown !== undefined && this.view !== undefined) {
+      this.animation.placeClouds(this.board.shown, this.view);
+    }
   }
 
   /** Forgets a move that was not drawn yet. */

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildScene, PLANET_RADIUS } from './scene.js';
+import { buildScene, CLOUD_LAYER, PLANET_RADIUS } from './scene.js';
 import { TILES } from './tiles.js';
 
 export { TILES };
@@ -67,6 +67,9 @@ export function toCells(spaces) {
 }
 
 const sameView = (a, b) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.scale === b.scale);
+
+/** The fixed camera, in radians and hex sides. */
+const ELEVATION = (47 * Math.PI) / 180, DISTANCE = 23;
 
 const VERT = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
@@ -185,6 +188,26 @@ export class Board3D {
     return { x: ((v.x + 1) / 2) * this.width, y: ((1 - v.y) / 2) * this.height };
   }
 
+  /**
+   * Draws the clouds on `canvas` instead of in the picture, so that they can move without a new picture. Together, the
+   * two look almost exactly like the picture with clouds. `margin` is how far the clouds may move, in hex sides: the canvas gets that
+   * much more on the left and on the right. Pass undefined to have the clouds in the picture again.
+   *
+   * The canvas is empty (width 0) without clouds. Clouds near the horizon always stay in the picture.
+   */
+  setCloudCanvas(canvas, margin = 0) {
+    this.cloudCanvas = canvas;
+    this.cloudMargin = margin;
+    if (!this.built?.clouds || !this.shown) return;
+    if (this.split && sameView(this.shown, this.sampled) && sameView(this.shown, this.view)) {
+      this._presentClouds();
+      this.present();
+      return;
+    }
+    this.invalidate();
+    this.quiet = true;
+  }
+
   setView(view) {
     this.view = view;
     this.invalidate();
@@ -236,6 +259,7 @@ export class Board3D {
     this.rt.bloom2.setSize(Math.ceil(W / 4), Math.ceil(H / 4));
     this.invalidate();
     this.quiet = false; // the canvas is empty now
+    if (this.cloudCanvas) this.cloudCanvas.width = 0;
   }
 
   /** Restarts progressive rendering. The loop stops by itself once `samples` is reached. */
@@ -283,22 +307,22 @@ export class Board3D {
   }
 
   /** Fixed camera: 47 degrees above the board, 23 units away. jx/jy = sub-pixel jitter. */
-  _place(jx, jy) {
+  _place(jx, jy, margin = 0) {
     const v = this.view || { x: this.width / 2, y: this.height / 2, scale: Math.min(this.width / 16, this.height / 12) };
-    const el = (47 * Math.PI) / 180, d = 23, c = this.camera;
+    const el = ELEVATION, d = DISTANCE, c = this.camera;
     c.position.set(0, d * Math.sin(el), d * Math.cos(el));
     c.lookAt(0, 0, 0);
     this.focal = v.scale * d;
     c.fov = (2 * Math.atan(this.height / 2 / this.focal) * 180) / Math.PI;
     c.aspect = this.W / this.H;
-    c.setViewOffset(this.W, this.H, (this.width / 2 - v.x) * this.dpr + jx, (this.height / 2 - v.y) * this.dpr + jy, this.W, this.H);
+    c.setViewOffset(this.W, this.H, (this.width / 2 - v.x) * this.dpr + jx - margin, (this.height / 2 - v.y) * this.dpr + jy, this.W + 2 * margin, this.H);
     c.updateMatrixWorld();
   }
 
   _initPasses() {
     const hf = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     const T = (depthBuffer) => new THREE.WebGLRenderTarget(1, 1, { ...hf, depthBuffer });
-    this.rt = { sample: T(true), sum: T(false), sum2: T(false), bloom: T(false), bloom2: T(false) };
+    this.rt = { sample: T(true), sum: T(false), sum2: T(false), bloom: T(false), bloom2: T(false), cloud: T(false), clouds: T(false), clouds2: T(false) };
     const pass = (uniforms, fragmentShader) =>
       new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
     this.pass = {
@@ -312,23 +336,40 @@ export class Board3D {
         `uniform sampler2D t;uniform vec2 d;uniform float cut;varying vec2 v;
         void main(){vec3 c=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/9.);c+=max(texture2D(t,v+d*float(i)).rgb-cut,0.)*g;w+=g;}gl_FragColor=vec4(c/w,1.);}`,
       ),
+      // the clouds `c`, which are `m` px wider on both sides, above the picture `t`
+      over: pass(
+        { t: { value: null }, c: { value: null }, m: { value: 0 } },
+        `uniform sampler2D t,c;uniform float m;varying vec2 v;
+        void main(){float w=float(textureSize(c,0).x);vec4 s=texture2D(c,vec2((v.x*(w-2.*m)+m)/w,v.y));gl_FragColor=s+texture2D(t,v)*(1.-s.a);}`,
+      ),
       // tone mapping, bloom and the thin atmosphere along the horizon; output is premultiplied sRGB
       final: pass(
         {
           t: { value: null }, bl: { value: null }, inv: { value: new THREE.Matrix4() }, world: { value: new THREE.Matrix4() },
           eye: { value: new THREE.Vector3() }, rim: { value: new THREE.Color() }, focal: { value: 1 }, size: { value: new THREE.Vector2() },
           cx: { value: 0 }, exposure: { value: LOOK.exposure }, bloom: { value: LOOK.bloomStrength },
+          part: { value: 0 }, c: { value: null }, m: { value: 0 }, dx: { value: 0 }, side: { value: 1 },
         },
-        `uniform sampler2D t,bl;uniform mat4 inv,world;uniform vec3 eye,rim;uniform float focal,cx,exposure,bloom;uniform vec2 size;varying vec2 v;
+        `uniform int part;uniform sampler2D c;uniform float m,dx,side;uniform sampler2D t,bl;uniform mat4 inv,world;uniform vec3 eye,rim;uniform float focal,cx,exposure,bloom;uniform vec2 size;varying vec2 v;
         vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
-        void main(){vec4 s=texture2D(t,v);float a=clamp(s.a,0.,1.);
+        vec4 look(vec4 s,vec2 v,float d){float a=clamp(s.a,0.,1.);
           vec3 c=pow(aces((s.rgb+texture2D(bl,v).rgb*bloom)*exposure),vec3(1./2.2));
-          vec4 p=inv*vec4(v*2.-1.,.5,1.);vec3 dir=normalize((world*vec4(p.xyz/p.w,0.)).xyz);
+          float lit=clamp(.85-.55*(v.x*size.x-cx)/1300.,.2,1.);
+          float i=(exp(min(d,0.)/9.)*.55+exp(min(d,0.)/55.)*.3)*lit,o=(exp(-max(d,0.)/7.)*.65+exp(-max(d,0.)/34.)*.32)*lit;
+          c=c*(1.-i*a)+rim*i*a;c+=rim*o*(1.-a);a+=(1.-a)*o;return vec4(min(c,vec3(a)),a);}
+        // part 0: the picture t. Part 1: t with the clouds c that stay. Part 2: the clouds that move, for a place dx to the right.
+        void main(){vec2 u=vec2(v.x+dx,v.y);vec4 p=inv*vec4(u*2.-1.,.5,1.);vec3 dir=normalize((world*vec4(p.xyz/p.w,0.)).xyz);
           vec3 oc=vec3(0.,-${PLANET_RADIUS.toFixed(1)},0.)-eye;float D=length(oc);
           float ang=acos(clamp(dot(dir,oc/D),-1.,1.))-asin(${PLANET_RADIUS.toFixed(1)}/D);
-          float d=ang*focal*1.12;float lit=clamp(.85-.55*(v.x*size.x-cx)/1300.,.2,1.);
-          float i=(exp(min(d,0.)/9.)*.55+exp(min(d,0.)/55.)*.3)*lit,o=(exp(-max(d,0.)/7.)*.65+exp(-max(d,0.)/34.)*.32)*lit;
-          c=c*(1.-i*a)+rim*i*a;c+=rim*o*(1.-a);a+=(1.-a)*o;gl_FragColor=vec4(min(c,vec3(a)),a);}`,
+          float d=ang*focal*1.12;
+          vec4 s=texture2D(t,u);if(part==0){gl_FragColor=look(s,u,d);return;}
+          float w=float(textureSize(c,0).x),far=smoothstep(.6,3.,-d/side);vec4 k=texture2D(c,vec2((u.x*(w-2.*m)+m)/w,u.y)),still=k*(1.-far);
+          vec4 g=look(still+s*(1.-still.a),u,d);if(part==1){gl_FragColor=g;return;}
+          // The own color of the cloud, with the opacity that comes closest to the whole picture. The exact color would
+          // have a trace of the ground below, which shows when the cloud moves on.
+          if(k.a*far<1e-3){gl_FragColor=vec4(0.);return;}
+          vec3 all=look(k+s*(1.-k.a),u,d).rgb,own=look(vec4(k.rgb/k.a,1.),u,d).rgb,way=own-g.rgb;
+          float a=clamp(dot(all-g.rgb,way)/max(dot(way,way),1e-4),0.,1.);gl_FragColor=vec4(own*a,a);}`,
       ),
     };
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.pass.mean);
@@ -356,6 +397,8 @@ export class Board3D {
     gl.deleteSync(this.fence);
     this.renderSample();
     if (!this.quiet || this.frame >= Math.min(QUIET_SAMPLES, this.quality.samples)) {
+      // Copying the clouds for every sample would be slow, and their shapes hardly change.
+      if (this.quiet || [1, QUIET_SAMPLES, this.quality.samples].includes(this.frame)) this._presentClouds();
       this.quiet = false;
       this.present();
       this.shown = this.view;
@@ -372,7 +415,8 @@ export class Board3D {
     const h = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
     this.sampled = this.view;
     const n = ++this.frame, a = h(n, 2), b = h(n, 3), c = h(n, 5), d = h(n, 7);
-    const { scene, sun, sky, sunDir, sunSpread } = this.built, r = this.renderer;
+    const { scene, sun, sky, sunDir, sunSpread, clouds } = this.built, r = this.renderer;
+    if (n === 1) this._startSplit(!!clouds && !!this.cloudCanvas);
     this._place(a - 0.5, b - 0.5);
     const ph = c * 2 * Math.PI, sr = sunSpread * Math.sqrt(d);
     const s = sunDir.clone().add(new THREE.Vector3(Math.cos(ph) * sr, 0, Math.sin(ph) * sr)).normalize();
@@ -382,18 +426,77 @@ export class Board3D {
     sky.position.copy(sky.target.position).addScaledVector(new THREE.Vector3(s2 * Math.cos(p2), Math.sqrt(1 - s2 * s2), s2 * Math.sin(p2)), 30);
     r.setRenderTarget(this.rt.sample);
     r.clear();
+    this.camera.layers.set(0);
+    if (!this.split) this.camera.layers.enable(CLOUD_LAYER);
     r.render(scene, this.camera);
-    const m = this.pass.mean.uniforms;
-    m.a.value = this.rt.sum.texture;
-    m.b.value = this.rt.sample.texture;
-    m.k.value = 1 / n;
-    this._run(this.pass.mean, this.rt.sum2);
-    [this.rt.sum, this.rt.sum2] = [this.rt.sum2, this.rt.sum];
+    this._mean('sample', 'sum', 'sum2');
+    if (!this.split) return;
+    // The same light and shadows, but only the clouds.
+    this._place(a - 0.5, b - 0.5, this.split.margin);
+    this.camera.layers.set(CLOUD_LAYER);
+    r.shadowMap.autoUpdate = false;
+    r.setRenderTarget(this.rt.cloud);
+    r.clear();
+    r.render(scene, this.camera);
+    r.shadowMap.autoUpdate = true;
+    this._mean('cloud', 'clouds', 'clouds2');
   }
 
-  present() {
-    const { blur, final } = this.pass, u = blur.uniforms, f = final.uniforms;
-    u.t.value = this.rt.sum.texture;
+  /** Adds the last sample to a running average. */
+  _mean(sample, sum, next) {
+    const m = this.pass.mean.uniforms;
+    m.a.value = this.rt[sum].texture;
+    m.b.value = this.rt[sample].texture;
+    m.k.value = 1 / this.frame;
+    this._run(this.pass.mean, this.rt[next]);
+    [this.rt[sum], this.rt[next]] = [this.rt[next], this.rt[sum]];
+  }
+
+  /** Decides for the next samples whether the clouds are apart. `split` has their margin in px. */
+  _startSplit(isSplit) {
+    if (!isSplit) {
+      this.split = undefined;
+      if (this.cloudCanvas) this.cloudCanvas.width = 0;
+      for (const k of ['cloud', 'clouds', 'clouds2']) this.rt[k].setSize(1, 1);
+      return;
+    }
+    this._place(0, 0);
+    const v = this.view, y = v ? v.y : this.height / 2, side = this.focal / DISTANCE;
+    // The front of the board is closer to the camera, where the same way is longer.
+    const nearest = 1 + Math.max(0, this.height - y) / (this.focal * Math.tan(ELEVATION));
+    const margin = Math.ceil(this.cloudMargin * side * nearest * this.dpr) + 2;
+    this.split = { margin };
+    for (const k of ['cloud', 'clouds', 'clouds2']) this.rt[k].setSize(this.W + 2 * margin, this.H);
+  }
+
+  /** Draws the clouds that can move on the canvas of `setCloudCanvas`. The picture has to be drawn again after this. */
+  _presentClouds() {
+    const canvas = this.cloudCanvas;
+    if (!this.split || !canvas) return;
+    const { margin } = this.split, f = this.pass.final.uniforms, width = this.W + 2 * margin;
+    this.present(2, -margin / this.W);
+    canvas.width = width;
+    canvas.height = this.H;
+    Object.assign(canvas.style, { left: `${-margin / this.dpr}px`, width: `${width / this.dpr}px`, height: `${this.height}px` });
+    const g = canvas.getContext('2d');
+    g?.drawImage(this.renderer.domElement, 0, 0);
+    // The canvas of WebGL is too narrow for both sides at once.
+    f.dx.value = margin / this.W;
+    this._run(this.pass.final, null);
+    g?.drawImage(this.renderer.domElement, this.W - 2 * margin, 0, 2 * margin, this.H, this.W, 0, 2 * margin, this.H);
+  }
+
+  /** `part` is for `_presentClouds`: 2 draws the clouds that move, `dx` widths of the picture to the right. */
+  present(part = this.split && this.cloudCanvas ? 1 : 0, dx = 0) {
+    const { blur, final, over } = this.pass, u = blur.uniforms, f = final.uniforms;
+    let whole = this.rt.sum;
+    if (this.split) {
+      over.uniforms.t.value = this.rt.sum.texture;
+      over.uniforms.c.value = this.rt.clouds.texture;
+      over.uniforms.m.value = this.split.margin;
+      this._run(over, (whole = this.rt.sample));
+    }
+    u.t.value = whole.texture;
     u.cut.value = LOOK.bloomThreshold;
     u.d.value.set(1.1 * this.dpr / this.W, 0);
     this._run(blur, this.rt.bloom);
@@ -402,7 +505,12 @@ export class Board3D {
     u.d.value.set(0, 1.1 * this.dpr / this.H);
     this._run(blur, this.rt.bloom2);
     this._place(0, 0);
-    f.t.value = this.rt.sum.texture;
+    f.t.value = part ? this.rt.sum.texture : whole.texture;
+    f.c.value = part ? this.rt.clouds.texture : null;
+    f.m.value = this.split?.margin ?? 0;
+    f.part.value = part;
+    f.dx.value = dx;
+    f.side.value = this.focal / DISTANCE;
     f.bl.value = this.rt.bloom2.texture;
     f.inv.value.copy(this.camera.projectionMatrixInverse);
     f.world.value.copy(this.camera.matrixWorld);

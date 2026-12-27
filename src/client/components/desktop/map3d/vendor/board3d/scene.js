@@ -62,6 +62,7 @@ function crater(x,z,sc,dens){let h=0;const a=Math.floor(x/sc),b=Math.floor(z/sc)
 // ---------- detail per pixel
 // The same noise as above, so that the shaders continue what the vertices start. Every octave fades out before it gets
 // smaller than a pixel. `f` is the size of a pixel on the plane.
+const CLOUD_LAYER=1; // the layer of three.js that has only the clouds and the lights
 const NOISE=`
 float h2(ivec2 p){int n=p.x*374761393+p.y*668265263;n=(n^int(uint(n)>>13))*1274126177;return float(uint(n)^(uint(n)>>16))/4294967296.;}
 float vn(vec2 p){vec2 i=floor(p),u=p-i;ivec2 q=ivec2(i);u=u*u*u*(u*(u*6.-15.)+10.);return mix(mix(h2(q),h2(q+ivec2(1,0)),u.x),mix(h2(q+ivec2(0,1)),h2(q+ivec2(1,1)),u.x),u.y);}
@@ -399,6 +400,7 @@ h=.05;col=mix(L('#a5532e'),L('#c98055'),G[0]);return [h,col]}
   const th=(x,z)=>Math.max(tp(x,z),tp(x-.2,z),tp(x+.2,z),tp(x,z-.2),.05);
   if(c.bonus.length)bonus(c,()=>{let m=-9;for(let i=-6;i<=6;i++)for(let j=-3;j<=3;j++)m=Math.max(m,tp(c.x+i*.1,c.z+j*.1));return m});if(c.owner)token(c,th);}
  // ---------- surroundings
+ let clouds;
  function polar(fn,mt,r1,nr,na,opt={}){if(o.cache.has(opt.key))return add(cached(opt.key),mt,opt.cast??true);const p=[],I=[];const r0=opt.r0||.01;for(let i=0;i<=nr;i++)for(let j=0;j<=na;j++){const r=r0+(r1-r0)*Math.pow(i/nr,opt.pw||1),a=j/na*2*Math.PI;p.push(r*Math.cos(a),r*Math.sin(a));}
   for(let i=0;i<nr;i++)for(let j=0;j<na;j++){const a=i*(na+1)+j,b=a+na+1;I.push(a,a+1,b,b,a+1,b+1);}return add(cached(opt.key,()=>surf(p,I,fn,opt)),mt,opt.cast??true)}
  if(o.sheet){for(const c of cells){const fn=topFn(c);add(skirt(c,1,fn,-0.34,(x,z,h,ht)=>{const d=ht-h,b=vn((h+.05*fbm(x*3,z*3,3))*16,2);const q=MOONS.has(c.sp)?mix(L('#4c4d52'),L('#8d8d90'),b):mix(L('#6e3a22'),L('#b87246'),b);return [...(d<.05?fn(x,z).slice(1,4).map(v=>v*.8):q),0]},16,16),surfMat);}}
@@ -411,7 +413,7 @@ h=.05;col=mix(L('#a5532e'),L('#c98055'),G[0]);return [h,col]}
    if(t>.02)polar((x,z)=>{const od=outDist(x,z);const s=fbm(x*.7,z*.7,4);return [(od<-0.05?-0.5:SEA)+(fbm(x*4,z*6,3)-.5)*.02,...mix(L('#1c6f94'),L('#0b3d6c'),ss(.3,.7,s)),1,ss(-0.2,1.6,od)]},waterMat,Rm,Math.round(o.quality.terrainRings*.68),Math.round(o.quality.terrainSegments*.82),{cast:false,r0:4,pw:1.7,key:'sea|'+t});
    // No depth test: the hills would cut hard edges into the soft clouds. Drawn before the glass and the smoke.
    const cl=new T.MeshStandardMaterial({vertexColors:true,transparent:true,roughness:1,depthWrite:false,depthTest:false});
-   if(t>.02)polar((x,z)=>[.22,1,1,1,.86*ss(.3,2.2,outDist(x,z))],perPixel(cl,'clouds',CLOUDS,t),Rm,110,220,{rgba:true,cast:false,pw:1.5,key:'clouds'}).renderOrder=-1;
+   if(t>.02){clouds=polar((x,z)=>[.22,1,1,1,.86*ss(.3,2.2,outDist(x,z))],perPixel(cl,'clouds',CLOUDS,t),Rm,110,220,{rgba:true,cast:false,pw:1.5,key:'clouds'});clouds.renderOrder=-1;clouds.layers.set(CLOUD_LAYER);}
    // engraved grid
       const strips={};
    const strip=(c,k,w,col,op,inset)=>{if(!inset){w*=1.6;op=.62;}const a0=(k*60-30)*Math.PI/180,a1=a0+Math.PI/3,P=[],I=[],q=1-inset;for(let s=0;s<=16;s++){const t=s/16,x=(Math.cos(a0)*(1-t)+Math.cos(a1)*t),z=(Math.sin(a0)*(1-t)+Math.sin(a1)*t);for(const v of [q-w,q]){const X=c.x+x*v,Z=c.z+z*v;P.push(...frame(X,Z,Math.max(TOP.get(c)(X,Z),-0.04)+.03).p);}if(s<16){const b=s*2;I.push(b,b+1,b+2,b+1,b+3,b+2);}}
@@ -424,8 +426,8 @@ h=.05;col=mix(L('#a5532e'),L('#c98055'),G[0]);return [h,col]}
  {const es=new T.Scene();const m=new T.ShaderMaterial({side:T.BackSide,uniforms:{a:{value:TC('#e0a98a','#a9cfe8')},b:{value:TC('#3a1d18','#3a4a52')}},vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a,b;varying vec3 v;void main(){vec3 n=normalize(v);float t=smoothstep(-.2,.9,n.y);vec3 c=mix(b,a,t);c+=vec3(3.)*smoothstep(.93,.99,dot(n,normalize(vec3(-.5,.8,-.6))));gl_FragColor=vec4(c,1.);}'});
   es.add(new T.Mesh(new T.SphereGeometry(10,32,16),m));const pm=new T.PMREMGenerator(rend);envTarget=pm.fromScene(es,.03);sc.environment=envTarget.texture;sc.environmentIntensity=.12;pm.dispose();}
  const LD={d:[-0.62,.82,-0.2],i:3.4,c:'#fff2e0',s:.04,sky:1.35};
- const mk=(c,i)=>{const l=new T.DirectionalLight(c,i);l.castShadow=true;l.shadow.mapSize.set(o.quality.shadowMap,o.quality.shadowMap);const q=l.shadow.camera;q.left=q.bottom=-SHADOW_EXTENT;q.right=q.top=SHADOW_EXTENT;q.near=1;q.far=60;l.shadow.bias=-6e-4;l.shadow.normalBias=.025;sc.add(l);sc.add(l.target);l.target.position.set(0,-2,0);return l};
+ const mk=(c,i)=>{const l=new T.DirectionalLight(c,i);l.castShadow=true;l.layers.enable(CLOUD_LAYER);l.shadow.mapSize.set(o.quality.shadowMap,o.quality.shadowMap);const q=l.shadow.camera;q.left=q.bottom=-SHADOW_EXTENT;q.right=q.top=SHADOW_EXTENT;q.near=1;q.far=60;l.shadow.bias=-6e-4;l.shadow.normalBias=.025;sc.add(l);sc.add(l.target);l.target.position.set(0,-2,0);return l};
  const sun=mk(LD.c,LD.i),sky=mk(TC('#ffd9c4','#cfe4ff'),LD.sky);
- return {scene:sc,envTarget,root,sun,sky,sunDir:new T.Vector3(...LD.d).normalize(),sunSpread:LD.s,cells,frame,topAt:(c,x,z)=>TOP.get(c)(x,z),nearest}}
+ return {scene:sc,envTarget,root,clouds,sun,sky,sunDir:new T.Vector3(...LD.d).normalize(),sunSpread:LD.s,cells,frame,topAt:(c,x,z)=>TOP.get(c)(x,z),nearest}}
 
-export { PLANET_RADIUS, SHADOW_EXTENT, buildScene };
+export { PLANET_RADIUS, SHADOW_EXTENT, CLOUD_LAYER, buildScene };
